@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Grand Forge</title>
+<style>
+:root{--bg:#09090b;--panel:#121215;--card:#1a1a1f;--card2:#24242a;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#71717a;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#2e2e35;--gold:#fbbf24;--ora:#f97316;--glow:#e11d48}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2a31;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+/* nav */
+nav{background:linear-gradient(180deg,#17171b,#111114);padding:0 16px;min-height:58px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--bdr);box-shadow:0 1px 0 var(--glow),0 6px 30px -10px var(--glow);flex-shrink:0;flex-wrap:wrap;position:relative;z-index:5;transition:box-shadow .6s}
+.brand{font-family:Georgia,serif;font-size:1.25rem;letter-spacing:3px;white-space:nowrap}.brand span{color:var(--glow);text-shadow:0 0 14px var(--glow);transition:.6s}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--bdr);color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.8rem;font-weight:600;transition:.15s}
+.tab:hover{color:var(--text);border-color:#52525b}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 14px -2px var(--accent)}
+.navr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{background:#000;color:var(--text);border:1px solid var(--bdr);border-radius:6px;padding:6px 8px;font-size:.78rem}
+.nb{background:var(--card);border:1px solid var(--bdr);color:var(--text);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600}
+.nb:hover{border-color:var(--gold);color:var(--gold)}
+/* layout */
+main{display:flex;flex:1;overflow:hidden;position:relative}
+main.shake{animation:shk .45s cubic-bezier(.36,.07,.19,.97)}
+main.shake2{animation:shk2 .7s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shk{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(3px,1px)}30%,50%,70%{transform:translate(-5px,-1px)}40%,60%{transform:translate(5px,1px)}}
+@keyframes shk2{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(6px,-2px)}30%,50%,70%{transform:translate(-9px,2px)}40%,60%{transform:translate(9px,-1px)}}
+.lp{width:380px;min-width:380px;background:var(--panel);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden;z-index:2}
+.lps{overflow-y:auto;flex:1;padding:12px}
+.rp{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.ts{overflow:auto;flex:1;padding:16px 18px;position:relative;z-index:1}
+/* stage track */
+.track{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--bdr);overflow-x:auto;flex-shrink:0}
+.sd{min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--card);border:2px solid #3c3c44;display:flex;align-items:center;justify-content:center;font-size:.66rem;color:var(--dim);flex-shrink:0;font-weight:700;transition:.25s}
+.sd.ev{border-radius:5px;border-style:dashed}
+.sd.ac{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 12px var(--accent);transform:scale(1.08)}
+.sd.dn{background:#064e3b;border-color:var(--ok);color:#d1fae5}
+.sd.dn.bd{background:#7f1d1d;border-color:var(--bad);color:#fecaca}
+.sd.dn.my{background:#78350f;border-color:var(--gold);color:#fef3c7;box-shadow:0 0 8px rgba(251,191,36,.5)}
+/* cards */
+.cd{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px;margin-bottom:10px}
+.ch{font-size:.66rem;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt{background:#000;border:1px solid var(--bdr);border-radius:9px;padding:8px 10px}
+.mt .l{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800}
+.mt .v{font-family:ui-monospace,monospace;font-size:1.5rem;font-weight:800;transition:transform .2s}
+.mt .s{font-size:.68rem;color:var(--muted)}
+.bar{height:6px;background:#202024;border-radius:3px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .35s,background .35s}
+.mrow{display:flex;gap:8px;margin-top:8px}
+.mrow .mt{flex:1;display:flex;justify-content:space-between;align-items:center}
+.pips{display:flex;gap:5px}
+.pip{width:13px;height:13px;border-radius:50%;border:2px solid var(--gold);background:var(--gold);box-shadow:0 0 6px rgba(251,191,36,.5)}
+.pip.u{background:transparent;box-shadow:none;border-color:#45454d}
+.mom{display:flex;gap:3px}
+.mom i{width:9px;height:16px;border-radius:5px 5px 3px 3px;background:#27272a;transition:.3s}
+.mom i.on{background:linear-gradient(0deg,#f97316,#fde047);box-shadow:0 0 8px #f97316}
+.mom.zone i.on{background:linear-gradient(0deg,#8b5cf6,#f0abfc);box-shadow:0 0 10px #c084fc}
+/* essences */
+.esg{display:flex;gap:10px;align-items:center}
+.esg .sg{flex-shrink:0}
+.esg .bars{flex:1;min-width:0}
+.er{display:flex;align-items:center;gap:6px;font-size:.72rem;margin-bottom:3px}
+.er .n{width:60px;font-weight:700;white-space:nowrap}
+.er .t{flex:1;height:7px;background:#202024;border-radius:4px;position:relative;overflow:hidden}
+.er .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .35s}
+.er .t b{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.28)}
+.er .c{width:30px;text-align:right;font-family:ui-monospace,monospace;color:var(--muted);font-size:.68rem}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:.66rem;font-weight:700;border:1px solid;white-space:nowrap;margin:1px 2px 1px 0}
+.ln{font-size:.72rem;padding:5px 8px;border-radius:7px;margin-top:5px;line-height:1.35}
+.ln.d{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);color:#fdba74}
+.ln.p{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.4);color:#ddd6fe}
+.ln.f{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.3);color:#a5f3fc}
+.ln.u{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.3);color:#fde68a}
+.ln.n{background:#000;border:1px dashed #33333a;color:var(--muted)}
+.empty{font-size:.76rem;color:var(--dim);font-style:italic}
+/* controls */
+.b{background:#33333a;color:#fff;border:1px solid #47474f;padding:9px;border-radius:8px;cursor:pointer;transition:.15s;font-size:.84rem;font-weight:700;width:100%}
+.b:hover:not(:disabled){background:#45454d;transform:translateY(-1px)}
+.b:active:not(:disabled){transform:translateY(1px)}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b.pr{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#f43f5e;box-shadow:0 4px 18px -6px #e11d48}.b.pr:hover:not(:disabled){filter:brightness(1.1)}
+.b.gd{background:linear-gradient(180deg,#fcd34d,#f59e0b);border-color:#fcd34d;color:#000;box-shadow:0 4px 22px -6px #fbbf24}
+.b.gh{background:transparent;border-color:transparent;color:var(--dim);font-size:.74rem;padding:6px;margin-top:4px}
+.b.gh:hover:not(:disabled){color:var(--text);background:transparent}
+.b.sm{font-size:.72rem;padding:6px}
+.row{display:flex;gap:6px;margin-bottom:8px;align-items:stretch}
+.row>*{flex:1}
+.seg{display:flex;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;margin-bottom:6px}
+.seg button{flex:1;background:#000;color:var(--muted);border:none;padding:7px 4px;font-size:.72rem;font-weight:700;cursor:pointer;border-right:1px solid var(--bdr)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--card2);color:var(--text)}
+.seg button.on.c{color:#93c5fd;box-shadow:inset 0 -2px 0 #60a5fa}.seg button.on.s{box-shadow:inset 0 -2px 0 #a1a1aa}.seg button.on.r{color:#fca5a5;box-shadow:inset 0 -2px 0 #ef4444}
+.fl{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800;margin-bottom:3px}
+input[type=number],input[type=text]{width:100%;padding:8px;background:#000;color:#fff;border:1px solid #33333a;border-radius:8px;font-family:ui-monospace,monospace;font-size:1rem;text-align:center}
+input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(225,29,72,.2)}
+.hint{font-size:.72rem;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.sel{background:#000;border:1px solid var(--bdr);border-radius:9px;padding:9px 10px;margin-bottom:8px}
+.sel .nm{font-weight:800;font-size:.98rem}
+.sel .sb{font-size:.72rem;color:var(--muted);margin-top:3px}
+.pv{font-family:ui-monospace,monospace;font-size:.76rem;background:#000;border:1px dashed #33333a;border-radius:8px;padding:7px 9px;margin-bottom:8px;color:var(--muted);line-height:1.55}
+.pv b{color:var(--text)}
+.oc{border-radius:9px;padding:10px 12px;margin-bottom:8px;border:1px solid;animation:pop .4s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.oc .ot{font-size:.64rem;text-transform:uppercase;letter-spacing:1.3px;font-weight:900}
+.oc .oe{font-size:.92rem;margin-top:3px;line-height:1.4;font-weight:600}
+.oc .ol{font-size:.74rem;margin-top:4px;line-height:1.45;font-style:italic;opacity:.8}
+.oc .om{font-size:.68rem;margin-top:6px;opacity:.7;font-family:ui-monospace,monospace}
+.cat{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.cat button{flex:1;min-width:88px;background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.3);color:#fde68a;border-radius:8px;padding:6px 4px;font-size:.68rem;font-weight:800;cursor:pointer}
+.cat button.on{background:rgba(251,191,36,.25);border-color:var(--gold);box-shadow:0 0 12px -3px var(--gold)}
+.cat button:disabled{opacity:.3;cursor:not-allowed}
+.man{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px}
+.man button{font-size:.64rem;padding:5px 2px}
+details summary{cursor:pointer;font-size:.72rem;color:var(--dim);margin-top:4px}
+.bh{display:flex;flex-wrap:wrap;gap:3px;margin:-2px 0 8px}
+/* log */
+.lc{background:#000;border:1px solid #222227;border-radius:8px;max-height:190px;overflow-y:auto;padding:7px;font-family:ui-monospace,monospace;font-size:.7rem}
+.le{margin-bottom:4px;border-bottom:1px solid #151518;padding-bottom:3px;color:#7d7d86}
+.le.go{color:#34d399}.le.bd{color:#f87171}.le.my{color:#c4b5fd;font-weight:700}.le.au{color:#fcd34d}.le.bo{color:#fbbf24}
+/* tables */
+.sh{max-width:1320px;margin:0 auto 12px}
+.sh h2{margin:0;font-family:Georgia,serif;font-weight:400;font-size:1.6rem;letter-spacing:1px}
+.sh p{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.tw{max-width:1320px;margin:0 auto 22px;overflow-x:auto;border:1px solid var(--bdr);border-radius:12px;background:rgba(26,26,31,.92);backdrop-filter:blur(3px)}
+table{width:100%;border-collapse:collapse}
+th{background:#101013;color:var(--muted);padding:8px;text-align:left;font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--bdr);position:sticky;top:0;white-space:nowrap;z-index:1}
+td{padding:8px;border-bottom:1px solid #26262c;font-size:.78rem;vertical-align:top;line-height:1.35}
+tbody tr:last-child td{border-bottom:none}
+tr.ck{cursor:pointer}tr.ck:hover td{background:#25252b}
+tr.ar td{background:rgba(16,185,129,.1)}tr.ar td:first-child{box-shadow:inset 4px 0 0 var(--ok);color:#6ee7b7}
+tr.hit td{background:rgba(251,191,36,.1)}tr.hit td:first-child{box-shadow:inset 4px 0 0 var(--gold);color:#fde68a}
+tr.rng td{background:rgba(139,92,246,.07)}
+td.oh{outline:2px solid var(--gold);outline-offset:-2px;background:rgba(251,191,36,.12)!important}
+td.nm{font-weight:800;white-space:nowrap}
+.tb{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;white-space:normal;max-width:220px}
+.bd2{display:inline-block;font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap;letter-spacing:.3px}
+.bd2.s{color:#fcd34d;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+.bd2.r{color:#fdba74;border-color:rgba(249,115,22,.45);background:rgba(249,115,22,.08)}
+.bd2.l{color:var(--dim);border-color:#33333a}
+.cn{color:#fca5a5}.cf{color:#fecaca}.cb{color:#d1fae5}.cg{color:#a7f3d0}.cl{color:#c4b5fd}.cm{color:#fde68a}
+.sy{color:#fcd34d}.rk{color:#fdba74}
+.fmv{font-family:ui-monospace,monospace;font-weight:700}
+.ess-up{font-size:.6rem;color:var(--gold);display:block;margin-top:2px}
+/* modals */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
+.ov.vi{display:flex}
+.mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
+@keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
+.mh h3{margin:0;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;flex:1}
+.mx{background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+.mb{overflow-y:auto;padding:16px 18px;flex:1}
+/* result */
+.ih{padding:22px 24px 20px;position:relative;display:flex;align-items:center;gap:22px;overflow:hidden;flex-shrink:0}
+.ih .sh2{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);background-size:250% 100%;animation:shine 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+.ih .tx{flex:1;text-align:center;min-width:0}
+.it{font-family:Georgia,serif;font-size:2.3rem;margin:4px 0 0;letter-spacing:4px}
+.iin{font-size:1.15rem;color:rgba(255,255,255,.9);letter-spacing:1.5px;margin-top:6px;font-family:Georgia,serif;font-style:italic}
+.isub{font-size:.72rem;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+.is{display:inline-block;margin-top:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);padding:4px 10px;border-radius:8px;font-family:ui-monospace,monospace;font-size:.74rem;color:rgba(255,255,255,.85)}
+.ibd{display:flex;flex:1;overflow:hidden}
+.il{padding:18px 20px;overflow-y:auto;flex:3;border-right:1px solid var(--bdr)}
+.ir{padding:18px 20px;overflow-y:auto;flex:2;background:#0b0b0d;min-width:240px}
+.idb{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.12);border-radius:9px;padding:12px 14px;margin-bottom:16px;font-size:.86rem;line-height:1.6;color:#d4d4d8}
+.idb p{margin:0 0 4px}
+.stl{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:1.6px;margin:18px 0 8px;display:flex;align-items:center;gap:7px}
+.stl:first-child{margin-top:0}
+.stl::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2}
+.ei{padding:8px 11px;margin-bottom:5px;border-radius:7px;font-size:.84rem;line-height:1.42;display:flex;justify-content:space-between;gap:8px;animation:fs .35s ease both;border-left:3px solid}
+@keyframes fs{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.ei b.tt{display:block;font-size:.88rem;margin-bottom:1px}
+.ei i.lo{display:block;font-size:.74rem;opacity:.62;margin-top:3px}
+.ei small{display:block;font-size:.62rem;margin-top:3px;opacity:.7;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.pb{flex-shrink:0;align-self:flex-start;font-family:ui-monospace,monospace;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+.e-b{background:rgba(16,185,129,.05);border-color:var(--ok);color:#d1fae5}
+.e-d{background:rgba(239,68,68,.05);border-color:var(--bad);color:#fecaca}
+.e-s{background:rgba(251,191,36,.05);border-color:var(--gold);color:#fef3c7}
+.e-r{background:rgba(249,115,22,.05);border-color:var(--ora);color:#fed7aa}
+.e-p{background:rgba(139,92,246,.07);border-color:var(--myth);color:#ede9fe}
+.e-x{background:#111114;border-color:#3f3f46;color:#8b8b94}
+.hl{list-style:none;padding:0;margin:0;font-size:.76rem}
+.hl li{padding:5px 0;border-bottom:1px solid #1c1c20}
+.hl .hs{color:var(--dim);font-weight:800;font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;display:block}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#000;font-weight:800;padding:8px 16px;border-radius:8px;z-index:300;font-size:.82rem;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.vi{opacity:1}
+/* fx */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:240}
+#splash .sp{font-family:Georgia,serif;font-size:4.2rem;letter-spacing:8px;font-weight:700;opacity:0;text-transform:uppercase;text-align:center}
+#splash .ss{font-size:1rem;letter-spacing:4px;text-transform:uppercase;opacity:0;margin-top:6px;font-weight:700}
+#splash.go .sp{animation:spl 1.3s cubic-bezier(.16,1,.3,1) both}
+#splash.go .ss{animation:spl 1.3s .08s cubic-bezier(.16,1,.3,1) both}
+@keyframes spl{0%{opacity:0;transform:scale(1.8);filter:blur(8px)}18%{opacity:1;transform:scale(1);filter:none}75%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(.96) translateY(-14px)}}
+#dice{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:230;pointer-events:none}
+#dice.vi{display:flex}
+#dice .dd{width:150px;height:150px;position:relative;animation:dspin .7s cubic-bezier(.3,1.4,.5,1)}
+#dice .dd svg{position:absolute;inset:0;filter:drop-shadow(0 0 24px rgba(225,29,72,.6))}
+#dice .dn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:3.1rem;font-weight:700;color:#fff;text-shadow:0 2px 10px #000}
+@keyframes dspin{from{transform:rotate(-540deg) scale(.2)}to{transform:none}}
+.sigil .spin{transform-origin:50% 50%;animation:rot 40s linear infinite}
+.sigil .spin2{transform-origin:50% 50%;animation:rot 26s linear infinite reverse}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* codex */
+.ctabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.cx h4{margin:16px 0 6px;font-size:.95rem;color:var(--gold)}
+.cx p,.cx li{font-size:.85rem;line-height:1.6;color:#d4d4d8}
+.cx code{background:#000;padding:1px 5px;border-radius:4px;font-size:.8rem;color:#fde68a}
+.cx table{border:1px solid var(--bdr);border-radius:8px;overflow:hidden;background:var(--card)}
+.cx table td,.cx table th{font-size:.76rem}
+.ae{border:1px solid var(--bdr);border-radius:9px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.ae .at{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ae pre{white-space:pre-wrap;font-size:.74rem;background:#000;padding:10px;border-radius:6px;margin:8px 0 0;max-height:340px;overflow:auto;color:#d4d4d8}
+/* living forge */
+.sky{display:flex;gap:6px;margin-top:8px}
+.sky>div{flex:1;background:#000;border:1px solid var(--bdr);border-radius:9px;padding:6px 9px;min-width:0;cursor:help}
+.sky .l{font-size:.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800}
+.sky .v{font-size:.78rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sky .s{font-size:.64rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.pgrid button{background:#000;border:1px solid var(--bdr);border-radius:8px;padding:7px 4px;color:var(--muted);cursor:pointer;font-size:.68rem;font-weight:700;line-height:1.25}
+.pgrid button b{display:block;font-size:1.05rem}
+.pgrid button.on{color:var(--text);box-shadow:0 0 14px -4px currentColor}
+.pdesc{font-size:.72rem;line-height:1.45;color:var(--muted);background:#000;border:1px solid var(--bdr);border-radius:8px;padding:7px 9px;margin-bottom:8px}
+.pdesc b{color:var(--text)}
+.boon{border:1px solid;border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:.72rem;line-height:1.4;background:rgba(0,0,0,.4)}
+.boon .bt{font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:.62rem;margin-bottom:3px}
+.boon button{margin-top:6px}
+.boon .wh{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.boon .wh button{margin:0;background:#000;border:1px solid #333;border-radius:999px;padding:2px 8px;cursor:pointer;font-size:.66rem;font-weight:700}
+.heir{max-height:150px;overflow:auto;margin-top:6px}
+.heir button{display:flex;align-items:center;gap:8px;width:100%;background:#000;border:1px solid var(--bdr);border-radius:8px;padding:4px 8px;margin-bottom:4px;color:var(--text);cursor:pointer;text-align:left;font-size:.72rem}
+.heir button.on{border-color:var(--gold);box-shadow:0 0 10px -3px var(--gold)}
+.rhy{background:#0d0d10;border:1px solid var(--bdr);border-radius:16px;padding:22px 26px;width:min(620px,94vw);text-align:center;animation:cr .4s cubic-bezier(.16,1,.3,1)}
+.rhy .rt{font-family:Georgia,serif;font-size:1.6rem;letter-spacing:3px;color:var(--gold)}
+.rhy .rs{font-size:.8rem;color:var(--muted);margin:6px 0 18px}
+.rbar{position:relative;height:34px;background:linear-gradient(90deg,#1a1a1f,#232329,#1a1a1f);border:1px solid #33333a;border-radius:17px;overflow:hidden;cursor:pointer}
+.rz{position:absolute;top:0;bottom:0;background:rgba(16,185,129,.22);border-left:1px solid #10b981;border-right:1px solid #10b981}
+.rz2{position:absolute;top:0;bottom:0;background:rgba(251,191,36,.45);box-shadow:0 0 18px #fbbf24}
+.rm{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 14px #fff,0 0 30px #f97316}
+.rbeats{display:flex;justify-content:center;gap:12px;margin-top:16px;min-height:40px}
+.rbeats span{font-weight:900;font-size:.8rem;letter-spacing:1px;padding:8px 14px;border-radius:8px;border:1px solid #33333a;color:var(--dim);min-width:96px}
+.rbeats span.perfect{color:#fde68a;border-color:#fbbf24;background:rgba(251,191,36,.12)}
+.rbeats span.good{color:#a7f3d0;border-color:#10b981;background:rgba(16,185,129,.1)}
+.rbeats span.miss{color:#fca5a5;border-color:#ef4444;background:rgba(239,68,68,.08)}
+.rres{margin-top:12px;font-weight:800;min-height:22px}
+.voice{font-family:Georgia,serif;font-style:italic;font-size:1rem;color:#fde68a;border-left:3px solid var(--gold);padding:4px 12px;margin:0 0 14px}
+.ech{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;margin-bottom:6px;border-radius:8px;border:1px dashed #44444c;background:#0d0d10;font-size:.82rem;line-height:1.4}
+.ech.done{border-style:solid;background:rgba(251,191,36,.06)}
+.ech .eg{font-size:1.2rem;line-height:1}
+.ech .et{font-weight:800}
+.ech .tr{font-size:.74rem;color:var(--muted);margin-top:2px}
+.ech .tr b{color:#d4d4d8}
+.ech input{margin-top:3px;accent-color:#fbbf24;width:16px;height:16px;cursor:pointer}
+.ech.lock .rw{opacity:.55}
+/* connected table: DM side */
+.net .st{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#52525b;flex-shrink:0}
+.dot.on{background:#10b981;box-shadow:0 0 8px #10b981}
+.dot.wait{background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.pl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.pl span{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#000;border:1px solid #33333a}
+.feed{max-height:200px;overflow:auto}
+.fr{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid #1c1c20;font-size:.74rem}
+.fr .tot{font-family:ui-monospace,monospace;font-weight:900;font-size:1rem;min-width:34px;text-align:right}
+.fr .tot.c20{color:#fbbf24;text-shadow:0 0 10px #fbbf24}.fr .tot.c1{color:#ef4444}
+.fr .who{font-weight:800}.fr .lb{color:var(--muted)}.fr .dd2{color:var(--dim);font-family:ui-monospace,monospace;font-size:.66rem}
+.fr.fresh{animation:fresh 1.6s ease}
+@keyframes fresh{from{background:rgba(251,191,36,.25)}to{background:transparent}}
+.ask{border:1px dashed rgba(34,211,238,.5);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(34,211,238,.04)}
+.ask .fl{color:#67e8f9}
+.ask .row{margin:6px 0 0}
+.ask select{flex:0 0 auto;max-width:44%}
+.pend{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#a5f3fc}
+.inc{border:1px solid var(--gold);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(251,191,36,.07);font-size:.78rem}
+.lnk{display:flex;gap:5px;margin-top:6px}.lnk input{font-size:.7rem;text-align:left;padding:6px}
+.tg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);cursor:pointer;margin:4px 0}
+.tg input{accent-color:#22d3ee;width:15px;height:15px}
+/* player view */
+body.player nav,body.player main{display:none}
+#plv{display:none;flex:1;overflow:auto;background:radial-gradient(1200px 600px at 70% -10%,color-mix(in srgb,var(--glow) 18%,transparent),transparent 60%),var(--bg)}
+body.player #plv{display:block}
+.pnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,14px);border-bottom:1px solid var(--bdr);background:rgba(10,10,12,.85);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.ptag{font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#67e8f9;border:1px solid rgba(34,211,238,.4);border-radius:999px;padding:2px 10px}
+.pconn{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted)}
+.pname{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);font-weight:700}
+.pname input{width:180px;font-size:16px;text-align:left;font-family:inherit;padding:8px 10px}
+.pwrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px}
+.pcard{background:rgba(22,22,27,.92);border:1px solid var(--bdr);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.pcard h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;letter-spacing:.5px}
+.call{position:relative;overflow:hidden;border-color:rgba(34,211,238,.55);box-shadow:0 0 40px -12px #22d3ee}
+.call.idle{border-color:var(--bdr);box-shadow:none}
+.call .big{font-family:Georgia,serif;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15;margin:4px 0 6px}
+.call .sub{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.call .glowbar{position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,#22d3ee,transparent);animation:sweep 2.2s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.callrow{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.callrow>div{flex:0 0 120px}.callrow .b{flex:1;min-width:180px;padding:14px;font-size:1rem;min-height:48px}
+.dice6{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.dice6 button{background:#000;border:1px solid #33333a;color:var(--muted);border-radius:12px;padding:10px 0 8px;cursor:pointer;font-weight:800;font-size:.82rem;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dice6 button svg{width:24px;height:24px}
+.dice6 button.on{color:#fff;border-color:var(--accent);box-shadow:0 0 16px -4px var(--accent);background:#1c0a10}
+.tray2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.step{display:flex;align-items:stretch;border:1px solid #33333a;border-radius:8px;overflow:hidden}
+.step button{background:#18181b;border:none;color:var(--text);width:40px;font-size:1.1rem;cursor:pointer}
+.step input{border:none;border-radius:0;min-width:0;flex:1}
+.prow{display:flex;gap:10px;align-items:end}
+.prow .b{min-height:52px;font-size:1.05rem}
+.res{text-align:center;padding:10px 0 4px;animation:pop .45s cubic-bezier(.16,1,.3,1)}
+.res .rt{font-family:Georgia,serif;font-size:clamp(3.2rem,9vw,5.2rem);line-height:1;font-weight:700}
+.res .rb{font-family:ui-monospace,monospace;color:var(--muted);font-size:.86rem;margin-top:6px}
+.res .rl{font-weight:800;letter-spacing:1px;margin-top:4px}
+.anv{display:flex;gap:16px;align-items:center}
+.anv .mid{flex:1;min-width:0}
+.anv .stg{font-family:Georgia,serif;font-size:1.3rem}
+.anv .meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mini div{background:#000;border:1px solid var(--bdr);border-radius:9px;padding:7px 9px}
+.mini b{display:block;font-family:ui-monospace,monospace;font-size:1.2rem}
+.mini span{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800}
+.reveal{margin-top:12px;border-radius:12px;padding:14px;text-align:center;border:1px solid}
+.reveal .t{font-family:Georgia,serif;font-size:1.7rem;letter-spacing:3px}
+.reveal .n{font-family:Georgia,serif;font-style:italic;margin-top:4px}
+.enc{margin-top:10px;border-top:1px solid #26262c;padding-top:10px}
+.enc .row{margin:6px 0 0}
+.ini{list-style:none;margin:6px 0 0;padding:0}
+.ini li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:.8rem;border:1px solid transparent}
+.ini li b{font-family:ui-monospace,monospace;min-width:26px;text-align:right}
+.ini li.now{border-color:var(--gold);background:rgba(251,191,36,.1);box-shadow:0 0 14px -6px var(--gold)}
+.ini li.npc span{color:#fca5a5}
+.ini li .x{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:.9rem}
+.ans{font-size:.74rem;color:var(--muted);margin-top:4px}
+.ans b{color:var(--text)}
+.mac{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.mac span{display:inline-flex;align-items:center;border:1px solid #3f3f46;border-radius:999px;overflow:hidden;background:#000}
+.mac span button{background:none;border:none;color:var(--text);padding:8px 12px;cursor:pointer;font-weight:700;font-size:.82rem;min-height:40px}
+.mac span button small{color:var(--dim);font-family:ui-monospace,monospace;margin-left:6px;font-weight:400}
+.mac span button.x{color:var(--dim);padding:8px 10px;border-left:1px solid #27272a}
+.madd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto;gap:6px}
+.madd input{font-size:16px;text-align:left;font-family:inherit;padding:8px 10px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid #26262c}
+.stats b{color:var(--text);font-family:ui-monospace,monospace}
+.turn{border-color:var(--gold);box-shadow:0 0 40px -10px var(--gold)}
+.turn .big{color:#fde68a}
+.offl{border:1px dashed #44444c;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:16px}
+@media(max-width:860px){.pwrap{grid-template-columns:minmax(0,1fr)}.dice6{grid-template-columns:repeat(4,minmax(0,1fr))}.pname{margin-left:0;width:100%}.pname input{flex:1;width:auto}}
+@media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:62vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}.ih{flex-direction:column}#splash .sp{font-size:2.4rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">THE GRAND <span>FORGE</span></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="navr">
+    <label style="font-size:.72rem;color:var(--muted)">Campaign
+      <select id="tierSel" onchange="setTier(this.value)">
+        <option value="0">Apprentice (DC I)</option>
+        <option value="1">Journeyman (DC II)</option>
+        <option value="2">Master (DC III)</option>
+      </select>
+    </label>
+    <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
+    <button class="nb" onclick="openCodex()">Codex</button>
+    <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
+  </div>
+</nav>
+<main id="main">
+  <div class="lp">
+    <div class="track" id="track"></div>
+    <div class="lps">
+      <div class="cd">
+        <div class="meters">
+          <div class="mt"><div class="l" id="fpL">Forge Points</div><div class="v" id="fpV">0</div><div class="s" id="fpS"></div></div>
+          <div class="mt"><div class="l">Instability</div><div class="v" id="inV">0</div><div class="s" id="inS">Serene</div><div class="bar"><i id="inB"></i></div></div>
+        </div>
+        <div class="mrow">
+          <div class="mt"><div><div class="l">Reagents</div><div class="s">+1 each if unspent</div></div><div class="pips" id="pips"></div></div>
+          <div class="mt" title="Consecutive successes. 2: +1 to checks. 3: next success climbs a tier."><div><div class="l">Momentum</div><div class="s" id="momS">Cold</div></div><div class="mom" id="mom"></div></div>
+        </div>
+        <div class="sky" id="sky"></div>
+      </div>
+      <div class="cd"><div class="ch">Essence Resonance <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">I / II / III at 3 / 5 / 7</span></div><div id="essP"></div></div>
+      <div class="cd" id="act"></div>
+      <div class="cd"><div class="ch">Bonds <span id="bondN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="bondP"></div></div>
+      <div class="cd net" id="netC" style="display:none"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
+      <div class="cd"><div class="ch">Forge Log</div><div class="lc" id="log"></div></div>
+    </div>
+  </div>
+  <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div></div>
+</main>
+
+<div id="plv">
+  <header class="pnav"><div class="brand">THE GRAND <span>FORGE</span></div><span class="ptag">Player</span><span class="pconn"><i class="dot" id="pDot"></i><span id="pConn">Not connected</span></span>
+    <label class="pname">Character <input type="text" id="pName" maxlength="32" placeholder="Your character's name" autocomplete="off"></label></header>
+  <div class="pwrap">
+    <div>
+      <div id="pOff"></div>
+      <div class="pcard call idle" id="pCall"></div>
+      <div class="pcard"><h3>Dice tray</h3>
+        <div class="dice6" id="pDice"></div>
+        <div class="tray2">
+          <div><div class="fl">How many</div><div class="step"><button onclick="plStep('count',-1)" aria-label="Fewer dice">−</button><input type="number" id="pCount" min="1" max="10" value="1" oninput="plSet()"><button onclick="plStep('count',1)" aria-label="More dice">+</button></div></div>
+          <div><div class="fl">Modifier</div><div class="step"><button onclick="plStep('mod',-1)" aria-label="Lower modifier">−</button><input type="number" id="pMod" value="0" oninput="plSet()"><button onclick="plStep('mod',1)" aria-label="Raise modifier">+</button></div></div>
+          <div><div class="fl">d20 mode</div><div class="seg" id="pMode" style="margin:0"></div></div>
+        </div>
+        <div class="prow"><div style="flex:1"><div class="fl">What is it for? (optional)</div><input type="text" id="pLabel" maxlength="48" placeholder="Attack, Stealth, Fireball damage…" style="text-align:left;font-size:16px;font-family:inherit"></div><button class="b pr" style="flex:0 0 160px" onclick="plRoll()">Roll</button></div>
+        <div id="pRes"></div>
+        <div class="fl" style="margin-top:14px">Saved rolls</div>
+        <div class="mac" id="pMac"></div>
+        <div class="madd"><input type="text" id="mName" maxlength="24" placeholder="Name, e.g. Longsword"><input type="text" id="mExpr" maxlength="24" placeholder="Dice, e.g. 1d8+3"><button class="b sm" style="width:auto;padding:8px 14px" onclick="macAdd()">Save</button></div>
+        <div class="stats" id="pStats"></div>
+      </div>
+    </div>
+    <div>
+      <div class="pcard" id="pInit" style="display:none"></div>
+      <div class="pcard" id="pAnvil"></div>
+      <div class="pcard"><h3>Table rolls</h3><div class="feed" id="pFeed" style="max-height:420px"></div></div>
+    </div>
+  </div>
+</div>
+<div class="ov" id="askO"><div class="mo" style="max-width:440px"><div class="mb"><p id="askT" style="margin:0 0 14px;line-height:1.5"></p><div class="row"><button class="b" onclick="closeO('askO')">Cancel</button><button class="b pr" id="askY">Confirm</button></div></div></div></div>
+<div class="ov" id="cpO"><div class="mo" style="max-width:640px"><div class="mh"><h3 id="cpH">Copy</h3><button class="mx" onclick="closeO('cpO')">Close</button></div><div class="mb"><textarea id="cpT" style="width:100%;height:300px;background:#000;color:#e4e4e7;border:1px solid #33333a;border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px"></textarea><p class="hint">Select all and copy.</p></div></div></div>
+<div class="ov" id="resO"><div class="mo" id="resM" style="max-width:1060px"></div></div>
+<div class="ov" id="cdxO"><div class="mo" style="max-width:1100px"><div class="mh"><h3>The Forgemaster's Codex</h3><button class="mx" onclick="closeO('cdxO')">Close</button></div><div class="mb cx" id="cdxB"></div></div></div>
+<div class="ov" id="armO"><div class="mo" style="max-width:820px"><div class="mh"><h3>The Armory</h3><button class="nb" onclick="exportArmory()">Copy JSON</button><button class="mx" onclick="closeO('armO')">Close</button></div><div class="mb" id="armB"></div></div></div>
+<div id="dice"><div class="dd"><svg viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#1c0a10" stroke="#f43f5e" stroke-width="3"/><polygon points="50,18 79,66 21,66" fill="none" stroke="#f43f5e" stroke-opacity=".5" stroke-width="2"/><path d="M50 3 L50 18 M93 27 L79 66 M7 27 L21 66 M50 97 L79 66 M50 97 L21 66 M93 73 L79 66 M7 73 L21 66 M7 27 L50 18 L93 27" stroke="#f43f5e" stroke-opacity=".35" stroke-width="1.5" fill="none"/></svg><div class="dn" id="diceN">20</div></div></div>
+<div class="ov" id="rhyO"><div class="rhy"><div class="rt">⚒ Hammer Rhythm</div><div class="rs" id="rhyS">Strike three times as the spark crosses the gold band. Space, Enter or click.</div><div class="rbar" id="rhyBar" onclick="rhyHit()"><div class="rz" id="rhyZ"></div><div class="rz2" id="rhyZ2"></div><div class="rm" id="rhyM"></div></div><div class="rbeats" id="rhyB"></div><div class="rres" id="rhyR"></div></div></div>
+<div id="splash"><div class="sp" id="spT"></div><div class="ss" id="spS"></div></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+var DATA=/*__FORGE_DATA__*/null;
+
+/* =====================================================================
+   ESSENCES
+   Tiers I and II are shared. Tier III is a Signature unique to each forge.
+   ===================================================================== */
+var ESS={
+ flame:{n:'Flame',g:'✹',c:'#f97316',opp:'frost',
+  ab:['+1d4 fire damage once per turn on a hit or damaging spell.','Resistance to fire. 1/short rest: wreathe yourself in flame for 1 minute (creatures that hit you in melee take 1d6 fire).'],
+  pre:['Emberwrought','Cinderborn','Pyre-Kissed'],suf:'of the Last Ember',mood:'Impatient and proud. It hums hotter when you hesitate and wants every fight finished quickly.'},
+ frost:{n:'Frost',g:'❄',c:'#38bdf8',opp:'flame',
+  ab:['+1d4 cold damage once per turn; the target loses 5 ft of speed until your next turn.','Resistance to cold. 1/short rest: a creature you hit makes a DC 14 Str save or is restrained until the end of its next turn.'],
+  pre:['Rimebound','Glacier-Forged','Hoarfrost'],suf:'of the Still Winter',mood:'Patient and cold. It goes quiet and heavy when you act in anger.'},
+ radiant:{n:'Radiant',g:'☀',c:'#facc15',opp:'shadow',
+  ab:['Sheds bright light 10 ft at will. +1d4 radiant against undead and fiends.','Resistance to necrotic. Cast Cure Wounds (2nd level) 1/long rest.'],
+  pre:['Dawnforged','Sunsworn','Haloed'],suf:'of the First Light',mood:'Earnest and protective. It warms when you shield the weak and dims when you lie.'},
+ shadow:{n:'Shadow',g:'☾',c:'#a78bfa',opp:'radiant',
+  ab:['Darkvision 60 ft (or +30 ft if you already have it).','1/short rest, as a bonus action: become invisible while in dim light or darkness until you attack or enter bright light.'],
+  pre:['Duskwoven','Nightglass','Gloam-Tempered'],suf:'of the Long Night',mood:'Secretive and hungry. It whispers names you never told it.'},
+ life:{n:'Life',g:'✿',c:'#4ade80',opp:'void',
+  ab:['When you spend Hit Dice to heal, regain +2 HP per die.','Resistance to poison. Cast Lesser Restoration 1/long rest.'],
+  pre:['Verdant','Rootsung','Wildgrown'],suf:'of the Green Heart',mood:'Gentle and stubborn. It slowly heals its own scratches and dislikes needless killing.'},
+ void:{n:'Void',g:'◉',c:'#818cf8',opp:'life',
+  ab:['+1d4 force damage once per turn on a hit or damaging spell.','Cast Misty Step 1/short rest.'],
+  pre:['Hollowforged','Starless','Abyss-Etched'],suf:'of the Quiet Between',mood:'Distant and curious. It is sometimes not quite where you left it.'},
+ storm:{n:'Storm',g:'ϟ',c:'#22d3ee',opp:'stone',
+  ab:['+1d4 lightning or thunder damage once per turn.','Resistance to lightning and thunder. Cast Thunderwave (DC 14) 1/short rest.'],
+  pre:['Thunderwrought','Galeborn','Skyforged'],suf:'of the Breaking Sky',mood:'Restless and loud. It crackles when bored and loves open skies.'},
+ stone:{n:'Stone',g:'◆',c:'#d6a36b',opp:'storm',
+  ab:['Advantage on saves and checks against being knocked prone or moved against your will.','Resistance to nonmagical bludgeoning. +1 AC while you have not moved this turn.'],
+  pre:['Deepstone','Mountain-Born','Bedrock'],suf:'of the Unmoving Root',mood:'Slow and unshakeable. It hates being rushed and loves holding a line.'},
+ aether:{n:'Aether',g:'✦',c:'#e879f9',opp:'iron',
+  ab:['+1 to spell save DC and spell attacks (or +1 to the save DC of this item\'s effects).','Cast Counterspell (3rd level) 1/long rest.'],
+  pre:['Runeborn','Starwoven','Spellbound'],suf:'of Many Stars',mood:'Brilliant and vain. It critiques your spellwork and quotes dead archmages.'},
+ iron:{n:'Iron',g:'⚒',c:'#94a3b8',opp:'aether',
+  ab:['Cannot be disarmed against your will and never rusts or dulls.','+1 AC. 1/short rest: turn a critical hit against you into a normal hit.'],
+  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'}
+};
+var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron'];
+var SIG={
+ weapon:{
+  flame:['Sunderflame Edge','Your fire damage ignores resistance. 1/long rest: ignite the blade for 1 minute (+2d6 fire, bright light 20 ft).'],
+  frost:['Glacial Reaver','Creatures you hit have their speed halved until your next turn. On a crit the target is encased in ice (restrained; DC 16 Str check to break free).'],
+  radiant:['Dawnblade','Undead and fiends you hit take an extra 2d8 radiant. 1/long rest: cast Daylight centred on the blade.'],
+  shadow:['Nightfang','Attacks you make while hidden deal +3d6 necrotic. You can Hide as a bonus action in dim light.'],
+  life:['Thornheart','When you reduce a creature to 0 HP, regain 1d6 + your proficiency bonus HP.'],
+  void:['Riftcleaver','Your reach with this weapon is 15 ft. Once per turn you may teleport 10 ft before an attack.'],
+  storm:['Thunderstrike','Once per turn on a hit, push the target 15 ft and deal +1d10 thunder.'],
+  stone:['Mountainbreaker','Double damage to objects and structures. Critical hits knock the target prone.'],
+  aether:['Spellblade','When you hit, you may cast a cantrip through the blade as a bonus action.'],
+  iron:['The Perfect Edge','+1 to attack and damage rolls. This weapon scores critical hits on 19-20.']},
+ ranged:{
+  flame:['Comet Bow','Your shots explode on impact: 1d6 fire to every creature within 5 ft of the target.'],
+  frost:['Hoarfrost Volley','1/short rest: fire into a 20 ft cube. Each creature takes weapon damage + 2d6 cold and has speed 0 for 1 round (DC 15 Dex half, no slow).'],
+  radiant:['Sunshot','Your shots ignore half and three-quarters cover. Creatures you hit cannot be invisible until your next turn.'],
+  shadow:['Ghostflight','Attacking while hidden does not reveal your position.'],
+  life:['Hunter\'s Kin','1/long rest: a spectral beast companion (wolf or hawk) answers for 1 hour and acts on your initiative.'],
+  void:['Seeker\'s Rift','Once per turn, a missed shot reappears and may be rerolled against a different target within 30 ft.'],
+  storm:['Stormcaller','Your normal range doubles. 1/long rest: loose a lightning arrow (Lightning Bolt, 8d6, DC 15).'],
+  stone:['Siege Draw','On a critical hit, or 1/short rest on any hit, a Large or smaller target is knocked prone (DC 15 Str save).'],
+  aether:['Glyph Arrows','1/long rest: inscribe a spell of 3rd level or lower into an arrow. It is released on a hit.'],
+  iron:['Deadeye Mechanism','+2 to ranged attack rolls with this weapon. It ignores the Loading property and long-range disadvantage.']},
+ armor:{
+  flame:['Furnace Plate','Creatures that hit you in melee take 2d6 fire. 1/long rest: become a living inferno for 1 minute (allies within 10 ft gain fire immunity).'],
+  frost:['Rimeguard','Creatures that hit you in melee lose 10 ft of speed until their next turn. You are immune to being frightened.'],
+  radiant:['Aegis of Dawn','Allies within 10 ft gain +1 AC and resistance to necrotic damage.'],
+  shadow:['Shroudmail','Darkvision cannot see you. 1/short rest: become a living shadow for 1 minute (resistance to all nonmagical damage).'],
+  life:['Barkskin Heart','Your AC cannot drop below 17. Regain 1d4 HP at the start of your turn while below half HP.'],
+  void:['Phase Armor','1/short rest, as a reaction: phase partly out of reality and make an attack miss you.'],
+  storm:['Tempest Mail','+10 ft speed. When hit in melee, use your reaction to deal 2d8 lightning to the attacker.'],
+  stone:['Mountain\'s Mantle','Resistance to bludgeoning, piercing and slashing. You cannot be moved against your will.'],
+  aether:['Spellward','Advantage on saves against spells. 1/long rest: reflect a spell that targets only you back at its caster.'],
+  iron:['Bastion','+2 AC. Critical hits against you become normal hits.']},
+ arcane:{
+  flame:['Pyromancer\'s Crown','Reroll 1s and 2s on fire spell damage dice. 1/long rest: cast Fireball at 5th level without a slot.'],
+  frost:['Winter\'s Script','Your cold spells halve the target\'s speed. 1/long rest: cast Wall of Ice without a slot.'],
+  radiant:['Sun-Seal','Your healing spells restore an extra 1d8. 1/long rest: cast Dawn without a slot.'],
+  shadow:['Grimoire of Night','Your necrotic spells ignore resistance. 1/long rest: cast Shadow of Moil without a slot.'],
+  life:['Verdant Conduit','+5 to concentration saves. 1/long rest: cast Conjure Animals without a slot.'],
+  void:['Rift Focus','Your teleportation spells have double range. 1/long rest: cast Banishment (DC +2) without a slot.'],
+  storm:['Tempest Focus','One damage die of each lightning or thunder spell deals maximum. 1/long rest: cast Storm Sphere without a slot.'],
+  stone:['Earthspeaker','Damage below 10 never breaks your concentration. 1/long rest: cast Wall of Stone without a slot.'],
+  aether:['Archmage\'s Focus','+1 spell save DC (stacks). 1/long rest: cast a known spell of 5th level or lower without a slot.'],
+  iron:['Warded Focus','Your spells cannot be counterspelled, and you can cast while restrained or gagged.']}
+};
+var PARADOX={
+ 'flame|frost':{n:'Thermal Shock',e:'On a critical hit, deal an extra 2d8 damage and the target makes a DC 15 Con save or is stunned until the end of its next turn.'},
+ 'radiant|shadow':{n:'Eclipse',e:'1/long rest: create a 20 ft sphere of eclipse for 1 minute. You see normally inside; enemies inside have disadvantage on attacks and allies have advantage on Stealth.'},
+ 'life|void':{n:'Ouroboros',e:'When a creature dies within 30 ft of you, regain 1d8 HP and your next hit deals +1d8 force damage.'},
+ 'storm|stone':{n:'Tectonic Tempest',e:'1/long rest, for 1 minute: your speed doubles, you cannot be knocked prone, and your hits push targets 10 ft and deal +1d6 thunder.'},
+ 'aether|iron':{n:'Clockwork Arcanum',e:'Effects from this item cannot be counterspelled or dispelled. 1/long rest: turn a failed attack roll, check or save into a success.'}
+};
+var FUSION={
+ 'flame|radiant':['Solar Crown','Your fire damage ignores resistance. 1/long rest: burst of sunfire, 15 ft radius, 3d6 fire + 3d6 radiant (DC 15 Dex half).'],
+ 'flame|shadow':['Hellbrand','Creatures you deal fire damage to cannot regain HP until the start of your next turn.'],
+ 'flame|life':['Phoenix Cycle','1/long rest, when you drop to 0 HP: erupt for 2d8 fire in 10 ft and return at half your maximum HP.'],
+ 'flame|void':['Star Furnace','1/short rest after you deal fire damage: pull every creature within 15 ft 10 ft toward you as the heat collapses.'],
+ 'flame|storm':['Wildfire Squall','When you hit, fire leaps to a second creature within 10 ft of the target for 1d6 fire.'],
+ 'flame|stone':['Magma Heart','The ground within 5 ft of you is difficult terrain for enemies. 1/long rest: erupt a 10 ft column of magma (4d6 fire, DC 15 Dex half).'],
+ 'flame|aether':['Spellfire','Once per turn, add your proficiency bonus to fire damage you deal.'],
+ 'flame|iron':['Crucible','The item cannot be harmed by heat. When you take fire damage, gain temporary HP equal to half of it.'],
+ 'frost|radiant':['Aurora','1/long rest: raise a 30 ft curtain of shimmering light. Creatures passing through take 2d6 cold and are blinded until their next turn (DC 14 Con negates).'],
+ 'frost|shadow':['Black Ice','Creatures slowed by you have disadvantage on Dex saves. Enemies that end their turn within 5 ft of you must pass a DC 13 Dex save or fall prone.'],
+ 'frost|life':['Evergreen','You ignore extreme cold and cold-based exhaustion. Regain 2 HP at the start of your turn unless you took fire damage since your last turn.'],
+ 'frost|void':['Absolute Zero','1/long rest on a hit: the target makes a DC 15 Con save or is frozen in stasis for 1 round (incapacitated, immune to all damage).'],
+ 'frost|storm':['Blizzard Lord','1/long rest: raise a 30 ft blizzard around you for 1 minute. It is heavily obscured to everyone but you.'],
+ 'frost|stone':['Glacier','Reaction when hit in melee: reduce the damage by 1d10 + proficiency bonus, and the attacker\'s speed becomes 0 until its next turn.'],
+ 'frost|aether':['Rime Script','Creatures you deal cold damage to have -1 AC until your next turn.'],
+ 'frost|iron':['Coldforged','The item never breaks or misfires on a natural 1. Critical hits against slowed or restrained creatures deal maximum dice.'],
+ 'radiant|life':['Saint\'s Bloom','When you heal a creature, it also gains temporary HP equal to your proficiency bonus and is cured of one poison or disease.'],
+ 'radiant|void':['Starfall','1/long rest: call down a falling star within 120 ft. 4d10 radiant + force in a 10 ft radius (DC 15 Dex half).'],
+ 'radiant|storm':['Judgement Bolt','When you score a critical hit, lightning strikes the target for an extra 2d8 radiant.'],
+ 'radiant|stone':['Cathedral','While you have not moved this turn, allies within 10 ft gain +1 AC.'],
+ 'radiant|aether':['Halo of Seeing','Truesight 30 ft. Illusions within 30 ft of you visibly flicker.'],
+ 'radiant|iron':['Paladin\'s Oath','1/short rest, when an ally within 30 ft is hit: take the damage instead, with resistance.'],
+ 'shadow|life':['Nightbloom','Once per turn when you deal necrotic or poison damage, regain HP equal to half of it.'],
+ 'shadow|void':['The Unseen Door','1/long rest: step into nothing. Become invisible and ethereal for 1 minute (ends early if you attack).'],
+ 'shadow|storm':['Black Thunder','Your thunder is silent. Creatures you deal thunder damage to are deafened and blinded until the end of their next turn (DC 14 Con negates).'],
+ 'shadow|stone':['Tombstone','You sense undead within 60 ft. Undead and constructs you hit must pass a DC 15 Wis save or be frightened of you for 1 minute.'],
+ 'shadow|aether':['Hex Engine','Once per turn when you hit, curse the target: its next saving throw before your next turn has disadvantage.'],
+ 'shadow|iron':['Executioner','Your attacks score critical hits on 18-20 against creatures below half their HP.'],
+ 'life|storm':['Thunderbloom','When you are healed, release a 10 ft pulse: enemies take thunder damage equal to the HP healed (max 10).'],
+ 'life|stone':['World Tree','+1 maximum HP per level. While touching earth or stone you cannot be moved or knocked prone.'],
+ 'life|aether':['Fey Covenant','Speak with animals and plants at will. 1/long rest: cast Polymorph on a willing creature (no concentration, 10 minutes).'],
+ 'life|iron':['Living Steel','The item fully repairs itself every dawn. Its bearer has advantage on death saving throws.'],
+ 'void|storm':['Riftwind','+10 ft to your reach or range. Ranged attacks you make ignore long-range disadvantage.'],
+ 'void|stone':['Event Horizon','1/short rest: open a 15 ft gravity well for 1 round. Creatures inside pass a DC 15 Str save or are pulled to the centre and restrained.'],
+ 'void|aether':['Planar Key','1/long rest: cast Teleport for yourself and up to two allies to a place you have seen.'],
+ 'void|iron':['Null Anchor','You cannot be teleported, banished or moved by magic against your will. Enemies within 10 ft cannot teleport.'],
+ 'storm|aether':['Arc Conduit','After you cast a spell or use this item, your next hit deals +1d8 lightning. 1/long rest: cast Chain Lightning (DC 15).'],
+ 'storm|iron':['Lightning Rod','Immunity to lightning. When lightning would hit you, your next hit deals that much extra damage (max 20).'],
+ 'stone|aether':['Runestone','Resistance to damage from spells. 1/long rest: cast Wall of Stone.'],
+ 'stone|iron':['Bulwark','Damage Threshold 5. Resistance to nonmagical bludgeoning, piercing and slashing.']
+};
+var QUIRKS=['Hums audibly within 30 ft of active magic.','Always warm to the touch; sheds dim light when you are angry.','Whispers in a dead language at midnight.','Flickers translucent whenever you roll a natural 1.','Small loose metal objects drift toward it.','Leaves faint scorch or frost marks wherever it rests overnight.','On a natural 1 with it, you take 1d6 force damage.','Rattles and refuses to be stowed until someone speaks to it.'];
+var OUT={
+ nat1:{l:'Natural 1',fp:-3,cls:'cn',col:'#ef4444',bad:true,pb:'300% DEBUFF',lv:-1},
+ fail:{l:'Failure',fp:-2,cls:'cf',col:'#f87171',bad:true,pb:'100% DEBUFF',lv:0},
+ basic:{l:'Basic Success',fp:1,cls:'cb',col:'#34d399',pb:'100% BUFF',lv:1},
+ great:{l:'Great Success',fp:2,cls:'cg',col:'#10b981',pb:'200% BUFF',lv:2},
+ legendary:{l:'Legendary',fp:3,cls:'cl',col:'#a78bfa',pb:'400% BUFF',lv:3},
+ nat20:{l:'Natural 20',fp:5,cls:'cm',col:'#fbbf24',pb:'600% MYTHIC',lv:4}
+};
+var OUT_KEYS=['nat1','fail','basic','great','legendary','nat20'];
+var UPG={basic:'great',great:'legendary'};
+var APPROACH={careful:{l:'Careful',mod:-2,inst:-1,d:'-2 to the roll, -1 Instability. A natural 1 counts as a plain failure, and failures cost only -1.'},standard:{l:'Standard',mod:0,inst:0,d:'No modifiers.'},reckless:{l:'Reckless',mod:2,inst:2,d:'+2 to the roll, +2 Instability.'}};
+var STATES=[{max:4,n:'Serene',c:'#10b981',d:'+2 to the Awakening roll.'},{max:9,n:'Tempered',c:'#a1a1aa',d:'No effect.'},{max:14,n:'Volatile',c:'#f97316',d:'Gains a Volatile Quirk. Awakening natural 1 shatters the item; natural 20 adds +5.'},{max:999,n:'Critical',c:'#ef4444',d:'As Volatile, plus a random surge of ±1d10 on the Awakening.'}];
+// ---- The Living Forge ------------------------------------------------
+var PATRONS={
+ none:{n:'Unbeholden',g:'○',c:'#a1a1aa',p:'You answer to no one: +2 at Awakening.',b:null,bd:'No boon.'},
+ vulkar:{n:'Vulkar, the Ashen Smith',g:'⚒',c:'#f97316',p:'Reckless work adds only +1 Instability.',b:'Second Strike',bd:'Once: turn a failed technique (not a natural 1) into a Basic success. +2 Instability.'},
+ ysolde:{n:'Ysolde, the Frost Widow',g:'❄',c:'#38bdf8',p:'Careful work removes 2 Instability instead of 1.',b:'Winter\'s Breath',bd:'Once: halve your Instability (round down).'},
+ choir:{n:'The Hollow Choir',g:'◉',c:'#818cf8',p:'Discord adds no Instability, and a Paradox adds only +1.',b:'Whisper',bd:'Once: add 2 to an essence of your choice.'},
+ marrow:{n:'Marrow, the Gambler',g:'⚄',c:'#fbbf24',p:'A natural 19 on a technique counts as a natural 20.',b:'Loaded Die',bd:'Once, at Awakening: roll 2d20 and keep the higher.'},
+ thessaly:{n:'Sister Thessaly, the Weaver',g:'✾',c:'#4ade80',p:'Every active synergy bond is worth +1 more.',b:'Thread Fate',bd:'Once, before Awakening: every broken risk becomes Contained.'}
+};
+var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly'];
+var OMENS=[
+ {n:'Blood Moon',g:'☾',c:'#dc2626',d:'Shadow and Void gain +1 on every success. Natural 1s happen on a 1 or 2.',ess:['shadow','void'],natLow:2},
+ {n:'Twin Suns',g:'☀',c:'#facc15',d:'Flame and Radiant gain +1 on every success. The forge starts at 2 Instability.',ess:['flame','radiant'],startInst:2},
+ {n:'Clear Sky',g:'✧',c:'#e4e4e7',d:'A calm, cloudless night. You get a fourth reagent.',extraCat:1},
+ {n:'The Comet',g:'☄',c:'#22d3ee',d:'Each Fusion is worth +3 at Awakening instead of +1.',fusion:3},
+ {n:'Storm Front',g:'ϟ',c:'#22d3ee',d:'Storm gains +1 on every success. Event rolls get +1.',ess:['storm'],evBonus:1},
+ {n:'Eclipse',g:'◐',c:'#a78bfa',d:'Paradoxes and Discord add no Instability.',parFree:true},
+ {n:'Frozen Dawn',g:'❄',c:'#38bdf8',d:'Frost gains +1 on every success. Careful work has no roll penalty.',ess:['frost'],careFree:true},
+ {n:'The Hanged Smith',g:'☥',c:'#f97316',d:'Momentum builds twice as fast, but every failure costs 1 extra point.',mom2:true,failX:1},
+ {n:'Verdant Bloom',g:'✿',c:'#4ade80',d:'Life gains +1 on every success. The forge stays Serene up to 6 Instability.',ess:['life'],sereneMax:6},
+ {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 8.',ess:['aether'],leg:8},
+ {n:'Iron Veil',g:'◆',c:'#94a3b8',d:'Iron and Stone gain +1 on every success. Demanding techniques add no Instability.',ess:['iron','stone'],noHard:true},
+ {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1}
+];
+// Echoes: dormant powers an item unlocks through deeds in play. [trial, name, reward]
+var ECHOES={
+ flame:[['Land a killing blow with fire damage.','Kindled Heart','Once per long rest, reroll all fire damage dice of one hit and take either result.'],['Walk through true fire (taking its damage) and keep fighting.','Phoenix Ash','Once per long rest, when you drop to 0 HP, burst into flame: creatures within 5 ft take 2d6 fire.']],
+ frost:[['Survive a night of deadly cold without a fire.','Winter Patience','You can hold your breath ten times longer and ignore difficult terrain made of ice or snow.'],['Slow or freeze three foes in a single fight.','Frostbite Mark','Creatures you have slowed take +1d6 cold the next time you hit them.']],
+ radiant:[['Protect an innocent who could never repay you.','Witness Light','Once per long rest, as a reaction, give an ally within 30 ft +5 AC against one attack.'],['Destroy an undead or fiend whose CR is at least your level.','Sunbrand','Undead and fiends you hit cannot turn invisible or ethereal for 1 minute.']],
+ shadow:[['Learn a secret no living creature was meant to know.','Keeper of Names','Once per long rest, ask the item one question about a creature you can see. It answers truthfully in one word.'],['Escape certain death unseen.','Last Shadow','Once per long rest, when an attack hits you, become invisible until the start of your next turn.']],
+ life:[['Bring a dying creature back from 0 HP.','Second Bloom','The first time each day you heal a creature, it also gains 2d4 temporary HP.'],['Plant the item in living earth overnight and wake to find it rooted.','Rootkin','Plants and beasts treat you as a friend unless you harm them first.']],
+ void:[['Cross to another plane, or through a portal, carrying the item.','Fold Walker','Once per short rest, teleport 15 ft as part of your movement.'],['Look upon something that should not be seen and pass a DC 15 Wis save.','Starless Gaze','You can see invisible creatures within 10 ft.']],
+ storm:[['Be struck by lightning, natural or magical, while holding the item.','Thunderborn','Immunity to thunder damage.'],['Win a battle fought in rain or storm.','Sky Answer','Once per long rest, call a bolt onto a creature within 60 ft: 3d10 lightning (DC 15 Dex half).']],
+ stone:[['Hold a doorway, bridge or line alone for three rounds.','Unbroken','Once per long rest, when you would drop to 0 HP, drop to 1 instead.'],['Carry the item through deep caves or under a mountain for a full day.','Deepsense','Tremorsense 15 ft while you touch the ground.']],
+ aether:[['Witness a spell of 6th level or higher.','Echo of Power','Once per long rest, regain one spell slot of 3rd level or lower (or gain 1d6+2 temporary HP if you cast no spells).'],['Decipher a script or rune nobody else could read.','Polyglot Glyphs','You can read every written language while you hold the item.']],
+ iron:[['Maintain the item every day for a month.','Well Kept','The item\'s bonus to attacks or AC increases by 1 (max +3).'],['Defeat a foe who wields better gear than you.','Proven Steel','Advantage on checks to disarm, to shove, and to resist being disarmed.']]
+};
+var VOICE={
+ flame:['Faster. They are still breathing.','I was born to burn, not to wait.','Warm your hands on me later. Fight now.'],
+ frost:['Breathe. Then strike.','Anger melts. I do not.','Let them come to us.'],
+ radiant:['I see you. I always see you.','Stand in front of them. I will hold.','Not that. You are better than that.'],
+ shadow:['I know his real name. Shall I tell you?','Nobody saw. Nobody ever sees.','The dark is where I keep my friends.'],
+ life:['Must it die? ...Very well.','You are hurt. Let me.','Grow. Always grow.'],
+ void:['Where were we? Ah. Here. Or not.','There is so much nothing between the stars.','I went somewhere while you slept.'],
+ storm:['Louder!','I hate this cave. Take me outside.','Every storm remembers my name.'],
+ stone:['Do not move. Let them break on us.','Slowly. The mountain is never in a hurry.','I have held worse.'],
+ aether:['Sloppy somatic component, but I will allow it.','The archmage Ilvarre would have cast that better.','Read it again. Out loud. Properly.'],
+ iron:['Oil me tonight. I mean it.','No tricks. Just a good clean hit.','Magic. Hmph.']
+};
+var ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+var S,SH=[],UI={approach:'standard',qs:false};
+function fresh(fk){return{forge:fk,tier:S?S.tier:0,si:0,fp:0,inst:0,cat:3,mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
+  patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null}}
+function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
+function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
+function apInst(ap){if(ap==='reckless'&&S.patron==='vulkar')return 1;if(ap==='careful'&&S.patron==='ysolde')return -2;return APPROACH[ap].inst}
+function F(){return DATA[S.forge]}
+function stages(){return F().stages}
+function cur(){return stages()[S.si]}
+function stageIdx(id){return stages().findIndex(function(s){return s.id===id})}
+function save(){SH.push(JSON.stringify(S))}
+function undo(){if(!SH.length)return;S=JSON.parse(SH.pop());UI.qs=false;lg('Undo','bd');render()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function d(n){return 1+Math.floor(Math.random()*n)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* =====================================================================
+   ENGINE: checks
+   ===================================================================== */
+function resolveCheck(nat,total,dc,approach){
+  var o=omen(),lo=o&&o.natLow||1,hi=S&&S.patron==='marrow'?19:20,lg2=o&&o.leg||10;
+  if(nat<=lo)return approach==='careful'?'fail':'nat1';
+  if(nat>=hi)return'nat20';
+  if(total<dc)return'fail';
+  if(total>=dc+lg2)return'legendary';
+  if(total>=dc+5)return'great';
+  return'basic';
+}
+function fpFor(outcome,approach){var v=OUT[outcome].fp,o=omen();if(approach==='careful'&&outcome==='fail')v=-1;if(OUT[outcome].bad&&o&&o.failX)v-=o.failX;return v}
+// Difficulty heat uses the technique's base (tier I) DC: it measures how
+// demanding the technique is, not how high-level the campaign is.
+function hardness(row){var b=row.dcs[0];return b>=18?2:b>=15?1:0}
+function instFor(outcome,row,approach){
+  var o=omen(),v=apInst(approach)+(o&&o.noHard?0:hardness(row))+(o&&o.instTech||0);
+  if(outcome==='fail')v+=1;
+  if(outcome==='nat1')v+=3;
+  return v;
+}
+function momBonus(){return S.mom>=2?1:0}
+function eventPenalty(){return Math.floor(S.inst/4)}
+function stateFor(inst){var o=omen();if(inst<=(o&&o.sereneMax||4))return STATES[0];for(var i=1;i<STATES.length;i++)if(inst<=STATES[i].max)return STATES[i];return STATES[3]}
+function addInst(v){S.inst=Math.max(0,S.inst+v)}
+
+function selections(){
+  var out=[];
+  stages().forEach(function(st){
+    if(st.kind!=='material'&&st.kind!=='method')return;
+    var p=S.picks[st.id];if(p==null)return;
+    var r=S.res[st.id];
+    out.push({st:st,i:p,row:st.rows[p],outcome:st.kind==='material'?'material':(r?r.outcome:null),ch:r&&r.ch||null});
+  });
+  return out;
+}
+function lvOf(sel){if(!sel)return null;if(sel.outcome==='material')return 2;if(!sel.outcome)return null;return OUT[sel.outcome].lv}
+
+/* =====================================================================
+   ENGINE: essences
+   ===================================================================== */
+function heirShare(e){return S&&S.heir?Math.min(3,Math.floor((S.heir.c[e]||0)/2)):0}
+function essenceCounts(sels){
+  var c={},o=omen();ESS_ORDER.forEach(function(e){c[e]=heirShare(e)});
+  if(S&&S.whisper)c[S.whisper]+=2;
+  (sels||selections()).forEach(function(s){
+    var w=0;
+    if(s.outcome==='material')w=2;
+    else if(s.outcome==='nat20')w=3;
+    else if(s.outcome==='great'||s.outcome==='legendary')w=2;
+    else if(s.outcome==='basic')w=1;
+    if(!w)return;
+    var tech=s.outcome!=='material';
+    var es=tech&&s.ch&&s.row.ess.indexOf(s.ch)>=0?[s.ch]:s.row.ess;
+    es.forEach(function(e){
+      c[e]+=w+(es.length<s.row.ess.length?1:0);
+      if(tech&&o&&(o.all||(o.ess&&o.ess.indexOf(e)>=0)))c[e]+=1;
+    });
+  });
+  return c;
+}
+function resTier(n){return n>=7?3:n>=5?2:n>=3?1:0}
+function pairKey(a,b){var k1=a+'|'+b,k2=b+'|'+a;return PARADOX[k1]||FUSION[k1]?k1:k2}
+function analyzeEss(sels){
+  var c=essenceCounts(sels),res=[],par=[],dis=[],fus=[],dom=null,near=[];
+  var mat=(sels||selections()).filter(function(s){return s.outcome==='material'})[0];
+  ESS_ORDER.forEach(function(e){if(resTier(c[e]))res.push({e:e,n:c[e],t:resTier(c[e])})});
+  res.sort(function(a,b){
+    if(b.n!==a.n)return b.n-a.n;
+    var am=mat&&mat.row.ess.indexOf(a.e)>=0?1:0,bm=mat&&mat.row.ess.indexOf(b.e)>=0?1:0;return bm-am});
+  if(res.length)dom=res[0];
+  for(var i=0;i<ESS_ORDER.length;i++)for(var j=i+1;j<ESS_ORDER.length;j++){
+    var a=ESS_ORDER[i],b=ESS_ORDER[j],k=pairKey(a,b),ca=c[a],cb=c[b];
+    if(PARADOX[k]){
+      if(ca>=3&&cb>=3)par.push({k:k,a:a,b:b});
+      else if(ca>=2&&cb>=2)dis.push({a:a,b:b});
+    }else if(FUSION[k]){
+      if(ca>=3&&cb>=3)fus.push({k:k,a:a,b:b});
+      else if((ca>=3&&cb===2)||(cb>=3&&ca===2))near.push({k:k,a:a,b:b,need:ca>=3?b:a});
+    }
+  }
+  var pure=!!(dom&&dom.n>=5&&res.length===1);
+  var o=omen(),pI=3,dI=2;
+  if(o&&o.parFree){pI=0;dI=0}else if(S&&S.patron==='choir'){pI=1;dI=0}
+  var bonus=(dom?[0,1,2,4][dom.t]:0)+(pure?2:0)+fus.length*(o&&o.fusion||1);
+  var instAdd=par.length*pI+dis.length*dI;
+  return{c:c,res:res,dom:dom,par:par,dis:dis,fus:fus,near:near,pure:pure,bonus:bonus,instAdd:instAdd};
+}
+
+/* =====================================================================
+   ENGINE: bonds
+   Named bonds come from the glossaries (exact pairs, or essence-bound ends).
+   Unnamed "Condition: Effect" text in the tables is parsed as a fallback.
+   ===================================================================== */
+function endStages(spec){
+  if(spec==='*')return stages().filter(function(s){return s.kind==='method'||s.kind==='material'}).map(function(s){return s.id});
+  return spec.split('/');
+}
+function endHit(end,sels,exclude){
+  var ids=endStages(end[0]),x=end[1];
+  return sels.find(function(s){
+    if(s===exclude||ids.indexOf(s.st.id)<0)return false;
+    if(typeof x==='number')return s.i===x;
+    if(x.indexOf('ess:')===0)return s.row.ess.indexOf(x.slice(4))>=0;
+    return x==='any:great';
+  });
+}
+function endLabel(end,forge){
+  var f=forge||F(),x=end[1];
+  var ids=end[0]==='*'?[]:end[0].split('/');
+  var st=ids.length?f.stages.find(function(s){return s.id===ids[0]}):null;
+  var sn=ids.length?ids.map(function(id){var s=f.stages.find(function(q){return q.id===id});return s?s.name:id}).join('/'):'technique';
+  if(typeof x==='number')return st?st.rows[x].name:'?';
+  if(x.indexOf('ess:')===0)return'any '+ESS[x.slice(4)].n+' '+sn;
+  return'any Great+ '+sn;
+}
+var STOP={the:1,and:1,uses:1,use:1,any:1,with:1,'is':1};
+function stageFromWord(w){
+  w=w.toLowerCase();
+  if(w==='mat'||w==='material')return'material';
+  var hit=null;
+  stages().forEach(function(s){
+    if(hit||(s.kind!=='method'&&s.kind!=='material'))return;
+    var sn=s.name.toLowerCase();
+    if(w.length>=4&&(sn.indexOf(w.slice(0,Math.min(5,w.length)))===0||w.indexOf(sn.slice(0,5))===0))hit=s.id;
+  });
+  return hit;
+}
+function parseCond(text){
+  if(!text)return null;
+  var ci=text.indexOf(':');
+  if(ci<0)return{cond:null,eff:text};
+  var c=text.slice(0,ci).trim().replace(/^if\s+/i,''),eff=text.slice(ci+1).trim(),stage=null,target=c,m;
+  if((m=c.match(/^(.+?)\s+uses\s+(.+)$/i))){stage=stageFromWord(m[1].split(/\s+/)[0]);target=m[2]}
+  else if((m=c.match(/^(mat(?:erial)?)(?:\s+is)?\s+(.+)$/i))){stage='material';target=m[2]}
+  else{var w=c.split(/\s+/);if(w.length>1){var sg=stageFromWord(w[0]);if(sg){stage=sg;target=w.slice(1).join(' ')}}}
+  return{cond:c,stage:stage,target:target.replace(/^is\s+/i,''),eff:eff};
+}
+function wordMatch(w,kw){return kw===w||(w.length>=3&&kw.indexOf(w)===0)||(kw.length>=4&&w.indexOf(kw)===0)}
+function targetMatches(target,kws){
+  var ws=target.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).map(function(w){return w.replace(/'s$/,'').replace(/'/g,'')}).filter(function(w){return w.length>=3&&!STOP[w]});
+  if(!ws.length)return false;
+  return ws.every(function(w){return kws.some(function(k){return wordMatch(w,k)})});
+}
+function textCondHit(pc,self,sels){
+  var others=sels.filter(function(s){return s!==self});
+  var pool=pc.stage?others.filter(function(s){return s.st.id===pc.stage}):others;
+  return pool.find(function(s){return targetMatches(pc.target,s.row.kw)})||(pc.stage?others.find(function(s){return targetMatches(pc.target,s.row.kw)}):null)||null;
+}
+// Every bond whose two ends are both present in `sels`.
+function liveBonds(sels){
+  var out=[],pairs={};
+  (F().bonds||[]).forEach(function(b){
+    var A=endHit(b.a,sels),B=A&&endHit(b.b,sels,A);
+    if(!A||!B)return;
+    pairs[[A.st.id,B.st.id].sort().join('|')+b.t]=1;
+    out.push({b:b,A:A,B:B,anyA:b.a[1]==='any:great',anyB:b.b[1]==='any:great'});
+  });
+  sels.forEach(function(s){
+    [['syn',s.row.syn],['risk',s.row.risk]].forEach(function(x){
+      var pc=parseCond(x[1]);if(!pc)return;
+      if(pc.cond===null){
+        var lv=lvOf(s);if(lv==null||s.outcome==='material')return;
+        if(x[0]==='syn'&&lv>=3)out.push({b:{t:'syn',n:s.row.name+' Mastery',e:pc.eff,lore:'A mastered technique reveals a hidden property.'},A:s,B:s,solo:true});
+        if(x[0]==='risk'&&lv<=0)out.push({b:{t:'risk',n:s.row.name+' Backlash',e:pc.eff,lore:'A botched technique leaves a lasting scar.'},A:s,B:s,solo:true});
+        return;
+      }
+      var h=textCondHit(pc,s,sels);if(!h)return;
+      var key=[s.st.id,h.st.id].sort().join('|')+x[0];
+      if(pairs[key])return;pairs[key]=1;
+      out.push({b:{t:x[0],n:s.row.name+' × '+h.row.name,e:pc.eff,lore:''},A:s,B:h});
+    });
+  });
+  return out;
+}
+// Strength / state of a live bond.
+function bondState(L){
+  var a=lvOf(L.A),b=lvOf(L.B);
+  if(a==null||b==null)return{st:'pending',lbl:'Pending',pts:0,inst:0};
+  if(L.anyA&&a<2)a=0;if(L.anyB&&b<2)b=0;
+  var m=Math.min(a,b);
+  if(L.b.t==='syn'){
+    if(m<1)return{st:'dormant',lbl:'Dormant',pts:0,inst:0};
+    var bl=BOND_LV[Math.min(4,m)];
+    return{st:'active',lbl:bl[0],pts:bl[1],inst:0,lv:m};
+  }
+  if(m>=1)return{st:'contained',lbl:'Contained',pts:0,inst:0};
+  if(m===0)return{st:'fractured',lbl:'Fractured',pts:-1,inst:1};
+  return{st:'catastrophic',lbl:'Catastrophic',pts:-2,inst:2};
+}
+function analyzeBonds(sels){
+  var live=liveBonds(sels||selections()),pts=0,inst=0;
+  live.forEach(function(L){
+    L.s=bondState(L);
+    if(S.ward&&L.b.t==='risk'&&(L.s.st==='fractured'||L.s.st==='catastrophic'))L.s={st:'contained',lbl:'Contained',pts:0,inst:0,warded:true};
+    if(S.patron==='thessaly'&&L.s.st==='active')L.s.pts+=1;
+    pts+=L.s.pts;inst+=L.s.inst});
+  return{live:live,pts:pts,inst:inst};
+}
+// Table hints: what would picking row i in stage st bond with?
+function hintsFor(st,i){
+  var sels=selections().filter(function(s){return s.st.id!==st.id});
+  var me={st:st,i:i,row:st.rows[i],outcome:st.kind==='material'?'material':null};
+  var now=[],later={syn:0,risk:0},si=stageIdx(st.id);
+  (F().bonds||[]).forEach(function(b){
+    [[b.a,b.b],[b.b,b.a]].forEach(function(p){
+      if(!endHit(p[0],[me]))return;
+      var other=endHit(p[1],sels);
+      if(other){if(!now.some(function(x){return x.b===b}))now.push({b:b,o:other});return}
+      var ids=endStages(p[1][0]);
+      if(ids.some(function(id){var k=stageIdx(id);return k>si&&S.picks[id]==null}))later[b.t]++;
+    });
+  });
+  return{now:now,later:later};
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+function setForge(k){
+  if(S&&S.forge===k)return;
+  if(S&&S.si>0&&!S.done&&!arguments[1]){askConfirm('Abandon the current forging and switch to '+DATA[k].title+'?',function(){setForge(k,true)});return}
+  S=fresh(k);SH=[];UI={approach:'standard',qs:false};
+  document.getElementById('log').innerHTML='';
+  lg('The '+F().title+' forge is lit.','au');render();
+}
+function setTier(v){S.tier=+v;render()}
+function newForge(){var k=S.forge;closeO('resO');S=fresh(k);SH=[];document.getElementById('log').innerHTML='';lg('The '+F().title+' forge is relit.','au');render()}
+function pick(idx){
+  var st=cur();if(st.kind!=='material'&&st.kind!=='method')return;
+  if(S.res[st.id])return;
+  save();S.picks[st.id]=idx;UI.ch=null;
+  if(st.kind==='material'){lg('Material: '+st.rows[idx].name,'go');sfx('tick')}
+  render();
+}
+function rollMaterial(){showDice(20,function(n){var st=cur();var idx=st.rows.findIndex(function(r){return r.roll===n});if(idx<0)idx=n-1;lg('Rolled d20 for material: '+n);pick(idx)})}
+function setPatron(k){if(S.si>0)return;S.patron=k;sfx('tick');render()}
+function setHeir(i){
+  if(S.si>0)return;var a=armory()[i];
+  if(!a||!a.c){toast('That item has no essence record',true);return}
+  if(S.heir&&S.heir.date===a.date)S.heir=null;
+  else S.heir={name:a.name,c:a.c,date:a.date,gen:a.gen||1,forge:a.forge};
+  sfx('chime');render();
+}
+function rollOmen(n){
+  var o=OMENS[n-1];S.omen=n-1;
+  if(o.startInst)addInst(o.startInst);
+  if(o.extraCat)S.cat+=o.extraCat;
+  lg('Omen (d12 '+n+'): '+o.n+'. '+o.d,'au');
+  S.hist.push({s:'Omen',r:o.n+': '+o.d,t:'n'});
+  splash(o.g+' '+o.n,o.c,'The sky over the forge');sfx('myth');
+}
+function confirmMaterial(){
+  var st=cur(),row=st.rows[S.picks[st.id]];save();
+  S.hist.push({s:'Material',r:row.name+' ('+row.ess.map(function(e){return ESS[e].n}).join('/')+')',t:'n'});
+  if(S.patron&&S.patron!=='none'){S.hist.push({s:'Patron',r:PATRONS[S.patron].n,t:'n'});lg('Pledged to '+PATRONS[S.patron].n,'au')}
+  if(S.heir){addInst(1);S.hist.push({s:'Heirloom',r:'Reforged from '+S.heir.name+' (+1 Instability)',t:'n'});lg('Heirloom core: '+S.heir.name,'au')}
+  S.si++;sfx('clang',.6);sparks(.5,ESS[row.ess[0]].c);
+  if(S.omen==null)rollOmen(d(12));
+  render();
+}
+// Patron boons: each usable once per forging.
+function useBoon(kind,arg){
+  if(S.boonUsed)return;var P=PATRONS[S.patron];
+  if(kind==='vulkar'){
+    var st=cur(),r=S.res[st.id];if(!r||r.outcome!=='fail')return;
+    var row=st.rows[S.picks[st.id]];save();
+    S.fp+=OUT.basic.fp-r.fp;r.fp=OUT.basic.fp;addInst(2);r.inst+=2;r.outcome='basic';r.eff=row.out.basic;r.boon=true;S.mom=1;
+    S.hist[S.hist.length-1]={s:st.name+' — '+row.name,r:'Basic Success (Second Strike): '+(row.out.basic||'-'),t:'go'};
+  }else if(kind==='ysolde'){if(S.inst<1)return;save();S.inst=Math.floor(S.inst/2)}
+  else if(kind==='choir'){save();S.whisper=arg}
+  else if(kind==='marrow'){save();S.adv=true}
+  else if(kind==='thessaly'){save();S.ward=true}
+  S.boonUsed=true;
+  lg('Boon of '+P.n+': '+P.b+(arg?' ('+ESS[arg].n+')':''),'my');
+  S.hist.push({s:'Boon',r:P.b+(arg?' ('+ESS[arg].n+')':''),t:'my'});
+  splash(P.b,P.c,P.n);sparks(.8,P.c);sfx('myth');render();
+}
+function strike(nat,manual){
+  var st=cur(),row=st.rows[S.picks[st.id]],dc=row.dcs[S.tier],ap=UI.approach;
+  var modEl=document.getElementById('modI');
+  var mod=parseInt(modEl?modEl.value:S.mod,10)||0;
+  var qs=UI.qs&&S.cat>0,mb=momBonus();
+  var rb=UI.rh&&UI.rh.sid===st.id?UI.rh.b:0,ch=UI.ch&&row.ess.indexOf(UI.ch)>=0?UI.ch:null;
+  var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb;
+  var oc=manual||resolveCheck(nat,total,dc,ap);
+  var before=analyzeBonds().live.filter(function(L){return L.s.st==='active'}).map(function(L){return L.b.n});
+  save();
+  S.mod=mod;
+  if(qs){S.cat--;lg('Reagent spent: Quicksilver (+3)','au')}
+  var zone=false;
+  if(!OUT[oc].bad&&S.mom>=3&&UPG[oc]){zone=oc;oc=UPG[oc]}
+  var om=omen();
+  if(OUT[oc].bad)S.mom=0;else if(oc==='nat20')S.mom=3;else S.mom=zone?1:Math.min(3,S.mom+(om&&om.mom2?2:1));
+  var fp=fpFor(oc,ap),ins=instFor(oc,row,ap);
+  S.fp+=fp;addInst(ins);
+  S.res[st.id]={outcome:oc,nat:manual?null:nat,total:manual?null:total,dc:dc,mod:mod,ap:ap,qs:qs,mb:mb,rb:rb,ch:ch,zone:zone,fp:fp,inst:ins,eff:row.out[oc]};
+  UI.qs=false;
+  lg(st.name+': '+OUT[oc].l+(zone?' (In the Zone: '+OUT[zone].l+' ↑)':'')+(manual?' (set manually)':' ['+total+' vs DC '+dc+']')+' → '+(row.out[oc]||'-')+' ('+(fp>=0?'+':'')+fp+')',OUT[oc].bad?'bd':(oc==='nat20'?'my':'go'));
+  S.hist.push({s:st.name+' — '+row.name,r:OUT[oc].l+': '+(row.out[oc]||'-'),t:OUT[oc].bad?'bd':(oc==='nat20'?'my':'go')});
+  var formed=analyzeBonds().live.filter(function(L){return L.s.st==='active'&&before.indexOf(L.b.n)<0});
+  formed.forEach(function(L){lg('★ Bond formed: '+L.b.n+' ('+L.s.lbl+')','bo')});
+  fxOutcome(oc,zone,formed[0]);
+  bump('fpV');render();
+}
+function strikeFromInput(){
+  var v=parseInt(document.getElementById('natI').value,10);
+  if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}
+  strike(v);
+}
+function rollStrike(){showDice(20,function(n){strike(n)})}
+function applyEvent(nat,isReroll){
+  var om=omen(),eb=om&&om.evBonus||0,st=cur(),pen=eventPenalty(),eff=clamp(nat-pen+eb,1,10);
+  var row=st.rows.find(function(r){return r.roll===eff})||st.rows[eff-1];
+  if(!isReroll)save();
+  if(isReroll){var old=S.res[st.id];S.fp-=old.fm;S.inst=Math.max(0,S.inst-old.inst);S.hist.pop()}
+  var ins=row.fm<0?1:0;
+  if(st.chaos&&row.fm>=4)ins-=2;
+  S.fp+=row.fm;addInst(ins);
+  S.res[st.id]={nat:nat,eff:eff,pen:pen,fm:row.fm,inst:ins,row:row};
+  var t=row.fm>0?'go':(row.fm<0?'bd':'n');
+  lg(st.name+' ['+nat+(pen||eb?(pen?' -'+pen:'')+(eb?' +'+eb:'')+' = '+eff:'')+']: '+row.name+(row.eff?' — '+row.eff:'')+' ('+(row.fm>=0?'+':'')+row.fm+')',st.chaos?(row.fm>0?'my':'bd'):t);
+  S.hist.push({s:st.name,r:'['+eff+'] '+row.name+(row.eff?': '+row.eff:''),t:t});
+  if(row.fm>=4){splash(row.name,'#fbbf24',st.chaos?'Chaos smiles':'Fortune');sparks(1,'#fbbf24');sfx('myth')}
+  else if(row.fm<=-2){shake(1);sfx('fail')}
+  else sfx(row.fm>0?'chime':'tick');
+  bump('fpV');render();
+}
+function eventFromInput(){var v=parseInt(document.getElementById('evI').value,10);if(!(v>=1&&v<=10)){toast('Enter a d10 (1-10)',true);return}applyEvent(v)}
+function rollEvent(){showDice(10,function(n){applyEvent(n)})}
+function fateEmber(){if(S.cat<1)return;save();S.cat--;lg('Reagent spent: Fate Ember (reroll)','au');showDice(10,function(n){applyEvent(n,true)})}
+function temperSalt(){if(S.cat<1||S.inst<=0)return;save();S.cat--;var b=S.inst;addInst(-3);lg('Reagent spent: Tempering Salt (Instability '+b+' → '+S.inst+')','au');sfx('chime');render()}
+function next(){save();S.si++;UI.approach='standard';UI.qs=false;UI.ch=null;UI.rh=null;sfx('tick');render()}
+
+/* =====================================================================
+   AWAKENING
+   ===================================================================== */
+function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+function awakenPreview(){
+  var an=analyzeEss(),bo=analyzeBonds(),fi=S.inst+an.instAdd+bo.inst,st=stateFor(fi);
+  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0);
+  return{an:an,bo:bo,instFinal:fi,state:st,base:base};
+}
+function awaken(nat){
+  var f=F(),P=awakenPreview(),an=P.an;
+  var rnd=seedRand(JSON.stringify(S.hist)+nat);
+  var surge=0,extra=0,shattered=false,quirk=null,stn=P.state.n;
+  if(stn==='Volatile'||stn==='Critical'){quirk=QUIRKS[Math.floor(rnd()*QUIRKS.length)];if(nat===1)shattered=true;if(nat===20)extra=5}
+  if(stn==='Critical')surge=(1+Math.floor(rnd()*10))*(rnd()<.5?-1:1);
+  var total=P.base+extra+surge+nat;
+  var tier;
+  if(shattered)tier=f.awaken[0];
+  else{tier=f.awaken.find(function(t){return total>=t.min&&total<=t.max});if(!tier)tier=total<f.awaken[0].min?f.awaken[0]:f.awaken[f.awaken.length-1]}
+  var tIdx=f.awaken.indexOf(tier),tFrac=tIdx/(f.awaken.length-1);
+  var mat=selections()[0].row;
+  var matShort=mat.name.replace(/\s*\(.*\)$/,'').replace(/\s+(Staff|Rod)$/,'');
+  var noun=f.nouns[Math.floor(rnd()*f.nouns.length)],name;
+  if(tIdx<=1)name=(shattered?'Shattered ':'Ruined ')+matShort+' '+noun;
+  else{
+    var pre=an.dom?(an.pure?'Pure ':'')+ESS[an.dom.e].pre[Math.floor(rnd()*3)]+' ':'';
+    var suf='';
+    if(an.par.length)suf=' of the '+PARADOX[an.par[0].k].n;
+    else if(an.fus.length)suf=', the '+FUSION[an.fus[0].k][0];
+    else if(an.res[1])suf=' '+ESS[an.res[1].e].suf;
+    else if(an.dom&&an.dom.t>=2)suf=' '+ESS[an.dom.e].suf;
+    name=pre+matShort+' '+noun+suf;
+  }
+  var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t===3)||(tFrac>=.85&&!shattered);
+  var echoes=[];
+  if(!shattered&&tIdx>1){
+    var ne=tFrac<.5?1:tFrac<.8?2:3,srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
+    for(var k=0;k<ne*2&&echoes.length<ne;k++){
+      var e=srcs[k%srcs.length],v=ECHOES[e][(Math.floor(rnd()*2)+k)%2];
+      if(echoes.some(function(x){return x.n===v[1]}))v=ECHOES[e][1-ECHOES[e].indexOf(v)];
+      if(echoes.some(function(x){return x.n===v[1]}))continue;
+      echoes.push({e:e,t:v[0],n:v[1],r:v[2],done:false});
+    }
+  }
+  var voice=sentient&&an.dom?VOICE[an.dom.e][Math.floor(rnd()*3)]:null;
+  var gen=S.heir?(S.heir.gen||1)+1:1;
+  S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:tFrac,name:name,an:an,bo:P.bo,instFinal:P.instFinal,state:stn,unspent:S.cat,serene:stn==='Serene'?2:0,surge:surge,extra:extra,shattered:shattered,quirk:quirk,
+    mood:sentient&&an.dom?ESS[an.dom.e].mood:null,voice:voice,echoes:echoes,gen:gen,heir:S.heir?S.heir.name:null,patron:S.patron,omen:S.omen,adv:S.adv?S.advRolls:null,date:new Date().toISOString()};
+  lg('AWAKENING: d20 '+nat+' → total '+total+' → '+tier.tier+(shattered?' (SHATTERED)':''),'my');
+  render();
+  var ts=tierStyle(tFrac,shattered);
+  if(shattered){shake(2);sfx('fail');splash('Shattered','#ef4444','The forge claims its due')}
+  else{sfx('awaken',tFrac);sparks(.6+tFrac*1.6,ts.c);if(tFrac>.6)shake(1);splash(tier.tier,ts.c,'Awakened')}
+  setTimeout(showResult,RM?0:900);
+}
+function awakenFromInput(){var v=parseInt(document.getElementById('awI').value,10);if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}save();awaken(v)}
+function rollAwaken(){
+  showDice(20,function(n){
+    if(S.adv){var n2=d(20);S.advRolls=[n,n2];lg('Loaded Die: '+n+' and '+n2+', keeping '+Math.max(n,n2),'au');n=Math.max(n,n2)}
+    save();awaken(n)});
+}
+
+/* =====================================================================
+   SIGIL: an emblem drawn from an item's essence profile
+   ===================================================================== */
+var SGN=0;
+function sigil(c,size){
+  var cx=50,cy=50,pts=[],dom=null,max=0,glyphs='',rays='';
+  ESS_ORDER.forEach(function(e){if(c[e]>max){max=c[e];dom=e}});
+  var col=dom?ESS[dom].c:'#52525b';
+  ESS_ORDER.forEach(function(e,i){
+    var a=(i*36-90)*Math.PI/180,v=c[e]||0,r=12+26*Math.min(v,8)/8;
+    pts.push((cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1));
+    var gx=cx+Math.cos(a)*44,gy=cy+Math.sin(a)*44,on=v>0;
+    glyphs+='<text x="'+gx.toFixed(1)+'" y="'+(gy+2.6).toFixed(1)+'" text-anchor="middle" font-size="7" fill="'+(on?ESS[e].c:'#2f2f36')+'">'+ESS[e].g+'</text>';
+    if(resTier(v))rays+='<line x1="50" y1="50" x2="'+(cx+Math.cos(a)*38).toFixed(1)+'" y2="'+(cy+Math.sin(a)*38).toFixed(1)+'" stroke="'+ESS[e].c+'" stroke-opacity=".4" stroke-width="'+(resTier(v)*.7)+'"/>';
+  });
+  var id='sg'+(++SGN);
+  var tick='';for(var t=0;t<40;t++){var a2=t*9*Math.PI/180,r1=t%4?37.5:36;tick+='<line x1="'+(cx+Math.cos(a2)*r1).toFixed(1)+'" y1="'+(cy+Math.sin(a2)*r1).toFixed(1)+'" x2="'+(cx+Math.cos(a2)*39).toFixed(1)+'" y2="'+(cy+Math.sin(a2)*39).toFixed(1)+'" stroke="'+col+'" stroke-opacity=".5" stroke-width=".5"/>'}
+  return'<svg class="sigil sg" width="'+size+'" height="'+size+'" viewBox="0 0 100 100"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="'+col+'" stop-opacity=".9"/><stop offset="1" stop-color="'+col+'" stop-opacity=".15"/></radialGradient></defs>'+
+    '<circle cx="50" cy="50" r="48" fill="#000" fill-opacity=".35" stroke="'+col+'" stroke-opacity=".35"/>'+
+    '<g class="spin">'+tick+'</g><g class="spin2"><circle cx="50" cy="50" r="31" fill="none" stroke="'+col+'" stroke-opacity=".3" stroke-dasharray="1.5 3"/></g>'+rays+
+    '<polygon points="'+pts.join(' ')+'" fill="url(#'+id+')" stroke="'+col+'" stroke-width="1"/>'+
+    '<circle cx="50" cy="50" r="3" fill="'+col+'"/>'+glyphs+'</svg>';
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  renderTabs();renderTrack();renderMeters();renderEss();renderAct();renderBonds();renderTable();
+  document.getElementById('tierSel').value=S.tier;
+  var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
+  var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
+  document.documentElement.style.setProperty('--glow',g);AMB.col=g;
+  netPush();renderNet();
+}
+function renderTabs(){
+  var h='';Object.keys(DATA).forEach(function(k){h+='<button class="tab'+(S.forge===k?' on':'')+'" onclick="setForge(\''+k+'\')">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'});
+  document.getElementById('tabs').innerHTML=h;
+  document.getElementById('sndB').textContent=SND.on?'♫ Sound on':'♫ Sound off';
+}
+function renderTrack(){
+  var h='',n=0;stages().forEach(function(s,i){
+    var ev=s.kind==='event';if(!ev)n++;
+    var cls='sd'+(ev?' ev':'')+(i===S.si&&!S.done?' ac':'')+((i<S.si||S.done)?' dn':'');
+    var r=S.res[s.id];
+    if(r&&((r.outcome&&OUT[r.outcome].bad)||(r.fm!=null&&r.fm<0)))cls+=' bd';
+    else if(r&&(r.outcome==='nat20'||r.outcome==='legendary'||r.fm>=4))cls+=' my';
+    h+='<div class="'+cls+'" title="'+esc(s.name)+'">'+(ev?(s.chaos?'✵':'⚡'):(s.kind==='awaken'?'★':n))+'</div>';
+  });
+  document.getElementById('track').innerHTML=h;
+}
+function renderMeters(){
+  document.getElementById('fpL').textContent=F().points;
+  var fv=document.getElementById('fpV');fv.textContent=S.fp;fv.style.color=S.fp<0?'#f87171':(S.fp>0?'#34d399':'');
+  var P=awakenPreview(),st=stateFor(S.inst);
+  var bonus=P.an.bonus+P.bo.pts;
+  document.getElementById('fpS').textContent=bonus?(bonus>0?'+':'')+bonus+' from essence & bonds':'Base score before the d20';
+  document.getElementById('inV').textContent=S.inst;document.getElementById('inV').style.color=st.c;
+  var ev=eventPenalty();
+  document.getElementById('inS').textContent=st.n+(ev?' · events -'+ev:'');
+  var b=document.getElementById('inB');b.style.width=clamp(S.inst/16*100,3,100)+'%';b.style.background=st.c;
+  var p='';for(var i=0;i<3;i++)p+='<div class="pip'+(i<S.cat?'':' u')+'"></div>';
+  document.getElementById('pips').innerHTML=p;
+  var m='';for(var j=0;j<3;j++)m+='<i class="'+(j<S.mom?'on':'')+'"></i>';
+  var me=document.getElementById('mom');me.innerHTML=m;me.className='mom'+(S.mom>=3?' zone':'');
+  document.getElementById('momS').textContent=['Cold','Warming','Hot Streak +1','In the Zone'][S.mom];
+  var o=omen(),P2=PATRONS[S.patron||'none'],sk='';
+  sk+='<div title="'+esc(o?o.d:'The omen is read when you begin forging (d12).')+'"><div class="l">Omen</div><div class="v" style="color:'+(o?o.c:'var(--dim)')+'">'+(o?o.g+' '+esc(o.n):'Unread sky')+'</div><div class="s">'+(o?'Hover for its effect':'Rolled when you begin')+'</div></div>';
+  sk+='<div title="'+esc(P2.p+(P2.b?' Boon: '+P2.b+'. '+P2.bd:''))+'"><div class="l">Patron</div><div class="v" style="color:'+P2.c+'">'+P2.g+' '+esc(P2.n.split(',')[0])+'</div><div class="s">'+(P2.b?(S.boonUsed?'Boon spent':'Boon: '+esc(P2.b)):'+2 at Awakening')+'</div></div>';
+  if(S.heir)sk+='<div title="'+esc('Reforged from '+S.heir.name)+'"><div class="l">Heirloom</div><div class="v" style="color:var(--gold)">⚜ Gen '+ROMAN[Math.min(10,(S.heir.gen||1)+1)]+'</div><div class="s">'+esc(S.heir.name)+'</div></div>';
+  document.getElementById('sky').innerHTML=sk;
+}
+function chip(e){var x=ESS[e];return'<span class="chip" style="color:'+x.c+';border-color:'+x.c+'55;background:'+x.c+'14">'+x.g+' '+x.n+'</span>'}
+function renderEss(){
+  var an=analyzeEss(),h='',max=Math.max(8,Math.max.apply(null,ESS_ORDER.map(function(e){return an.c[e]})));
+  if(!ESS_ORDER.some(function(e){return an.c[e]})){document.getElementById('essP').innerHTML='<div class="empty">Choose a material. It adds 2 of each of its essences; each technique adds 1 on a Basic success, 2 on Great or Legendary, 3 on a natural 20. Failures add nothing.</div>';return}
+  var bars='';
+  ESS_ORDER.forEach(function(e){
+    var n=an.c[e];if(!n)return;var x=ESS[e],t=resTier(n);
+    bars+='<div class="er" title="'+esc(x.n+': '+(t?['','I','II','III'][t]+' unlocked':(3-n)+' more for tier I'))+'"><span class="n" style="color:'+x.c+'">'+x.g+' '+x.n+'</span><span class="t"><i style="width:'+(n/max*100)+'%;background:'+x.c+';box-shadow:0 0 8px '+x.c+'"></i>'+[3,5,7].map(function(m){return'<b style="left:'+(m/max*100)+'%"></b>'}).join('')+'</span><span class="c">'+n+(t?' '+['','I','II','III'][t]:'')+'</span></div>';
+  });
+  h+='<div class="esg">'+sigil(an.c,104)+'<div class="bars">'+bars+'</div></div>';
+  if(an.dom)h+='<div class="ln u">Dominant '+chip(an.dom.e)+' '+['','I','II','III'][an.dom.t]+(an.dom.t<3?' · '+([0,3,5,7][an.dom.t+1]-an.dom.n)+' more for '+['','I','II','III'][an.dom.t+1]+(an.dom.t===2?' (Signature: <b>'+esc(SIG[S.forge][an.dom.e][0])+'</b>)':''):' · Signature <b>'+esc(SIG[S.forge][an.dom.e][0])+'</b>')+(an.pure?' · <b>Pure</b> +2':'')+'</div>';
+  an.fus.forEach(function(p){h+='<div class="ln f">✦ Fusion: <b>'+FUSION[p.k][0]+'</b> ('+ESS[p.a].n+' + '+ESS[p.b].n+') · +1</div>'});
+  an.par.forEach(function(p){h+='<div class="ln p">☯ Paradox: <b>'+PARADOX[p.k].n+'</b> ('+ESS[p.a].n+' vs '+ESS[p.b].n+') · +3 Instability</div>'});
+  an.dis.forEach(function(p){h+='<div class="ln d">⚠ Discord: '+ESS[p.a].n+' vs '+ESS[p.b].n+' · +2 Instability. Push both to 3 for the Paradox <b>'+PARADOX[pairKey(p.a,p.b)].n+'</b>.</div>'});
+  an.near.slice(0,2).forEach(function(p){h+='<div class="ln n">One more '+chip(p.need)+'→ Fusion <b>'+FUSION[p.k][0]+'</b></div>'});
+  document.getElementById('essP').innerHTML=h;
+}
+function renderBonds(){
+  var bo=analyzeBonds(),h='';
+  var act=bo.live.filter(function(L){return L.s.st==='active'}).length,rk=bo.live.filter(function(L){return L.b.t==='risk'}).length;
+  document.getElementById('bondN').textContent=bo.live.length?act+' active · '+rk+' risk · '+(bo.pts>=0?'+':'')+bo.pts+' pts':'';
+  if(!bo.live.length){document.getElementById('bondP').innerHTML='<div class="empty">Bonds form when two parts of your build belong together. Each row in the table shows which bonds it would make.</div>';return}
+  bo.live.forEach(function(L){
+    var cls=L.b.t==='syn'?(L.s.st==='active'?'u':'n'):(L.s.st==='contained'||L.s.st==='pending'?'n':'d');
+    h+='<div class="ln '+cls+'"><b>'+(L.b.t==='syn'?'★ ':'⚠ ')+esc(L.b.n)+'</b> · '+L.s.lbl+(L.s.pts?' ('+(L.s.pts>0?'+':'')+L.s.pts+')':'')+'<br><span style="opacity:.85">'+esc(L.b.e)+'</span></div>';
+  });
+  document.getElementById('bondP').innerHTML=h;
+}
+function ub(){return SH.length?'<button class="b gh" onclick="undo()">↶ Undo last step</button>':''}
+function catBar(opts){
+  var h='<div class="fl">Reagents ('+S.cat+' left)</div><div class="cat">';
+  if(opts.qs)h+='<button class="'+(UI.qs?'on':'')+'" '+(S.cat<1?'disabled':'')+' onclick="UI.qs=!UI.qs;renderAct()" title="+3 to this check">⚗ Quicksilver +3</button>';
+  if(opts.salt)h+='<button '+(S.cat<1||S.inst<1?'disabled':'')+' onclick="temperSalt()" title="-3 Instability">❄ Tempering Salt</button>';
+  if(opts.ember)h+='<button '+(S.cat<1?'disabled':'')+' onclick="fateEmber()" title="Reroll this event">♨ Fate Ember</button>';
+  return h+'</div>';
+}
+function bondHintHtml(st,i){
+  var H=hintsFor(st,i),h='';
+  H.now.forEach(function(x){h+='<span class="bd2 '+(x.b.t==='syn'?'s':'r')+'" title="'+esc(x.b.e+' (with '+x.o.row.name+')')+'">'+(x.b.t==='syn'?'★ ':'⚠ ')+esc(x.b.n)+'</span>'});
+  if(H.later.syn||H.later.risk)h+='<span class="bd2 l" title="Bonds this could still form with later stages">later '+(H.later.syn?H.later.syn+'★':'')+(H.later.syn&&H.later.risk?' ':'')+(H.later.risk?H.later.risk+'⚠':'')+'</span>';
+  return h;
+}
+function renderAct(){
+  var st=cur(),el=document.getElementById('act'),h='';
+  if(S.done){
+    el.innerHTML='<div class="ch">Forging complete</div><div class="hint"><b>'+esc(S.done.name)+'</b><br>'+esc(S.done.tier.tier)+'</div><div class="row"><button class="b gd" onclick="showResult()">View Item</button><button class="b pr" onclick="newForge()">Forge Again</button></div>'+ub();
+    return;
+  }
+  h+='<div class="ch">'+esc(st.name)+' <span style="color:var(--dim)">Step '+(S.si+1)+' / '+stages().length+'</span></div>';
+  if(st.kind==='material'){
+    var p=S.picks[st.id];
+    if(p!=null){var r=st.rows[p];h+='<div class="sel"><div class="nm">'+esc(r.name)+'</div><div class="sb">'+r.ess.map(chip).join('')+'</div><div class="sb" style="margin-top:5px">'+esc(r.passive)+'</div></div><div class="bh">'+bondHintHtml(st,p)+'</div>'}
+    else h+='<div class="hint">Pick a material from the table, or let fate choose. Its essences set the direction of the whole forging.</div>';
+    h+='<div class="fl">Pledge to a patron</div><div class="pgrid">'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<button class="'+(S.patron===k?'on':'')+'" style="'+(S.patron===k?'color:'+x.c+';border-color:'+x.c:'')+'" onclick="setPatron(\''+k+'\')" title="'+esc(x.p)+'"><b>'+x.g+'</b>'+esc(x.n.split(',')[0])+'</button>'}).join('')+'</div>';
+    var PP=PATRONS[S.patron];
+    h+='<div class="pdesc"><b style="color:'+PP.c+'">'+esc(PP.n)+'.</b> '+esc(PP.p)+(PP.b?'<br><b>Boon, '+esc(PP.b)+':</b> '+esc(PP.bd):'')+'</div>';
+    var arm=armory().filter(function(x){return x.c});
+    if(arm.length){
+      h+='<details'+(S.heir?' open':'')+'><summary>⚜ Heirloom core'+(S.heir?': '+esc(S.heir.name):' (reforge a saved item)')+'</summary><div class="hint" style="margin:6px 0 0">Melt down an item from your Armory. Its soul carries half of each essence (max 3) into the new work, the lineage passes on, and the old soul adds +1 Instability.</div><div class="heir">';
+      armory().forEach(function(x,i){if(!x.c)return;h+='<button class="'+(S.heir&&S.heir.date===x.date?'on':'')+'" onclick="setHeir('+i+')">'+sigil(x.c,28)+'<span><b>'+esc(x.name)+'</b><br><span style="color:var(--dim)">'+esc(x.forge)+' · '+esc(x.tier)+(x.gen>1?' · Gen '+ROMAN[Math.min(10,x.gen)]:'')+'</span></span></button>'});
+      h+='</div></details>';
+    }
+    h+='<div class="row" style="margin-top:8px"><button class="b" onclick="rollMaterial()">⚄ Roll d20</button>'+(p!=null?'<button class="b pr" onclick="confirmMaterial()">Begin Forging →</button>':'')+'</div><div class="hint" style="margin:0;font-size:.68rem">Beginning reads the omen in the sky (d12).</div>';
+  }else if(st.kind==='method'){
+    var r0=S.res[st.id],pi=S.picks[st.id];
+    if(r0){
+      var row=st.rows[pi],o=OUT[r0.outcome],lore=row.lore&&row.lore[r0.outcome];
+      h+='<div class="oc" style="border-color:'+o.col+';background:'+o.col+'12"><div class="ot" style="color:'+o.col+'">'+o.l+(r0.zone?' · IN THE ZONE':'')+' · '+o.pb+'</div>'+(lore?'<div class="oe" style="color:'+o.col+'">'+esc(lore.n)+'</div>':'')+'<div class="oe">'+esc(r0.eff||'No effect')+'</div>'+(lore?'<div class="ol">'+esc(lore.e)+'</div>':'')+'<div class="om">'+(r0.nat!=null?'d20 '+r0.nat+' '+(r0.mod>=0?'+':'')+r0.mod+(apMod(r0.ap)?' '+(apMod(r0.ap)>0?'+':'')+apMod(r0.ap)+' '+r0.ap:'')+(r0.qs?' +3 qs':'')+(r0.mb?' +1 streak':'')+(r0.rb?' +'+r0.rb+' rhythm':'')+' = '+r0.total+' vs DC '+r0.dc:'Set manually')+' · '+(r0.fp>=0?'+':'')+r0.fp+' pts · '+(r0.inst>=0?'+':'')+r0.inst+' instab.</div></div>';
+      if(r0.outcome==='fail')h+=boonBar('vulkar');
+      h+=(o.bad?'<div class="hint">The essence did not take.</div>':'<div class="hint">Infused: '+(r0.ch?chip(r0.ch)+' channelled':row.ess.map(chip).join(''))+({nat20:' ×3',great:' ×2',legendary:' ×2'}[r0.outcome]||'')+'</div>')+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
+    }else if(pi==null){
+      h+='<div class="hint">Choose a technique. Each row shows its essences, the bonds it would form with your build (★ synergy, ⚠ risk) and how many more it could form later. A gold ↑ means it would unlock a Resonance tier.</div>'+ub();
+    }else{
+      var row2=st.rows[pi],dc=row2.dcs[S.tier];
+      h+='<div class="sel"><div class="nm">'+esc(row2.name)+'</div><div class="sb">'+esc(row2.check)+' · DC <b style="color:var(--text)">'+dc+'</b> '+row2.ess.map(chip).join('')+'</div></div><div class="bh">'+bondHintHtml(st,pi)+'</div>';
+      h+='<div class="fl">Approach</div><div class="seg">'+['careful','standard','reckless'].map(function(a){return'<button class="'+(UI.approach===a?'on ':'')+a[0]+'" onclick="UI.approach=\''+a+'\';renderAct()">'+APPROACH[a].l+'</button>'}).join('')+'</div>';
+      h+='<div class="hint">'+APPROACH[UI.approach].d+(UI.approach!=='standard'&&(apMod(UI.approach)!==APPROACH[UI.approach].mod||apInst(UI.approach)!==APPROACH[UI.approach].inst)?' <span style="color:#a5f3fc">Now: '+(apMod(UI.approach)>=0?'+':'')+apMod(UI.approach)+' roll, '+(apInst(UI.approach)>=0?'+':'')+apInst(UI.approach)+' Instability.</span>':'')+(S.mom>=2?' <span style="color:#fdba74">Hot Streak: +1.</span>':'')+(S.mom>=3?' <span style="color:#d8b4fe">In the Zone: a success climbs one tier.</span>':'')+'</div>';
+      if(row2.ess.length>1){
+        h+='<div class="fl">Channel essence</div><div class="seg">'+'<button class="'+(!UI.ch?'on s':'')+'" onclick="UI.ch=null;renderAct()" title="Each essence gets the full amount">Balanced</button>'+row2.ess.map(function(e){return'<button class="'+(UI.ch===e?'on':'')+'" style="'+(UI.ch===e?'color:'+ESS[e].c+';box-shadow:inset 0 -2px 0 '+ESS[e].c:'')+'" onclick="UI.ch=\''+e+'\';renderAct()" title="All the essence goes into '+ESS[e].n+', +1 extra">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><div class="hint" style="margin-top:-2px">'+(UI.ch?'Everything pours into '+ESS[UI.ch].n+' (+1 extra); the others get nothing.':'Balanced: every essence of this technique gains the full amount.')+'</div>';
+      }
+      var rh=UI.rh&&UI.rh.sid===st.id;
+      h+='<button class="b sm" style="margin-bottom:8px'+(rh?';border-color:var(--gold);color:var(--gold)':'')+'" '+(rh?'disabled':'')+' onclick="openRhythm()">'+(rh?'♫ Hammer Rhythm: '+(UI.rh.b?'+'+UI.rh.b+' to this check':'no bonus'):'♫ Hammer Rhythm (optional: up to +2)')+'</button>';
+      h+=askHtml('check',row2);
+      h+=boonBar('ysolde')+boonBar('choir');
+      h+=catBar({qs:true,salt:true});
+      h+='<div class="row"><div><div class="fl">Natural d20</div><input type="number" id="natI" min="1" max="20" placeholder="1-20" oninput="prev()"></div><div><div class="fl">Modifier</div><input type="number" id="modI" value="'+S.mod+'" oninput="prev()"></div></div>';
+      h+='<div class="pv" id="pv"></div>';
+      h+='<div class="row"><button class="b" onclick="rollStrike()">⚄ Roll for me</button><button class="b pr" onclick="strikeFromInput()">⚒ Strike!</button></div>';
+      h+='<details><summary>Set outcome manually</summary><div class="man">'+OUT_KEYS.map(function(k){return'<button class="b sm" style="border-color:'+OUT[k].col+'" onclick="strike(0,\''+k+'\')">'+OUT[k].l+'</button>'}).join('')+'</div></details>'+ub();
+    }
+  }else if(st.kind==='event'){
+    var r1=S.res[st.id];
+    if(r1){
+      var col=r1.fm>0?'#10b981':(r1.fm<0?'#ef4444':'#a1a1aa');
+      h+='<div class="oc" style="border-color:'+col+';background:'+col+'12"><div class="ot" style="color:'+col+'">['+r1.eff+'] '+esc(r1.row.name)+'</div><div class="oe">'+esc(r1.row.eff||'No further effect.')+'</div><div class="om">d10 '+r1.nat+(r1.pen?' -'+r1.pen+' instability':'')+' · '+(r1.fm>=0?'+':'')+r1.fm+' pts'+(r1.inst?' · '+(r1.inst>0?'+':'')+r1.inst+' instab.':'')+'</div></div>';
+      h+=boonBar('ysolde')+boonBar('choir')+catBar({ember:true,salt:true})+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
+    }else{
+      var pen=eventPenalty();
+      h+='<div class="hint">'+(st.chaos?'The forge itself answers. ':'The '+esc(st.parent)+' stage settles. ')+'Roll d10 on <b>'+esc(st.title)+'</b>.'+(pen?' <span style="color:#fdba74">Instability lowers this roll by '+pen+'.</span>':'')+'</div>';
+      h+=askHtml('event');
+      h+=catBar({salt:true});
+      h+='<input type="number" id="evI" min="1" max="10" placeholder="d10 (1-10)"><div class="row" style="margin-top:8px"><button class="b" onclick="rollEvent()">⚄ Roll for me</button><button class="b pr" onclick="eventFromInput()">Apply</button></div>'+ub();
+    }
+  }else if(st.kind==='awaken'){
+    var P=awakenPreview();
+    h+='<div class="pv">'+F().points+' <b>'+S.fp+'</b><br>Essence (resonance'+(P.an.pure?', purity':'')+(P.an.fus.length?', fusion':'')+') <b>+'+P.an.bonus+'</b><br>Bonds <b>'+(P.bo.pts>=0?'+':'')+P.bo.pts+'</b><br>Unspent reagents <b>+'+S.cat+'</b><br>Instability <b>'+S.inst+(P.an.instAdd?' +'+P.an.instAdd+' essence':'')+(P.bo.inst?' +'+P.bo.inst+' bonds':'')+' = '+P.instFinal+'</b> → <b style="color:'+P.state.c+'">'+P.state.n+'</b><br><span style="font-size:.7rem">'+P.state.d+'</span><br>Base before d20: <b style="color:var(--gold);font-size:1rem">'+P.base+'</b>'+(S.patron==='none'?'<br><span style="font-size:.7rem">Includes +2 Unbeholden</span>':'')+'</div>';
+    h+=boonBar('ysolde')+boonBar('choir')+boonBar('marrow')+boonBar('thessaly');
+    h+=askHtml('awaken');
+    if(S.adv)h+='<div class="hint" style="color:#fde68a">Loaded Die: roll 2d20 and keep the higher. Roll for me does this automatically.</div>';
+    h+=catBar({salt:true});
+    h+='<input type="number" id="awI" min="1" max="20" placeholder="Natural d20 (1-20)"><div class="row" style="margin-top:8px"><button class="b" onclick="rollAwaken()">⚄ Roll for me</button><button class="b gd" onclick="awakenFromInput()">★ AWAKEN</button></div>'+ub();
+  }
+  el.innerHTML=h;
+  if(st.kind==='method'&&!S.res[st.id]&&S.picks[st.id]!=null)prev();
+}
+function boonBar(k){
+  if(S.patron!==k||S.boonUsed)return'';
+  var P=PATRONS[k],st=cur(),bt='<div class="boon" style="border-color:'+P.c+'66"><div class="bt" style="color:'+P.c+'">'+P.g+' Boon of '+esc(P.n.split(',')[0])+': '+esc(P.b)+'</div>'+esc(P.bd);
+  if(k==='choir')return bt+'<div class="wh">'+ESS_ORDER.map(function(e){return'<button style="color:'+ESS[e].c+'" onclick="useBoon(\'choir\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div></div>';
+  if(k==='ysolde'&&S.inst<2)return'';
+  if(k==='thessaly'&&!analyzeBonds().live.some(function(L){return L.s.st==='fractured'||L.s.st==='catastrophic'}))return'';
+  return bt+'<button class="b sm" style="border-color:'+P.c+';color:'+P.c+'" onclick="useBoon(\''+k+'\')">Invoke</button></div>';
+}
+function prev(){
+  var el=document.getElementById('pv');if(!el)return;
+  var st=cur(),row=st.rows[S.picks[st.id]],dc=row.dcs[S.tier];
+  var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
+  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||10;
+  var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+5-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
+  if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);if(!OUT[oc].bad&&S.mom>=3&&UPG[oc])oc=UPG[oc];th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
+  el.innerHTML=th;
+}
+function essUpNote(row){
+  var c=essenceCounts(),n=[];
+  row.ess.forEach(function(e){var after=c[e]+2;if(resTier(after)>resTier(c[e]))n.push(ESS[e].n+' '+['','I','II','III'][resTier(after)])});
+  return n.length?'<span class="ess-up">↑ '+n.join(', ')+'</span>':'';
+}
+function renderTable(){
+  var st=cur(),el=document.getElementById('tbl'),h='';
+  var desc={material:'Every forge begins with a material. Its essences count double toward Resonance, and most bonds hinge on it.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 5 for Great, by 10 for Legendary. Natural 1s and 20s are extreme. Badges under each name show the bonds it would form.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
+  if(S.done)st=stages()[stages().length-1];
+  h+='<div class="sh"><h2>'+esc(st.title||st.name)+'</h2><p>'+desc[st.kind]+'</p></div>';
+  if(st.kind==='material'){
+    var p=S.picks[st.id],syncol=st.rows.some(function(r){return r.syn});
+    h+='<div class="tw"><table><thead><tr><th>d20</th><th>Material</th><th>Essence</th><th>Passive</th><th>Bonds</th>'+(syncol?'<th>Synergy</th><th>Risk</th>':'')+'</tr></thead><tbody>';
+    st.rows.forEach(function(r,i){
+      var nb=(F().bonds||[]).filter(function(b){return(b.a[0]==='material'&&b.a[1]===i)||(b.b[0]==='material'&&b.b[1]===i)});
+      var ns=nb.filter(function(b){return b.t==='syn'}).length,nr=nb.length-ns;
+      h+='<tr class="ck'+(p===i?' ar':'')+'" onclick="pick('+i+')"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+r.ess.map(chip).join('')+'</td><td>'+esc(r.passive)+'</td><td style="white-space:nowrap">'+(ns?'<span class="bd2 s">'+ns+' ★</span> ':'')+(nr?'<span class="bd2 r">'+nr+' ⚠</span>':'')+'</td>'+(syncol?'<td class="sy">'+esc(r.syn)+'</td><td class="rk">'+esc(r.risk)+'</td>':'')+'</tr>';
+    });
+    h+='</tbody></table></div>';
+  }else if(st.kind==='method'){
+    var pi=S.picks[st.id],rr=S.res[st.id];
+    h+='<div class="tw"><table><thead><tr><th>Method</th><th>Check</th><th>DC</th><th>Essence</th>'+OUT_KEYS.map(function(k){return'<th class="'+OUT[k].cls+'">'+OUT[k].l.replace(' Success','')+' <span style="opacity:.6">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</span></th>'}).join('')+'</tr></thead><tbody>';
+    st.rows.forEach(function(r,i){
+      var dc=r.dcs[S.tier],hd=hardness(r);
+      h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+'<div class="tb">'+(rr?'':bondHintHtml(st,i))+'</div></td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(hd?' <span style="color:#fdba74;font-size:.66rem" title="Adds Instability">⚠+'+hd+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+(rr?'':essUpNote(r))+'</td>';
+      OUT_KEYS.forEach(function(k){var lo=r.lore&&r.lore[k];h+='<td class="'+OUT[k].cls+(rr&&pi===i&&rr.outcome===k?' oh':'')+'"'+(lo?' title="'+esc(lo.n+': '+lo.e)+'"':'')+'>'+(lo&&(k==='legendary'||k==='nat20')?'<b style="display:block;font-size:.7rem;opacity:.85">'+esc(lo.n)+'</b>':'')+esc(r.out[k])+'</td>'});
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>';
+  }else if(st.kind==='event'){
+    var re=S.res[st.id],pen=eventPenalty();
+    h+='<div class="tw"><table><thead><tr><th>d10</th><th>Event</th><th>Effect</th><th>Points</th></tr></thead><tbody>';
+    st.rows.forEach(function(r){
+      h+='<tr class="'+(re&&re.eff===r.roll?'hit':'')+'"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.eff)+'</td><td class="fmv" style="color:'+(r.fm>0?'#34d399':r.fm<0?'#f87171':'#71717a')+'">'+(r.fm>0?'+':'')+r.fm+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    if(pen&&!re)h+='<div class="sh"><p style="color:#fdba74">At Instability '+S.inst+', rolls are reduced by '+pen+'. Results '+(11-pen)+'-10 need a Fate Ember or a calmer forge.</p></div>';
+  }else if(st.kind==='awaken'){
+    var P=awakenPreview(),lo=P.base+1,hi=P.base+20;
+    h+='<div class="tw"><table><thead><tr><th>Score</th><th>Tier</th><th>Properties</th></tr></thead><tbody>';
+    F().awaken.forEach(function(t){
+      var inR=!S.done&&t.max>=lo&&t.min<=hi,hit=S.done&&S.done.tier===t;
+      h+='<tr class="'+(hit?'hit':inR?'rng':'')+'"><td class="fmv">'+rngTxt(t)+'</td><td class="nm">'+esc(t.tier)+'</td><td>'+esc(t.props)+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }
+  el.innerHTML=h;
+}
+function rngTxt(t){return t.min<=-999?'< '+(t.max+1):t.max>=999?t.min+'+':t.min+'–'+t.max}
+
+/* =====================================================================
+   RESULT
+   ===================================================================== */
+function tierStyle(fr,shattered){
+  if(shattered||fr<0.12)return{bg:'linear-gradient(135deg,#450a0a,#1c1917)',c:'#ef4444',b:'#7f1d1d'};
+  var pal=[[0.25,'#3f3f46','#18181b','#e4e4e7','#71717a'],[0.4,'#064e3b','#0b1215','#34d399','#059669'],[0.55,'#1e3a5f','#0b1020','#60a5fa','#2563eb'],[0.7,'#4c1d95','#140828','#c4b5fd','#7c3aed'],[0.85,'#78350f','#1c1208','#fbbf24','#d97706'],[2,'#b45309','#4c1d95','#fff7d6','#fbbf24']];
+  for(var i=0;i<pal.length;i++)if(fr<=pal[i][0])return{bg:'linear-gradient(135deg,'+pal[i][1]+','+pal[i][2]+')',c:pal[i][3],b:pal[i][4]};
+}
+function collect(){
+  var buffs=[],debuffs=[];
+  stages().forEach(function(st){
+    var r=S.res[st.id];if(!r)return;
+    if(st.kind==='method'){
+      var row=st.rows[S.picks[st.id]],o=OUT[r.outcome],lore=row.lore&&row.lore[r.outcome];
+      if(!r.eff)return;
+      (o.bad?debuffs:buffs).push({t:lore?lore.n:'',eff:r.eff,lore:lore?lore.e:'',src:st.name+' — '+row.name+' ('+o.l+')',pb:o.pb});
+    }else if(st.kind==='event'){
+      if(r.fm===0)return;
+      (r.fm>0?buffs:debuffs).push({t:r.row.name,eff:r.row.eff,src:st.name,pb:(r.fm>0?'+':'')+r.fm});
+    }
+  });
+  return{buffs:buffs,debuffs:debuffs};
+}
+function ei(cls,o,i,style){return'<div class="ei '+cls+'" style="animation-delay:'+(i*0.05)+'s;'+(style||'')+'"><div>'+(o.t?'<b class="tt">'+esc(o.t)+'</b>':'')+esc(o.eff)+(o.lore?'<i class="lo">'+esc(o.lore)+'</i>':'')+(o.src?'<small>'+esc(o.src)+'</small>':'')+'</div>'+(o.pb?'<span class="pb">'+esc(o.pb)+'</span>':'')+'</div>'}
+function resonanceItems(D){
+  var out=[],sig=SIG[S.forge];
+  D.an.res.forEach(function(r){
+    var x=ESS[r.e];
+    for(var t=0;t<r.t;t++){
+      if(t<2)out.push({t:x.n+' '+['I','II'][t],eff:x.ab[t],src:x.g+' '+r.n+' essence',c:x.c});
+      else out.push({t:'Signature — '+sig[r.e][0],eff:sig[r.e][1],src:x.g+' '+x.n+' III · unique to '+F().title,c:x.c,pb:'SIGNATURE'});
+    }
+  });
+  return out;
+}
+function showResult(){
+  var D=S.done;if(!D)return;
+  var f=F(),ts=tierStyle(D.tFrac,D.shattered),col=collect(),mat=selections()[0].row,i=0;
+  var h='<div class="ih" style="background:'+ts.bg+'">'+(D.tFrac>.45&&!D.shattered?'<div class="sh2"></div>':'')+sigil(D.an.c,132);
+  h+='<div class="tx"><span class="chip" style="color:'+stateFor(D.instFinal).c+';border-color:currentColor;background:rgba(0,0,0,.4)">'+D.state+'</span><h1 class="it" style="color:'+ts.c+';text-shadow:0 0 34px '+ts.c+'88">'+esc(D.tier.tier.toUpperCase())+'</h1><div class="iin">'+esc(D.name)+'</div><div class="isub">'+esc(f.title)+(D.tIdx>2?' · Requires Attunement':'')+(D.gen>1?' · Generation '+ROMAN[Math.min(10,D.gen)]:'')+'</div>'+(D.heir?'<div class="isub" style="letter-spacing:1px;text-transform:none">⚜ Reforged from '+esc(D.heir)+'</div>':'')+'<div class="is">'+scoreLine(D)+'</div></div></div>';
+  h+='<div class="ibd"><div class="il">';
+  h+='<div class="idb"><p><b>'+esc(mat.name)+'.</b> '+esc(mat.passive)+'</p><p><b>'+esc(D.tier.tier)+'.</b> '+esc(D.tier.props)+'</p>'+(D.mood?'<p style="font-style:italic;color:#e9d5ff">Temperament: '+esc(D.mood)+'</p>':'')+skyLine(D)+'</div>'+(D.voice?'<div class="voice">“'+esc(D.voice)+'”</div>':'');
+  if(D.echoes&&D.echoes.length){
+    h+='<div class="stl" style="color:#fde68a">◎ Echoes <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--dim)">dormant powers that wake through deeds</span></div>';
+    D.echoes.forEach(function(x){h+=echoHtml(x)});
+  }
+  var ri=resonanceItems(D);
+  if(ri.length||D.an.par.length||D.an.fus.length){
+    h+='<div class="stl" style="color:#e879f9">✦ Essence</div>';
+    ri.forEach(function(o){h+=ei('e-p',o,i++,'border-color:'+o.c)});
+    D.an.fus.forEach(function(p){h+=ei('e-p',{t:'Fusion — '+FUSION[p.k][0],eff:FUSION[p.k][1],src:ESS[p.a].n+' + '+ESS[p.b].n,pb:'FUSION'},i++,'border-color:#22d3ee')});
+    D.an.par.forEach(function(p){h+=ei('e-p',{t:'Paradox — '+PARADOX[p.k].n,eff:PARADOX[p.k].e,src:ESS[p.a].n+' vs '+ESS[p.b].n,pb:'PARADOX'},i++)});
+    if(D.an.pure)h+=ei('e-p',{t:'Purity',eff:'A single essence dominates without rival. +2 to the Awakening.',src:ESS[D.an.dom.e].n},i++);
+  }
+  var syn=D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}),dor=D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st!=='active'}),rk=D.bo.live.filter(function(L){return L.b.t==='risk'});
+  h+='<div class="stl" style="color:var(--gold)">★ Bonds</div>';
+  h+=syn.length?syn.map(function(L,k){return ei('e-s',{t:L.b.n,eff:L.b.e,lore:L.b.lore,src:L.solo?L.A.row.name:L.A.row.name+' + '+L.B.row.name,pb:L.s.lbl.toUpperCase()+(L.s.pts?' +'+L.s.pts:'')},k)}).join(''):'<div class="empty">No bonds formed.</div>';
+  dor.forEach(function(L,k){h+=ei('e-x',{t:L.b.n+' (dormant)',eff:L.b.e,src:'A failed half kept this bond asleep: '+L.A.row.name+' + '+L.B.row.name,pb:'DORMANT'},k)});
+  h+='<div class="stl" style="color:var(--ok)">◆ Enchantments</div>';
+  h+=col.buffs.length?col.buffs.map(function(b,k){return ei('e-b',b,k)}).join(''):'<div class="empty">No enchantments took hold.</div>';
+  h+='<div class="stl" style="color:var(--bad)">◇ Drawbacks</div>';
+  h+=col.debuffs.length?col.debuffs.map(function(b,k){return ei('e-d',b,k)}).join(''):'<div class="empty">Flawless construction.</div>';
+  h+='<div class="stl" style="color:var(--ora)">⚠ Risks</div>';
+  h+=rk.length?rk.map(function(L,k){return ei(L.s.st==='contained'?'e-x':'e-r',{t:L.b.n,eff:L.b.e+(L.s.st==='contained'?' (Contained: only manifests when you roll a natural 1 with the item.)':''),lore:L.b.lore,src:L.solo?L.A.row.name:L.A.row.name+' + '+L.B.row.name,pb:L.s.lbl.toUpperCase()+(L.s.pts?' '+L.s.pts:'')},k)}).join(''):'<div class="empty">No risks triggered.</div>';
+  if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',{eff:D.quirk,src:'Instability '+D.instFinal,pb:'QUIRK'},0);
+  h+='</div><div class="ir"><div class="stl" style="color:var(--muted)">Forge Record</div><ul class="hl">'+S.hist.map(function(x){return'<li><span class="hs">'+esc(x.s)+'</span><span class="'+(x.t==='go'?'cb':x.t==='bd'?'cf':x.t==='my'?'cm':'')+'">'+esc(x.r)+'</span></li>'}).join('')+'</ul>';
+  h+='<div class="acts"><button class="b" onclick="copyMd()">Copy stat block</button><button class="b" onclick="saveArmory()">Save to Armory</button><button class="b" onclick="closeO(\'resO\')">Close</button><button class="b pr" onclick="newForge()">Forge Again</button></div></div></div>';
+  var m=document.getElementById('resM');m.innerHTML=h;m.style.borderColor=ts.b;m.style.boxShadow='0 0 80px '+ts.b+'55';
+  document.getElementById('resO').classList.add('vi');
+}
+function skyLine(D){
+  var o=D.omen!=null?OMENS[D.omen]:null,P=PATRONS[D.patron||'none'];
+  return'<p style="font-size:.78rem;color:var(--muted)">'+(o?'Forged under <b style="color:'+o.c+'">'+o.g+' '+esc(o.n)+'</b>':'')+(D.patron&&D.patron!=='none'?', pledged to <b style="color:'+P.c+'">'+esc(P.n)+'</b>':', unbeholden')+'.</p>';
+}
+function echoHtml(x,ai,k){
+  var e=ESS[x.e],ck=ai!=null?'<input type="checkbox" '+(x.done?'checked':'')+' onchange="armEcho('+ai+','+k+')" title="Trial complete">':'';
+  return'<div class="ech '+(x.done?'done':'lock')+'">'+ck+'<span class="eg" style="color:'+e.c+'">'+e.g+'</span><div><div class="et" style="color:'+(x.done?e.c:'var(--text)')+'">'+esc(x.n)+(x.done?' · awakened':' · dormant')+'</div><div class="rw">'+esc(x.r)+'</div><div class="tr"><b>Trial:</b> '+esc(x.t)+'</div></div></div>';
+}
+function scoreLine(D){
+  var p=[S.fp+' pts'];if(D.an.bonus)p.push('+'+D.an.bonus+' essence');if(D.bo.pts)p.push((D.bo.pts>0?'+':'')+D.bo.pts+' bonds');if(D.unspent)p.push('+'+D.unspent+' reagents');if(D.serene)p.push('+2 serene');if(D.patron==='none')p.push('+2 unbeholden');if(D.extra)p.push('+5 volatile');if(D.surge)p.push((D.surge>0?'+':'')+D.surge+' surge');p.push('d20 '+D.nat+(D.adv?' (best of '+D.adv.join(', ')+')':''));
+  return p.join(' ')+' = '+D.total;
+}
+function toMd(){
+  var D=S.done,f=F(),col=collect(),mat=selections()[0].row,L=[];
+  L.push('## '+D.name);
+  L.push('*'+f.title+', '+D.tier.tier+(D.tIdx>2?' (requires attunement)':'')+'*');
+  L.push('','**Score:** '+scoreLine(D)+'  ','**Forge state:** '+D.state+' (Instability '+D.instFinal+')  ');
+  var es=ESS_ORDER.filter(function(e){return D.an.c[e]}).map(function(e){return ESS[e].n+' '+D.an.c[e]});
+  if(es.length)L.push('**Essence:** '+es.join(', '));
+  L.push('','**'+mat.name+'.** '+mat.passive,'**'+D.tier.tier+'.** '+D.tier.props);
+  if(D.mood)L.push('*Temperament:* '+D.mood);
+  if(D.voice)L.push('*It speaks:* "'+D.voice+'"');
+  var om=D.omen!=null?OMENS[D.omen]:null;
+  L.push('*Forged under '+(om?om.n:'an unread sky')+(D.patron&&D.patron!=='none'?', pledged to '+PATRONS[D.patron].n:', unbeholden')+(D.heir?'. Reforged from '+D.heir+' (generation '+D.gen+')':'')+'.*');
+  if(D.echoes&&D.echoes.length){L.push('','### Echoes (dormant until their trial is met)');D.echoes.forEach(function(x){L.push('- **'+x.n+'** ('+ESS[x.e].n+'). '+x.r+' *Trial: '+x.t+'*')})}
+  var ri=resonanceItems(D);
+  if(ri.length||D.an.fus.length||D.an.par.length){L.push('','### Essence');ri.forEach(function(o){L.push('- **'+o.t+'.** '+o.eff)});D.an.fus.forEach(function(p){L.push('- **Fusion: '+FUSION[p.k][0]+'.** '+FUSION[p.k][1])});D.an.par.forEach(function(p){L.push('- **Paradox: '+PARADOX[p.k].n+'.** '+PARADOX[p.k].e)});if(D.an.pure)L.push('- **Purity.** +2 to the Awakening.')}
+  var syn=D.bo.live.filter(function(x){return x.b.t==='syn'&&x.s.st==='active'}),rk=D.bo.live.filter(function(x){return x.b.t==='risk'});
+  if(syn.length){L.push('','### Bonds');syn.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+x.b.e)})}
+  if(col.buffs.length){L.push('','### Enchantments');col.buffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
+  if(col.debuffs.length){L.push('','### Drawbacks');col.debuffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
+  if(rk.length){L.push('','### Risks');rk.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+x.b.e+(x.s.st==='contained'?' Only on a natural 1 with the item.':''))})}
+  if(D.quirk)L.push('','**Volatile quirk:** '+D.quirk);
+  L.push('','### Forge record');S.hist.forEach(function(x){L.push('- '+x.s+': '+x.r)});
+  return L.join('\n');
+}
+function copyMd(){var t=toMd();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Stat block copied')},function(){copyBox('Stat block',t)})}
+
+/* =====================================================================
+   ARMORY
+   ===================================================================== */
+var AK='grandforge.armory.v1';
+function armory(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return[]}}
+function saveArmory(){
+  var a=armory(),D=S.done;
+  if(a.some(function(x){return x.date===D.date})){toast('Already in the Armory');return}
+  a.unshift({name:D.name,tier:D.tier.tier,forge:F().title,total:D.total,date:D.date,md:toMd(),c:D.an.c,ech:D.echoes||[],gen:D.gen||1,heir:D.heir||null});
+  try{localStorage.setItem(AK,JSON.stringify(a));toast('Saved to the Armory');render()}catch(e){toast('Could not save (storage blocked)',true)}
+}
+function openArmory(){
+  var a=armory(),h='';
+  if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(x.md)+'</pre>'+armEchoes(x,i)+'</div>'});
+  document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
+}
+function armEchoes(x,i){
+  if(!x.ech||!x.ech.length)return'';
+  var done=x.ech.filter(function(e){return e.done}).length,all=done===x.ech.length;
+  return'<div style="margin-top:8px"><div class="fl" style="color:'+(all?'var(--gold)':'')+'">'+(all?'✦ Ascended: every echo has awakened':'Echoes '+done+' / '+x.ech.length+' awakened. Tick a trial when it happens at the table.')+'</div>'+x.ech.map(function(e,k){return echoHtml(e,i,k)}).join('')+'</div>';
+}
+function armEcho(i,k){
+  var a=armory(),x=a[i];if(!x||!x.ech)return;x.ech[k].done=!x.ech[k].done;
+  try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
+  if(x.ech[k].done){splash(x.ech[k].n,ESS[x.ech[k].e].c,'Echo awakened');sparks(.9,ESS[x.ech[k].e].c);sfx('myth');if(x.ech.every(function(e){return e.done}))setTimeout(function(){splash('Ascended','#fbbf24',x.name)},1200)}
+  openArmory();
+}
+function armReforge(i){
+  if(S.si>0&&!S.done&&!arguments[1]){askConfirm('Abandon the current forging and start a new one with this heirloom?',function(){armReforge(i,true)});return}
+  var k=S.forge;closeO('armO');closeO('resO');S=fresh(k);SH=[];document.getElementById('log').innerHTML='';setHeir(i);lg('The '+F().title+' forge is relit around an heirloom.','au');render();
+}
+function armView(i){var e=document.getElementById('arm'+i);e.style.display=e.style.display==='none'?'block':'none'}
+function armCopy(i){var t=armory()[i].md;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){copyBox('Stat block',t)})}
+function armDel(i,ok){if(!ok){askConfirm('Delete this item from the Armory?',function(){armDel(i,true)});return}var a=armory();a.splice(i,1);try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}openArmory();render()}
+function exportArmory(){var t=JSON.stringify(armory(),null,2);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Armory JSON copied')},function(){copyBox('Armory JSON',t)})}
+function askConfirm(msg,yes){document.getElementById('askT').textContent=msg;document.getElementById('askY').onclick=function(){closeO('askO');yes()};document.getElementById('askO').classList.add('vi')}
+function copyBox(h,t){document.getElementById('cpH').textContent=h;var a=document.getElementById('cpT');a.value=t;document.getElementById('cpO').classList.add('vi');a.focus();a.select()}
+
+/* =====================================================================
+   CODEX
+   ===================================================================== */
+var CX='rules';
+function openCodex(tab){if(tab)CX=tab;renderCodex();document.getElementById('cdxO').classList.add('vi')}
+function renderCodex(){
+  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
+  var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
+  if(CX==='rules'){
+    h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage: pick a method, choose an <b>Approach</b>, and roll its check. Most stages are followed by a d10 <b>event</b>, then comes a <b>Chaos</b> roll and the d20 <b>Awakening</b>. Your points, plus essence and bond bonuses, plus the d20 decide the tier.</p>';
+    h+='<h4>Checks</h4><table><thead><tr><th>Result</th><th>Condition</th><th>Points</th></tr></thead><tbody>'+OUT_KEYS.map(function(k){var c={nat1:'Natural 1',fail:'Total below DC',basic:'Meets DC',great:'DC + 5',legendary:'DC + 10',nat20:'Natural 20'}[k];return'<tr><td class="'+OUT[k].cls+'">'+OUT[k].l+'</td><td>'+c+'</td><td class="fmv">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</td></tr>'}).join('')+'</tbody></table><p>"Set outcome manually" still lets you pick the result directly.</p>';
+    h+='<h4>Approach</h4><ul>'+Object.keys(APPROACH).map(function(k){return'<li><b>'+APPROACH[k].l+':</b> '+APPROACH[k].d+'</li>'}).join('')+'</ul>';
+    h+='<h4>Momentum</h4><p>Each success in a row adds a flame (a natural 20 fills all three). At 2 flames you are on a <b>Hot Streak</b>: +1 to checks. At 3 you are <b>In the Zone</b>: your next success climbs one tier (Basic → Great → Legendary), then the streak cools to 1. Any failure resets it.</p>';
+    h+='<h4>Instability</h4><p>Heat in the work. It rises from Reckless work, demanding techniques (base DC 15+: +1, 18+: +2, marked ⚠), failures (+1), natural 1s (+3), bad events (+1), essence Discord and Paradox, and broken risks. Every 4 points lowers event rolls by 1. At awakening:</p><ul>'+STATES.map(function(s,i){return'<li><b style="color:'+s.c+'">'+s.n+'</b> ('+(i?STATES[i-1].max+1:0)+(s.max<999?'–'+s.max:'+')+'): '+s.d+'</li>'}).join('')+'</ul>';
+    h+='<h4>Reagents</h4><p>Three per forging: <b>Quicksilver</b> (+3 to a check), <b>Tempering Salt</b> (-3 Instability), <b>Fate Ember</b> (reroll an event or Chaos). Each one left unspent adds +1 at awakening.</p>';
+    h+='<h4>Essences</h4><p>Ten essences in five opposed pairs. The material adds 2 of each of its essences. A technique adds 1 on a Basic success, 2 on Great or Legendary, 3 on a natural 20; a failed one adds nothing. Clean work pours more essence in. At 3 / 5 / 7 an essence unlocks tier I / II / III. <b>Tier III is a Signature power unique to each forge</b>, so a Flame weapon and a Flame armor never feel the same. The dominant essence adds +1 / +2 / +4 at awakening.</p><ul><li><b>Fusion:</b> two non-opposed essences both at 3+ unlock a named power (+1 at awakening). There are 40.</li><li><b>Purity:</b> dominant at 5+ and no other essence at 3: +2 and the name gains "Pure".</li><li><b>Discord:</b> both sides of an opposed pair at 2+: +2 Instability.</li><li><b>Paradox:</b> both sides at 3+: a rare power, +3 Instability.</li></ul>';
+    h+='<h4>Bonds</h4><p>Bonds are the named synergies and risks from the glossaries, plus the short "Condition: Effect" notes in the tables. They form when both parts are in your build. Some bind to an essence instead of one exact method (for example "any Flame heating method"). Each table row shows the bonds it would form now (★ / ⚠) and how many it could still form later.</p>';
+    h+='<p><b>Synergies grow with craft.</b> A synergy is as strong as its weaker half: <b>Kindled</b> (Basic, +1), <b>Forged</b> (Great or material, +1), <b>Resonant</b> (Legendary, +2), <b>Mythic</b> (natural 20 on both, +3). If either half failed, the bond stays <b>Dormant</b>.</p>';
+    h+='<p><b>Risks can be contained.</b> If both halves succeeded, the risk is <b>Contained</b> and only manifests when you roll a natural 1 with the item. If a half failed it is <b>Fractured</b> (-1, +1 Instability); a natural 1 makes it <b>Catastrophic</b> (-2, +2 Instability).</p>';
+    h+='<h4>The Living Forge</h4><ul><li><b>Patrons.</b> Before you begin, pledge to one of five forge spirits (or none). Each changes one rule for the whole forging and grants a single <b>Boon</b>. Going Unbeholden gives +2 at Awakening instead.</li><li><b>Omens.</b> Beginning the forging reads the sky (d12). Each omen bends the rules for that forging only: feeding certain essences, changing the natural-1 range, making fusions worth more, and so on.</li><li><b>Channeling.</b> When a technique carries two or more essences, you can pour everything into one of them (+1 extra; the others get nothing). This is how you reach a Signature on purpose.</li><li><b>Hammer Rhythm.</b> An optional timing challenge before a check. Three strikes on the gold band: all perfect gives +2, a decent rhythm +1, three misses +1 Instability. Harder techniques have a narrower band and a faster spark.</li><li><b>Echoes.</b> Items of the third tier and up awaken with 1 to 3 dormant powers drawn from their essences. Each wakes when its <b>trial</b> happens in play: tick it off in the Armory. An item whose echoes have all woken is <b>Ascended</b>.</li><li><b>Heirlooms.</b> Reforge a saved item into a new one. Half of each of its essences (max 3) carries over, the lineage counts up (Generation II, III...), and the old soul adds +1 Instability.</li><li><b>Voices.</b> Sentient items speak, in the temper of their dominant essence.</li></ul>';
+    h+='<h4>Sigils</h4><p>Every item gets a sigil drawn from its essence profile, so no two builds look the same.</p>';
+  }else if(CX==='ess'){
+    h+='<table><thead><tr><th>Essence</th><th>Opposes</th><th>I (3+)</th><th>II (5+)</th><th>III (7+)</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){var x=ESS[e];return'<tr><td>'+chip(e)+'</td><td>'+chip(x.opp)+'</td><td>'+esc(x.ab[0])+'</td><td>'+esc(x.ab[1])+'</td><td style="color:var(--muted)">'+Object.keys(DATA).map(function(k){return esc(SIG[k][e][0])}).join(' / ')+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Volatile quirks (d8)</h4><ol>'+QUIRKS.map(function(q){return'<li>'+esc(q)+'</li>'}).join('')+'</ol>';
+  }else if(CX==='fus'){
+    h+='<h4>Paradoxes (opposed pairs, both 3+)</h4><table><tbody>'+Object.keys(PARADOX).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+PARADOX[k].n+'</td><td>'+esc(PARADOX[k].e)+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Fusions (other pairs, both 3+)</h4><table><tbody>'+Object.keys(FUSION).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+FUSION[k][0]+'</td><td>'+esc(FUSION[k][1])+'</td></tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='sig'){
+    h+='<p>Reach 7 in an essence to unlock its Signature. Each forge has its own.</p><table><thead><tr><th>Essence</th>'+Object.keys(DATA).map(function(k){return'<th>'+DATA[k].icon+' '+esc(DATA[k].title)+'</th>'}).join('')+'</tr></thead><tbody>'+ESS_ORDER.map(function(e){return'<tr><td>'+chip(e)+'</td>'+Object.keys(DATA).map(function(k){return'<td><b>'+esc(SIG[k][e][0])+'.</b> '+esc(SIG[k][e][1])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='living'){
+    h+='<h4>Patrons</h4><table><thead><tr><th>Patron</th><th>Rule</th><th>Boon (once)</th></tr></thead><tbody>'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<tr><td class="nm" style="color:'+x.c+'">'+x.g+' '+esc(x.n)+'</td><td>'+esc(x.p)+'</td><td>'+(x.b?'<b>'+esc(x.b)+'.</b> ':'')+esc(x.bd)+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Omens (d12, read when forging begins)</h4><table><tbody>'+OMENS.map(function(o,i){return'<tr><td class="fmv" style="width:34px">'+(i+1)+'</td><td class="nm" style="color:'+o.c+'">'+o.g+' '+esc(o.n)+'</td><td>'+esc(o.d)+'</td></tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='echo'){
+    h+='<p>Items of the third tier and above wake with 1 echo, the top tiers with 2 or 3. They are drawn from the item\'s strongest essences. Each stays dormant until its trial happens at the table.</p><table><thead><tr><th>Essence</th><th>Echo</th><th>Trial</th><th>Power</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){return ECHOES[e].map(function(v,j){return'<tr>'+(j?'':'<td rowspan="2">'+chip(e)+'</td>')+'<td class="nm">'+esc(v[1])+'</td><td style="color:var(--muted)">'+esc(v[0])+'</td><td>'+esc(v[2])+'</td></tr>'}).join('')}).join('')+'</tbody></table>';
+    h+='<h4>Voices</h4><table><tbody>'+ESS_ORDER.map(function(e){return'<tr><td style="width:120px">'+chip(e)+'</td><td style="font-style:italic;color:#fde68a">'+VOICE[e].map(function(v){return'“'+esc(v)+'”'}).join(' · ')+'</td></tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='bonds'){
+    h+='<input type="text" id="cxb" placeholder="Search bonds: name, material, method, effect..." oninput="renderCxBonds()" style="text-align:left;margin-bottom:10px"><div id="cxbt"></div>';
+  }else if(CX==='tables'){
+    h+='<input type="text" id="cxq" placeholder="Search every forge: method, effect, essence..." oninput="renderCxTables()" style="text-align:left;margin-bottom:10px"><div id="cxt"></div>';
+  }else if(CX==='tiers'){
+    Object.keys(DATA).forEach(function(k){h+='<h4>'+DATA[k].icon+' '+esc(DATA[k].title)+'</h4><table><tbody>'+DATA[k].awaken.map(function(t){return'<tr><td class="fmv" style="width:80px">'+rngTxt(t)+'</td><td class="nm">'+esc(t.tier)+'</td><td>'+esc(t.props)+'</td></tr>'}).join('')+'</tbody></table>'});
+  }
+  document.getElementById('cdxB').innerHTML=h;
+  if(CX==='tables')renderCxTables();
+  if(CX==='bonds')renderCxBonds();
+}
+function renderCxBonds(){
+  var q=(document.getElementById('cxb').value||'').toLowerCase().trim(),h='',n=0;
+  Object.keys(DATA).forEach(function(k){
+    var f=DATA[k],rows=(f.bonds||[]).map(function(b){return{b:b,la:endLabel(b.a,f),lb:endLabel(b.b,f)}}).filter(function(x){return!q||(x.b.n+' '+x.b.e+' '+x.b.lore+' '+x.la+' '+x.lb).toLowerCase().indexOf(q)>=0});
+    if(!rows.length)return;n+=rows.length;
+    h+='<h4>'+f.icon+' '+esc(f.title)+' ('+rows.length+')</h4><table><tbody>';
+    rows.forEach(function(x){h+='<tr><td style="width:24px" class="'+(x.b.t==='syn'?'sy':'rk')+'">'+(x.b.t==='syn'?'★':'⚠')+'</td><td class="nm" style="white-space:normal;width:190px">'+esc(x.b.n)+'</td><td style="width:230px;color:var(--muted)">'+esc(x.la)+' + '+esc(x.lb)+'</td><td><b>'+esc(x.b.e)+'</b> <span style="color:var(--dim)">'+esc(x.b.lore)+'</span></td></tr>'});
+    h+='</tbody></table>';
+  });
+  document.getElementById('cxbt').innerHTML=(q?'<p style="color:var(--muted)">'+n+' matches</p>':'')+h;
+}
+function renderCxTables(){
+  var q=(document.getElementById('cxq').value||'').toLowerCase().trim(),h='',n=0;
+  Object.keys(DATA).forEach(function(k){
+    var f=DATA[k];
+    f.stages.forEach(function(st){
+      if(st.kind!=='method'&&st.kind!=='material')return;
+      var rows=st.rows.filter(function(r){if(!q)return true;var s=(r.name+' '+r.ess.join(' ')+' '+(r.passive||'')+' '+(r.out?OUT_KEYS.map(function(o){return r.out[o]}).join(' '):'')+' '+r.syn+' '+r.risk).toLowerCase();return s.indexOf(q)>=0});
+      if(!rows.length)return;n+=rows.length;
+      h+='<h4>'+f.icon+' '+esc(f.title)+' — '+esc(st.name)+'</h4><table><tbody>';
+      rows.forEach(function(r){
+        h+='<tr><td class="nm" style="width:150px">'+esc(r.name)+'<div>'+r.ess.map(chip).join('')+'</div></td><td>'+(r.out?'<span class="cb">'+esc(r.out.basic)+'</span> · <span class="cg">'+esc(r.out.great)+'</span> · <span class="cl">'+esc(r.out.legendary)+'</span> · <span class="cm">'+esc(r.out.nat20)+'</span><div class="cf" style="font-size:.72rem">Fail: '+esc(r.out.fail)+' · Nat 1: '+esc(r.out.nat1)+'</div>':esc(r.passive))+(r.syn?'<div class="sy" style="font-size:.72rem">★ '+esc(r.syn)+'</div>':'')+(r.risk?'<div class="rk" style="font-size:.72rem">⚠ '+esc(r.risk)+'</div>':'')+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    });
+  });
+  document.getElementById('cxt').innerHTML=(q?'<p style="color:var(--muted)">'+n+' matches</p>':'')+h;
+}
+
+/* =====================================================================
+   FX: sparks, splash, dice, shake, ambient embers, sound
+   ===================================================================== */
+var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var FX={c:document.getElementById('fx'),p:[],run:false};
+function fxSize(){var c=FX.c;c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio}
+addEventListener('resize',fxSize);
+function sparks(power,color){
+  if(RM)return;var n=Math.floor(40+power*90),x=innerWidth/2,y=innerHeight/2;
+  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=(2+Math.random()*9)*(0.6+power*.5);FX.p.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,d:.008+Math.random()*.02,s:1+Math.random()*2.5,c:Math.random()<.35?'#fff7d6':color})}
+  if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop)}
+}
+function fxLoop(){
+  var c=FX.c,g=c.getContext('2d'),r=devicePixelRatio;g.clearRect(0,0,c.width,c.height);g.globalCompositeOperation='lighter';
+  FX.p=FX.p.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.985;p.l-=p.d;if(p.l<=0)return false;g.globalAlpha=p.l;g.strokeStyle=p.c;g.lineWidth=p.s*r;g.beginPath();g.moveTo(p.x*r,p.y*r);g.lineTo((p.x-p.vx*2)*r,(p.y-p.vy*2)*r);g.stroke();return true});
+  if(FX.p.length)requestAnimationFrame(fxLoop);else{FX.run=false;g.clearRect(0,0,c.width,c.height)}
+}
+function splash(t,col,sub){
+  if(RM)return;
+  var s=document.getElementById('splash'),T=document.getElementById('spT'),U=document.getElementById('spS');
+  T.textContent=t;T.style.color=col;T.style.textShadow='0 0 40px '+col+', 0 4px 20px #000';U.textContent=sub||'';U.style.color=col;
+  s.classList.remove('go');void s.offsetWidth;s.classList.add('go');
+}
+function shake(n){if(RM)return;var m=document.getElementById('main');m.classList.remove('shake','shake2');void m.offsetWidth;m.classList.add(n>1?'shake2':'shake')}
+function fxOutcome(oc,zone,bond){
+  if(oc==='nat20'){splash('Mythic','#fbbf24','Natural 20');sparks(2,'#fbbf24');shake(1);sfx('myth')}
+  else if(oc==='legendary'){splash('Legendary','#c4b5fd',zone?'In the Zone':'');sparks(1.3,'#a78bfa');sfx('clang',1)}
+  else if(oc==='great'){if(zone)splash('Great','#34d399','In the Zone');else if(bond)splash(bond.b.n,'#fbbf24','Bond forged');sparks(.8,'#34d399');sfx('clang',.8)}
+  else if(oc==='basic'){if(bond)splash(bond.b.n,'#fbbf24','Bond forged');sparks(.4,'#f97316');sfx('clang',.6)}
+  else if(oc==='fail'){shake(1);sfx('fail')}
+  else{splash('Natural 1','#ef4444','The metal screams');shake(2);sfx('fail')}
+  if(bond&&(oc==='legendary'||oc==='nat20'))setTimeout(function(){splash(bond.b.n,'#fbbf24','Bond forged')},1100);
+}
+var RHY=null;
+function openRhythm(o){
+  var h,sid=null,hot=false;
+  if(o){h=clamp(o.h|0,0,2);hot=!!o.hot}else{var st=cur(),row=st.rows[S.picks[st.id]];h=hardness(row);sid=st.id;hot=S.inst>9}
+  RHY={sid:sid,cb:o&&o.cb,w:[18,13,9][h],spd:(.065+h*.018)*(hot?1.2:1),pos:0,dir:1,hits:[],c:0,done:false,last:0};
+  rhyPlace();
+  document.getElementById('rhyB').innerHTML='<span>1</span><span>2</span><span>3</span>';
+  document.getElementById('rhyR').textContent='';
+  document.getElementById('rhyO').classList.add('vi');
+  requestAnimationFrame(rhyLoop);
+}
+function rhyPlace(){RHY.c=RHY.w/2+4+Math.random()*(92-RHY.w);var z=document.getElementById('rhyZ'),z2=document.getElementById('rhyZ2');z.style.left=(RHY.c-RHY.w/2)+'%';z.style.width=RHY.w+'%';z2.style.left=(RHY.c-RHY.w*.2)+'%';z2.style.width=(RHY.w*.4)+'%'}
+function rhyLoop(t){
+  if(!RHY||RHY.done)return;
+  var dt=RHY.last?Math.min(50,t-RHY.last):16;RHY.last=t;
+  RHY.pos+=RHY.dir*RHY.spd*dt;
+  if(RHY.pos>=100){RHY.pos=100;RHY.dir=-1}if(RHY.pos<=0){RHY.pos=0;RHY.dir=1}
+  document.getElementById('rhyM').style.left=RHY.pos+'%';
+  requestAnimationFrame(rhyLoop);
+}
+function rhyHit(){
+  if(!RHY||RHY.done)return;
+  var dist=Math.abs(RHY.pos-RHY.c),q=dist<=RHY.w*.2?'perfect':dist<=RHY.w/2?'good':'miss';
+  RHY.hits.push(q);sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);
+  if(q==='perfect')sparks(.35,'#fbbf24');
+  document.getElementById('rhyB').innerHTML=[0,1,2].map(function(i){var x=RHY.hits[i];return'<span class="'+(x||'')+'">'+(x?x.toUpperCase():i+1)+'</span>'}).join('');
+  if(RHY.hits.length<3){rhyPlace();RHY.spd*=1.12;return}
+  RHY.done=true;
+  var sc=RHY.hits.reduce(function(a,x){return a+(x==='perfect'?2:x==='good'?1:0)},0),b=sc>=6?2:sc>=3?1:0;
+  if(RHY.cb){var cb=RHY.cb,hits=RHY.hits.slice();setTimeout(function(){cb(b,hits,sc)},960)}
+  else{
+  save();UI.rh={sid:RHY.sid,b:b};
+  if(sc===0){addInst(1);lg('Hammer Rhythm: three misses (+1 Instability)','bd')}else lg('Hammer Rhythm: '+RHY.hits.join(', ')+' → +'+b+' to the check','go');
+  }
+  var R2=document.getElementById('rhyR');R2.textContent=b===2?'Flawless rhythm: +2':b===1?'Steady rhythm: +1':sc?'Uneven rhythm: no bonus':'The hammer slips: +1 Instability';R2.style.color=b===2?'#fbbf24':b?'#34d399':'#f87171';
+  if(b===2)sfx('myth');
+  setTimeout(function(){closeO('rhyO');RHY=null;if(VIEW==='dm')render()},950);
+}
+var rolling=false;
+function showDice(sides,cb){
+  if(rolling)return;var final=d(sides);
+  if(RM){cb(final);return}
+  rolling=true;var el=document.getElementById('dice'),n=document.getElementById('diceN'),k=0;
+  n.style.color='#fff';el.classList.remove('vi');void el.offsetWidth;el.classList.add('vi');sfx('roll');
+  var iv=setInterval(function(){n.textContent=d(sides);if(++k>11){clearInterval(iv);n.textContent=final;n.style.color=final===sides?'#fbbf24':final===1?'#ef4444':'#fff';setTimeout(function(){el.classList.remove('vi');rolling=false;cb(final)},380)}},55);
+}
+// Ambient embers behind the tables, tinted by the dominant essence.
+var AMB={c:document.getElementById('amb'),p:[],col:'#e11d48'};
+function ambLoop(){
+  var c=AMB.c,g=c.getContext('2d');
+  if(c.width!==c.clientWidth||c.height!==c.clientHeight){c.width=c.clientWidth;c.height=c.clientHeight}
+  g.clearRect(0,0,c.width,c.height);
+  if(AMB.p.length<46&&Math.random()<.4)AMB.p.push({x:Math.random()*c.width,y:c.height+5,v:.3+Math.random()*.9,s:.6+Math.random()*1.8,w:Math.random()*6});
+  g.fillStyle=AMB.col;
+  AMB.p=AMB.p.filter(function(p){p.y-=p.v;p.w+=.02;p.x+=Math.sin(p.w)*.35;if(p.y<-5)return false;g.globalAlpha=Math.min(1,p.y/c.height*1.4)*.7;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill();return true});
+  var grd=g.createLinearGradient(0,c.height,0,c.height*.55);grd.addColorStop(0,AMB.col+'22');grd.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=1;g.fillStyle=grd;g.fillRect(0,c.height*.55,c.width,c.height*.45);
+  requestAnimationFrame(ambLoop);
+}
+// Sound: synthesised on the fly, no files.
+var SND={on:true,ctx:null};
+try{SND.on=localStorage.getItem('grandforge.sound')!=='off'}catch(e){}
+function toggleSound(){SND.on=!SND.on;try{localStorage.setItem('grandforge.sound',SND.on?'on':'off')}catch(e){}renderTabs();if(SND.on)sfx('chime')}
+function ac(){if(!SND.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A()}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
+function tone(f,t0,dur,type,vol){var a=SND.ctx,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
+function noise(t0,dur,vol,freq){var a=SND.ctx,b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),dd=b.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq||3000;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t0)}
+function sfx(k,x){
+  if(!SND.on)return;var a;try{a=ac()}catch(e){return}if(!a)return;var t=a.currentTime;x=x==null?1:x;
+  try{
+  if(k==='clang'){[1,2.76,5.4,8.93].forEach(function(m,i){tone(220*m,t,1.4/(i+1),'sine',.12*x/(i+1))});noise(t,.08,.25*x,4000)}
+  else if(k==='fail'){tone(110,t,.6,'sawtooth',.07);tone(104,t,.6,'sawtooth',.07);noise(t,.25,.3,800)}
+  else if(k==='myth'){[523,659,784,1047,1319].forEach(function(f,i){tone(f,t+i*.06,1.6,'triangle',.07)});[1,2.76,5.4].forEach(function(m,i){tone(330*m,t,1.8/(i+1),'sine',.1/(i+1))})}
+  else if(k==='chime'){tone(880,t,.6,'sine',.06);tone(1320,t+.07,.5,'sine',.04)}
+  else if(k==='tick'){tone(1200,t,.06,'square',.02)}
+  else if(k==='roll'){for(var i=0;i<8;i++)noise(t+i*.07,.04,.15,2500+Math.random()*2000)}
+  else if(k==='awaken'){var base=196*(1+x*.5);[1,1.25,1.5,2,2.5].forEach(function(m,i){tone(base*m,t+i*.12,2.4,'triangle',.06)});noise(t,.6,.15,1500)}
+  }catch(e){}
+}
+
+/* =====================================================================
+   THE TABLE: players roll on their own screens, the forge hears it.
+   Everything travels as room presence: each page publishes its own
+   absolute state (the DM: forge state + the current call; a player: name
+   + last rolls). Presence may be set by anyone the page admits, so a
+   player needs only Viewer access. Nothing from another page is trusted:
+   every value is clamped or escaped before use.
+   ===================================================================== */
+var VIEW=location.hash==='#player'?'player':'dm';
+var PLAYER_URL='https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV#player';
+var ENC={grp:null,ans:{},init:[],turn:0,round:1};
+var NET={room:null,user:null,on:false,conn:false,owner:null,peers:[],feed:[],seen:{},req:null,auto:true,last:'',boot:Date.now()};
+try{NET.auto=localStorage.getItem('grandforge.auto')!=='off'}catch(e){}
+function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function str(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').slice(0,n||40)}
+function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
+function cleanRoll(r){
+  if(!r||typeof r!=='object')return null;
+  var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,48),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
+}
+async function netInit(){
+  if(!window.claude||typeof claude.use!=='function'){renderNet();return}
+  var room=null,user=null;
+  try{room=await claude.use('room')}catch(e){}
+  try{user=await claude.use('user')}catch(e){}
+  NET.room=room;NET.user=user;
+  if(user){try{NET.owner=await user.isOwner()}catch(e){NET.owner=null}}
+  if(VIEW==='dm'&&NET.owner===false){VIEW='player';plInit()}
+  if(!room){renderNet();return}
+  NET.on=true;
+  room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
+  room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});
+  if(VIEW==='player')plPresence();else netPush(true);
+  renderNet();
+}
+// Who is DM here? Only the artifact's owner (or anyone, offline) broadcasts forge state.
+function isDM(){return VIEW==='dm'&&NET.owner!==false}
+function players(){return NET.peers.filter(function(p){return p.presence&&p.presence.role==='player'&&!p.sameTab})}
+function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
+function netPeers(ch){
+  NET.peers.forEach(function(p){
+    var pr=p.presence;if(!pr||pr.role!=='player'||!Array.isArray(pr.rolls))return;
+    var name=str(pr.name,32)||'A player';
+    pr.rolls.forEach(function(raw){
+      var r=cleanRoll(raw);if(!r||!r.id)return;
+      var key=p.peer+':'+r.id;if(NET.seen[key])return;NET.seen[key]=1;
+      r.who=name;r.mine=!!p.sameTab;r.got=Date.now();
+      var fresh=r.ts>NET.boot-4000||p.sameTab;
+      NET.feed.unshift(r);
+      if(fresh&&VIEW==='dm')dmGotRoll(r);
+      if(fresh&&VIEW==='player'&&!p.sameTab)sfx('tick');
+    });
+  });
+  NET.feed.sort(function(a,b){return b.got-a.got||b.ts-a.ts});NET.feed=NET.feed.slice(0,40);
+  if(VIEW==='player')plRender();else renderNet();
+}
+/* ---------- DM side ---------- */
+function tableState(){
+  var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
+  return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
+    mat:mp!=null?stages()[0].rows[mp].name:'',omen:S.omen,patron:S.patron,
+    item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
+}
+function netPush(force){
+  if(!NET.room||!isDM())return;
+  var pres={role:'dm',st:tableState(),req:NET.req,grp:ENC.grp,init:{order:ENC.init.slice(0,24).map(function(x){return{n:x.n,t:x.t,npc:!!x.npc}}),turn:ENC.turn,round:ENC.round}};
+  var j=JSON.stringify(pres);if(!force&&j===NET.last)return;NET.last=j;
+  NET.room.presence(pres).catch(function(){});
+}
+function askHtml(kind,row){
+  if(!NET.on||!isDM())return'';
+  var st=cur();
+  if(NET.req&&NET.req.stage===st.id){
+    return'<div class="ask"><div class="pend"><i class="dot wait"></i>Waiting for '+(NET.req.to?esc(NET.req.to):'any player')+' to roll: <b>'+esc(NET.req.label)+'</b></div><div class="row"><button class="b sm" onclick="cancelAsk()">Cancel the call</button></div></div>';
+  }
+  var ps=players(),opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'">'+esc(n)+'</option>':''}).join('');
+  var h='<div class="ask"><div class="fl">Call a player to roll</div><div class="row"><select id="askTo">'+opts+'</select>';
+  if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="row"><button class="b sm" onclick="askRoll(\'rhythm\')">Hand them the hammer (Rhythm)</button>';
+  else if(kind==='event')h+='<button class="b sm" onclick="askRoll(\'event\')">Ask for the d10</button>';
+  else h+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask for the Awakening d20</button>';
+  return h+'</div>'+(ps.length?'':'<div class="hint" style="margin:6px 0 0">No players connected yet.</div>')+'</div>';
+}
+function askRoll(kind){
+  var st=cur(),to=(document.getElementById('askTo')||{}).value||'',label,die=20,h=0;
+  if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=hardness(row);label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
+  else if(kind==='event'){die=10;label=st.title||st.name}
+  else label='The Awakening';
+  NET.req={id:rid(),kind:kind,label:str(label,48),die:die,h:h,hot:S.inst>9,adv:kind==='awaken'&&S.adv,to:str(to,32),stage:st.id,ts:Date.now()};
+  lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
+}
+function cancelAsk(){NET.req=null;render()}
+function dmGotRoll(r){
+  if(ENC.grp&&r.reqId===ENC.grp.id){
+    ENC.ans[r.who]={t:r.total,nat:r.nat};
+    if(ENC.grp.kind==='init'){ENC.init=ENC.init.filter(function(x){return x.n!==r.who});ENC.init.push({n:r.who,t:r.total});sortInit()}
+    lg('⚄ '+r.who+' — '+ENC.grp.label+': '+r.total,'au');sfx(r.nat===20?'myth':'chime');toast(r.who+': '+ENC.grp.label+' '+r.total);
+    if(r.nat===20)splash('Natural 20',ESS.radiant.c,r.who);
+    render();return;
+  }
+  var q=NET.req,match=q&&r.reqId===q.id;
+  var txt=r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:(r.label||('d'+r.die))+': '+r.total;
+  lg('⚄ '+r.who+' — '+txt+(r.res.length>1?' ['+r.res.join(', ')+']':''),'au');
+  toast(r.who+': '+txt);
+  if(r.die===20&&r.nat===20&&r.kind!=='rhythm'){splash('Natural 20',ESS.radiant.c,r.who);sfx('myth')}
+  else if(r.die===20&&r.nat===1&&r.kind!=='rhythm'){sfx('fail')}
+  else sfx('chime');
+  if(match){NET.inc=r;if(NET.auto)setTimeout(function(){applyNet()},RM?0:700);else render()}
+  else renderNet();
+}
+function applyNet(){
+  var r=NET.inc,q=NET.req;NET.inc=null;
+  if(!r||!q||r.reqId!==q.id){render();return}
+  NET.req=null;
+  var st=cur();
+  if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
+  splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:''));
+  if(q.kind==='check'){if(S.res[st.id]){render();return}var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){strike(clamp(r.nat,1,20))},RM?0:500)}
+  else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
+  else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
+  else if(q.kind==='awaken'){setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
+}
+function sortInit(){var cur2=ENC.init[ENC.turn];ENC.init.sort(function(a,b){return b.t-a.t||(a.npc?1:0)-(b.npc?1:0)});ENC.turn=cur2?Math.max(0,ENC.init.indexOf(cur2)):0}
+function callGroup(kind){
+  var lb=kind==='init'?'Initiative':str((document.getElementById('gLab')||{}).value,40)||'Group check';
+  ENC.grp={id:rid(),kind:kind,label:lb,ts:Date.now()};ENC.ans={};
+  if(kind==='init'){ENC.init=ENC.init.filter(function(x){return x.npc});ENC.turn=0;ENC.round=1;sortInit()}
+  lg('Called everyone: '+lb,'au');sfx('chime');render();
+}
+function endGroup(){ENC.grp=null;render()}
+function addNpc(){var n=str(document.getElementById('npcN').value,24),t=num(document.getElementById('npcT').value,-20,60);if(!n){toast('Name the creature',true);return}ENC.init=ENC.init.filter(function(x){return x.n!==n});ENC.init.push({n:n,t:t,npc:true});sortInit();render()}
+function rmInit(i){var c=ENC.init[ENC.turn];ENC.init.splice(i,1);ENC.turn=c?Math.max(0,ENC.init.indexOf(c)):0;if(ENC.turn>=ENC.init.length)ENC.turn=0;render()}
+function nextTurn(){if(!ENC.init.length)return;ENC.turn++;if(ENC.turn>=ENC.init.length){ENC.turn=0;ENC.round++}var c=ENC.init[ENC.turn];lg('Round '+ENC.round+': '+c.n+'\'s turn','au');sfx('tick');render()}
+function clearInit(){ENC.init=[];ENC.turn=0;ENC.round=1;if(ENC.grp&&ENC.grp.kind==='init')ENC.grp=null;render()}
+function encHtml(){
+  var h='<div class="enc"><div class="fl">Encounter</div>';
+  if(ENC.grp){
+    var names=Object.keys(ENC.ans);
+    h+='<div class="pend"><i class="dot wait"></i>Everyone rolling: <b>'+esc(ENC.grp.label)+'</b> ('+names.length+'/'+players().length+')</div>';
+    if(ENC.grp.kind!=='init'&&names.length)h+='<div class="ans">'+names.sort(function(a,b){return ENC.ans[b].t-ENC.ans[a].t}).map(function(n){return'<b>'+esc(n)+'</b> '+ENC.ans[n].t}).join(' · ')+'</div>';
+    h+='<div class="row"><button class="b sm" onclick="endGroup()">Close the call</button></div>';
+  }else{
+    h+='<div class="row"><button class="b sm" onclick="callGroup(\'init\')">Call initiative</button></div><div class="row"><input type="text" id="gLab" maxlength="40" placeholder="Perception, Dex save…" style="font-size:.8rem;text-align:left;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="callGroup(\'check\')">Group roll</button></div>';
+  }
+  if(ENC.init.length){
+    h+='<div class="fl" style="margin-top:10px">Initiative · round '+ENC.round+'</div><ul class="ini">'+ENC.init.map(function(x,i){return'<li class="'+(i===ENC.turn?'now ':'')+(x.npc?'npc':'')+'"><b>'+x.t+'</b><span>'+esc(x.n)+'</span><button class="x" onclick="rmInit('+i+')" aria-label="Remove">×</button></li>'}).join('')+'</ul><div class="row"><button class="b gd sm" onclick="nextTurn()">Next turn</button><button class="b sm" onclick="clearInit()">End encounter</button></div>';
+  }
+  h+='<div class="row"><input type="text" id="npcN" maxlength="24" placeholder="Monster or NPC" style="font-size:.8rem;text-align:left;padding:6px"><input type="number" id="npcT" placeholder="Init" style="flex:0 0 64px;font-size:.8rem;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="addNpc()">Add</button></div>';
+  return h+'</div>';
+}
+function setAuto(v){NET.auto=v;try{localStorage.setItem('grandforge.auto',v?'on':'off')}catch(e){}renderNet()}
+function feedRows(n){
+  if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
+  return NET.feed.slice(0,n).map(function(r){
+    var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
+    var dd=r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
+    return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
+  }).join('');
+}
+function renderNet(){
+  if(VIEW!=='dm')return;
+  var C=document.getElementById('netC');if(!C)return;
+  if(!NET.on){C.style.display='none';return}
+  C.style.display='';
+  var ps=players(),h='';
+  document.getElementById('netN').textContent=ps.length+' player'+(ps.length===1?'':'s');
+  if(NET.owner===false)h+='<div class="hint" style="color:#fdba74">You are viewing the DM forge as a guest, so it is not broadcast. Players should open the player view.</div>';
+  h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':'Connecting…')+'</div>';
+  h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
+  h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
+  if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
+  h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
+  h+='<div class="hint" style="margin:8px 0 0">Player page: '+(PLAYER_URL?'':'this page\'s link with <code>#player</code> on the end.')+'</div>'+(PLAYER_URL?'<div class="lnk"><input type="text" readonly value="'+esc(PLAYER_URL)+'" onclick="this.select()"><button class="nb" onclick="copyLink()">Copy</button></div>':'');
+  document.getElementById('netP').innerHTML=h;
+}
+function copyLink(){(navigator.clipboard?navigator.clipboard.writeText(PLAYER_URL):Promise.reject()).then(function(){toast('Player link copied')},function(){copyBox('Player link',PLAYER_URL)})}
+/* ---------- Player side ---------- */
+var PL={die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:'',mac:[],hist:[],myTurn:''};
+try{PL.name=localStorage.getItem('grandforge.pname')||'';PL.mod=+localStorage.getItem('grandforge.pmod')||0;PL.mac=JSON.parse(localStorage.getItem('grandforge.pmac')||'[]').slice(0,16)}catch(e){}
+// Dice expressions: "1d8+3", "2d6+1d4+2", "d20-1".
+function parseExpr(t){
+  t=String(t||'').toLowerCase().replace(/\s+/g,'');if(!t||t.length>24)return null;
+  var terms=t.match(/[+-]?[^+-]+/g),out=[],k=0;if(!terms)return null;
+  for(var i=0;i<terms.length;i++){
+    var x=terms[i],sg=x[0]==='-'?-1:1;x=x.replace(/^[+-]/,'');
+    var m=x.match(/^(\d*)d(\d+)$/);
+    if(m){var n=m[1]?+m[1]:1,dd=+m[2];if(n<1||n>20||dd<2||dd>100)return null;out.push({n:n,d:dd,s:sg})}
+    else if(/^\d+$/.test(x)){k+=sg*+x}else return null;
+  }
+  if(!out.length)return null;return{dice:out,k:clamp(k,-50,50)};
+}
+function macSave(){try{localStorage.setItem('grandforge.pmac',JSON.stringify(PL.mac))}catch(e){}}
+function macAdd(){
+  var n=str(document.getElementById('mName').value,24),e=str(document.getElementById('mExpr').value,24);
+  if(!parseExpr(e)){toast('Use dice like 1d8+3 or 2d6+1d4',true);return}
+  PL.mac=PL.mac.filter(function(x){return x.n!==(n||e)});PL.mac.push({n:n||e,e:e});PL.mac=PL.mac.slice(-16);macSave();
+  document.getElementById('mName').value='';document.getElementById('mExpr').value='';plRender();
+}
+function macDel(i){PL.mac.splice(i,1);macSave();plRender()}
+function macRoll(i){
+  var m=PL.mac[i],P=m&&parseExpr(m.e);if(!P)return;
+  showDice(P.dice[0].d,function(first){
+    var res=[],sum=0,firstUsed=false;
+    P.dice.forEach(function(t){for(var j=0;j<t.n;j++){var v=!firstUsed?first:d(t.d);firstUsed=true;res.push(v);sum+=t.s*v}});
+    var nat=res[0];plFx(P.dice[0].d,nat);
+    plSend({kind:'free',label:m.n,e:m.e,die:P.dice[0].d,res:res.slice(0,10),nat:nat,mod:P.k,total:sum+P.k});
+  });
+}
+var DIE_SVG={4:'<polygon points="12,2 22,21 2,21"/>',6:'<rect x="3" y="3" width="18" height="18" rx="3"/>',8:'<polygon points="12,1 23,12 12,23 1,12"/>',10:'<polygon points="12,1 22,9 18,22 6,22 2,9"/>',12:'<polygon points="12,1 21,6 23,15 17,23 7,23 1,15 3,6"/>',20:'<polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5"/><polygon points="12,6 18,16 6,16" fill="none"/>',100:'<circle cx="8" cy="12" r="6"/><circle cx="17" cy="12" r="6"/>'};
+function plInit(){
+  document.body.classList.add('player');
+  document.title='The Grand Forge: Player';
+  var n=document.getElementById('pName');n.value=PL.name;
+  n.addEventListener('input',function(){PL.name=str(n.value,32);try{localStorage.setItem('grandforge.pname',PL.name)}catch(e){}plPresence();plRender()});
+  document.getElementById('pMod').value=PL.mod;
+  plRender();
+}
+function plPresence(){if(NET.room)NET.room.presence({role:'player',name:PL.name||'',rolls:PL.rolls.slice(-6)}).catch(function(){})}
+function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.mod=num(document.getElementById('pMod').value,-50,50);try{localStorage.setItem('grandforge.pmod',PL.mod)}catch(e){}}
+function plStep(k,d){plSet();if(k==='count')PL.count=clamp(PL.count+d,1,10);else PL.mod=clamp(PL.mod+d,-50,50);document.getElementById('pCount').value=PL.count;document.getElementById('pMod').value=PL.mod;plSet()}
+function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
+function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
+function plSend(r){
+  r.id=rid();r.ts=Date.now();
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);PL.last=r;PL.hist.push(r);
+  plPresence();
+  if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
+  plRender();
+}
+function plRoll(){
+  plSet();var die=PL.die,count=PL.die===20&&PL.mode?1:PL.count,mode=PL.die===20?PL.mode:'',label=str(document.getElementById('pLabel').value,48);
+  showDice(die,function(first){
+    var res=[first];
+    if(mode)res.push(d(20));else for(var i=1;i<count;i++)res.push(d(die));
+    var nat=mode==='adv'?Math.max(res[0],res[1]):mode==='dis'?Math.min(res[0],res[1]):res[0];
+    var sum=mode?nat:res.reduce(function(a,b){return a+b},0);
+    plFx(die,nat);
+    plSend({kind:'free',label:label,die:die,res:res,nat:nat,mod:PL.mod,total:sum+PL.mod,mode:mode});
+  });
+}
+function plFx(die,nat){
+  if(die===20&&nat===20){splash('Natural 20','#fbbf24','');sparks(1.6,'#fbbf24');sfx('myth')}
+  else if(die===20&&nat===1){splash('Natural 1','#ef4444','');shake(1);sfx('fail')}
+  else{sparks(.35,'#f97316');sfx('clang',.5)}
+}
+function plGroup(){
+  var dm=dmPeer(),g=dm&&dm.presence.grp;if(!g)return;
+  var id=str(g.id,24),label=str(g.label,40),mod=num((document.getElementById('gMod')||{}).value,-50,50);
+  PL.answered[id]=1;
+  showDice(20,function(n){plFx(20,n);plSend({kind:'group',label:label,die:20,res:[n],nat:n,mod:mod,total:n+mod,reqId:id})});
+}
+function plAnswer(){
+  var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;
+  var kind=str(q.kind,10),id=str(q.id,24),label=str(q.label,48);
+  PL.answered[id]=1;
+  if(kind==='rhythm'){
+    openRhythm({h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits){plSend({kind:'rhythm',label:label,die:20,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,reqId:id})}});
+    plRender();return;
+  }
+  var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=kind==='awaken'&&q.adv;
+  showDice(die,function(first){
+    var res=[first];if(adv)res.push(d(20));
+    var nat=adv?Math.max(res[0],res[1]):first;
+    plFx(die,nat);
+    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod,mode:adv?'adv':'',reqId:id});
+  });
+}
+function plRender(){
+  if(VIEW!=='player')return;
+  var dot=document.getElementById('pDot'),cn=document.getElementById('pConn');
+  dot.className='dot'+(NET.conn?' on':'');
+  cn.textContent=!NET.on?'Offline: rolls stay on this screen':NET.conn?(dmPeer()?'Connected to the forge':'Connected, waiting for the DM'):'Connecting…';
+  document.getElementById('pOff').innerHTML=NET.on?'':'<div class="offl">This is the player page. Rolls reach the DM\'s screen when you open the shared link the DM sends you, signed in to Claude. Here, offline, it still works as a dice roller.</div>';
+  // dice tray
+  document.getElementById('pDice').innerHTML=[4,6,8,10,12,20,100].map(function(n){return'<button class="'+(PL.die===n?'on':'')+'" onclick="plDie('+n+')" aria-label="d'+n+'"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+DIE_SVG[n]+'</svg>d'+n+'</button>'}).join('');
+  document.getElementById('pMode').innerHTML=PL.die===20?[['','Normal'],['adv','Adv'],['dis','Dis']].map(function(m){return'<button class="'+(PL.mode===m[0]?'on s':'')+'" onclick="plMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join(''):'<button class="on s" disabled>Normal</button>';
+  // last result
+  var r=PL.last,rh='';
+  if(r){
+    var col=r.kind==='rhythm'?'#fbbf24':r.die===20&&r.nat===20?'#fbbf24':r.die===20&&r.nat===1?'#ef4444':'#fff';
+    rh='<div class="res"><div class="rt" style="color:'+col+';text-shadow:0 0 30px '+col+'66">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</div><div class="rl">'+esc(r.label||('d'+r.die))+'</div><div class="rb">'+(r.kind==='rhythm'?esc(r.hits.join(' · ')):(r.mode?'2d20 '+r.mode+' ['+r.res.join(', ')+'] keep '+r.nat:r.res.length+'d'+r.die+' ['+r.res.join(', ')+']')+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):''))+(NET.conn?' · sent to the table':'')+'</div></div>';
+  }
+  document.getElementById('pRes').innerHTML=rh;
+  // the call
+  var dm=dmPeer(),q=dm&&dm.presence.req,call=document.getElementById('pCall'),ch='';
+  var mine=q&&(!q.to||str(q.to,32)===PL.name)&&!PL.answered[str(q.id,24)];
+  var g=dm&&dm.presence.grp,gMine=g&&!PL.answered[str(g.id,24)];
+  var ini=dm&&dm.presence.init,ord=ini&&Array.isArray(ini.order)?ini.order.slice(0,24):[],tn=ini?num(ini.turn,0,23):0;
+  var myTurn=ord.length&&ord[tn]&&!ord[tn].npc&&PL.name&&str(ord[tn].n,24)===PL.name;
+  if(gMine){
+    call.className='pcard call';
+    var gk=str(g.kind,8),gl=str(g.label,40);
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The DM calls on everyone</div><div class="big">'+esc(gk==='init'?'Roll initiative!':gl)+'</div><div class="sub">'+(gk==='init'?'Roll a d20 and add your initiative bonus.':'Roll a d20 and add your modifier.')+'</div><div class="callrow"><div><div class="fl">'+(gk==='init'?'Initiative bonus':'Your modifier')+'</div><input type="number" id="gMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plGroup()">Roll the d20</button></div>';
+    if(call.dataset.q!==str(g.id,24)){call.dataset.q=str(g.id,24);sfx('chime')}
+  }else if(mine){
+    var k=str(q.kind,10);
+    call.className='pcard call';
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+'</div>';
+    if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
+    else if(k==='check')ch+='<div class="sub">Roll a d20 and add your modifier for this check.</div><div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plAnswer()">Roll the d20</button></div>';
+    else if(k==='event')ch+='<div class="sub">The metal is cooling. Roll a d10 for what happens next.</div><div class="callrow"><button class="b pr" onclick="plAnswer()">Roll the d10</button></div>';
+    else ch+='<div class="sub">The moment of truth. Roll the d20 that wakes the item'+(q.adv?' (Loaded Die: 2d20, keep the higher)':'')+'.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Roll for the Awakening</button></div>';
+    if(!call.dataset.q||call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}
+  }else if(myTurn){
+    call.className='pcard call turn';
+    ch='<div class="fl" style="color:#fde68a">Round '+num(ini.round,1,999)+'</div><div class="big">It\'s your turn, '+esc(PL.name)+'!</div><div class="sub" style="margin:0">Make your move. Your rolls below go straight to the table.</div>';
+  }else{
+    call.className='pcard call idle';
+    ch='<div class="fl">The forge</div><div class="big" style="color:var(--muted)">'+(dm?'No roll called for you right now.':'Waiting for the DM to light the forge.')+'</div><div class="sub" style="margin:0">When the DM calls on you, it appears here. Your own rolls below go to the table too.</div>';
+  }
+  call.innerHTML=ch;
+  var tk=myTurn?str(ini.round,4)+':'+tn:'';if(tk&&tk!==PL.myTurn){splash('Your turn','#fbbf24',PL.name);sfx('myth')}PL.myTurn=tk;
+  // initiative order
+  var pi=document.getElementById('pInit');
+  if(ord.length){
+    pi.style.display='';
+    pi.innerHTML='<h3>Initiative · round '+num(ini.round,1,999)+'</h3><ul class="ini">'+ord.map(function(x,i){var n=str(x.n,24);return'<li class="'+(i===tn?'now ':'')+(x.npc?'npc':'')+'"><b>'+num(x.t,-20,99)+'</b><span>'+esc(n)+(n===PL.name&&!x.npc?' (you)':'')+'</span></li>'}).join('')+'</ul>';
+  }else pi.style.display='none';
+  // saved rolls + stats
+  document.getElementById('pMac').innerHTML=PL.mac.length?PL.mac.map(function(m,i){return'<span><button onclick="macRoll('+i+')">'+esc(m.n)+'<small>'+esc(m.e)+'</small></button><button class="x" onclick="macDel('+i+')" aria-label="Delete">×</button></span>'}).join(''):'<div class="empty">Save the rolls you make often, then roll them with one tap.</div>';
+  var d20=PL.hist.filter(function(x){return x.die===20&&x.kind!=='rhythm'&&x.nat});
+  document.getElementById('pStats').innerHTML=PL.hist.length?'<span>This session <b>'+PL.hist.length+'</b> rolls</span><span>Natural 20s <b>'+d20.filter(function(x){return x.nat===20}).length+'</b></span><span>Natural 1s <b>'+d20.filter(function(x){return x.nat===1}).length+'</b></span>'+(d20.length?'<span>Average d20 <b>'+(d20.reduce(function(a,x){return a+x.nat},0)/d20.length).toFixed(1)+'</b></span>':''):'';
+  // the anvil
+  var a=document.getElementById('pAnvil'),st=dm&&dm.presence.st,ah='<h3>The anvil</h3>';
+  if(!st)ah+='<div class="empty">The DM\'s forge appears here once they open it.</div>';
+  else{
+    var c={},an;ESS_ORDER.forEach(function(e){c[e]=num(st.c&&st.c[e],0,30)});
+    var dom=null,mx=0;ESS_ORDER.forEach(function(e){if(c[e]>mx){mx=c[e];dom=e}});
+    var om=st.omen!=null&&OMENS[num(st.omen,0,11)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
+    ah+='<div class="anv">'+sigil(c,120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+'</div><div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
+    ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
+    ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div><div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div></div>';
+    var it=st.item;
+    if(it){
+      var fr=+it.frac||0,ts=tierStyle(fr,!!it.shat);
+      ah+='<div class="reveal" style="background:'+ts.bg+';border-color:'+ts.b+'"><div class="t" style="color:'+ts.c+'">'+esc(str(it.tier,30).toUpperCase())+'</div><div class="n">'+esc(str(it.name,90))+'</div></div>';
+      var key=str(it.date,30)+str(it.name,90);
+      if(PL.itemSeen!==key){if(PL.itemSeen!=='')(function(){splash(str(it.tier,30),ts.c,'Awakened');sparks(.6+fr*1.4,ts.c);sfx('awaken',fr)})();PL.itemSeen=key}
+    }else if(PL.itemSeen==='')PL.itemSeen='-';
+    document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
+  }
+  a.innerHTML=ah;
+  document.getElementById('pFeed').innerHTML=feedRows(25);
+}
+
+/* =====================================================================
+   UTIL / BOOT
+   ===================================================================== */
+function closeO(id){document.getElementById(id).classList.remove('vi')}
+function lg(m,t){var dv=document.createElement('div');dv.className='le'+(t?' '+t:'');dv.textContent='> '+m;var l=document.getElementById('log');l.insertBefore(dv,l.firstChild)}
+function bump(id){var e=document.getElementById(id);e.style.transform='scale(1.3)';setTimeout(function(){e.style.transform=''},200)}
+var tT;function toast(m,bad){var t=document.getElementById('toast');t.textContent=m;t.style.background=bad?'#ef4444':'#10b981';t.style.color=bad?'#fff':'#000';t.classList.add('vi');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('vi')},1800)}
+document.addEventListener('keydown',function(e){
+  if(RHY&&!RHY.done&&(e.key===' '||e.key==='Enter')){e.preventDefault();rhyHit();return}
+  if(e.key==='Escape'){if(RHY){RHY.done=true;RHY=null;closeO('rhyO')}['resO','cdxO','armO'].forEach(closeO)}
+  if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type==='number'){
+    if(e.target.id==='natI'||e.target.id==='modI')strikeFromInput();
+    else if(e.target.id==='evI')eventFromInput();
+    else if(e.target.id==='awI')awakenFromInput();
+  }
+});
+['resO','cdxO','armO'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target.id===id)closeO(id)})});
+fxSize();
+S=null;S=fresh('weapon');lg('The Weapon forge is lit.','au');render();
+if(VIEW==='player')plInit();else if(!RM)requestAnimationFrame(ambLoop);
+netInit();
+</script>
+</body>
+</html>
