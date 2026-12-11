@@ -232,7 +232,7 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
   | Mother Moss | Dormant synergies still wake as Kindled | **Overgrowth:** every essence you have grows by 1 |
 
 - **Campaign stages with their own DC lists.** There are six stages: Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20).
-  - DCs are built from a technique's first printed DC: DC I ±0, ±0, +1, +1, +2 and +3.
+  - DCs are built from a technique's first printed DC (DC I). Each forge's DC I values are centred so they average 15, then each campaign stage adds 1: averages 15, 16, 17, 18, 19 and 20 from Novice to Mythic.
   - They rise more slowly than characters improve, so smiths get better at the forge as they level. With a typical bonus, an average technique fails about a third of the time for a new character and about a fifth at Mythic.
   - A **Checks** setting in the top bar (Gentle −2, Standard, Tough +2) tunes every check for your table.
   - The Codex **DC lists** tab shows every technique's DC at every stage, plus the odds for an average technique.
@@ -344,3 +344,15 @@ Players see their rank, progress and perks on the **Your renown** card. The DM s
 ## Forge hands and players
 
 When the forge calls a player for a check and forge hands are hired, the player's call card offers **Ask … to help**. The hand rolls on the DM's forge as usual; if it helps, the player rolls with advantage (and +2 on brilliant help). If the DM asks a hand for help after calling a player, the player's call updates to advantage too.
+
+## Awakening ranges
+
+The higher an Awakening tier, the wider the gap to reach it: each tier's minimum score is raised by 1.5% per tier step (the weapon forge's top tier now needs 79 instead of 65). Ranged techniques use "Ability (Skill)" checks like the other forges.
+
+## Patrons, omens, supplies, trophies and echoes (expanded)
+
+- **20 patrons.** New: Gorran Deepdelve (Stone and Iron +1 on every success; boon −4 Instability), Seraphel (Great needs DC + 3; boon +4 at Awakening), Nyx (Shadow and Void +1; boon 2 Star Shards), Old Tom Bellwether (a failure drops momentum one step, not to Cold; boon 2 reagents), Quill (each Fusion +1 at Awakening; boon +3 to a check), Grizzla (Life and Storm +1; boon a random trophy), the Pale Banker (+3 coin per item, forge starts at 1 Instability; boon +4 points, +2 Instability), Ember-Saint Calla (Flame +1, Serene up to 2 more Instability; boon the item cannot shatter), the Echo Queen (tier III+ items gain an Echo; boon +1 to your two strongest essences).
+- **20 omens (d20).** New: Red Wind, Silent Bell (minigames one difficulty easier), Wolf Moon (natural 20s leave a Star Shard), Ashfall, Aurora (Great needs DC + 3), the Black Sun, Golden Hour (double coin, +2 Awakening) and Shattered Sky.
+- **30 supplies.** New: Frostwater Cask (−4 Instability) 8, Patron's Brazier (invoke your boon again) 9, Bonding Chalk (dormant synergies wake) 14, Spirit Anvil (next technique cannot end below Basic) 9, Prism Shard (+1 to every essence you have) 12, Smith's Tonic (+1 point per successful technique, up to 4) 5, Guild Charter (commission pays 1.5× renown) 6, Calming Censer (Serene up to 2 more) 7, Gilded Leaf (+5 coin for the item) 6.
+- **22 trophies**: Wyvern Stinger, Owlbear Pelt, Mind Flayer Tendril, Salamander Scale, Banshee's Last Wail, Pegasus Plume, Iron Golem Core, Yeti Fang, Displacer Hide and Tarrasque Scale join the vault.
+- **Four Echoes per essence** (was two), so awakened items draw from a wider pool.
