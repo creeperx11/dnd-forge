@@ -356,3 +356,34 @@ The higher an Awakening tier, the wider the gap to reach it: each tier's minimum
 - **30 supplies.** New: Frostwater Cask (−4 Instability) 8, Patron's Brazier (invoke your boon again) 9, Bonding Chalk (dormant synergies wake) 14, Spirit Anvil (next technique cannot end below Basic) 9, Prism Shard (+1 to every essence you have) 12, Smith's Tonic (+1 point per successful technique, up to 4) 5, Guild Charter (commission pays 1.5× renown) 6, Calming Censer (Serene up to 2 more) 7, Gilded Leaf (+5 coin for the item) 6.
 - **22 trophies**: Wyvern Stinger, Owlbear Pelt, Mind Flayer Tendril, Salamander Scale, Banshee's Last Wail, Pegasus Plume, Iron Golem Core, Yeti Fang, Displacer Hide and Tarrasque Scale join the vault.
 - **Four Echoes per essence** (was two), so awakened items draw from a wider pool.
+
+## Twenty essences
+
+Ten new essences join the forge, in five opposed pairs: **Mind vs Beast**, **Order vs Chaos**, **Song vs Silence**, **Luck vs Doom** and **Spirit vs Flesh** (20 in all, 10 opposed pairs). Each has its resonance powers (tiers I and II), a Signature for every forge (tier III), four Echoes, growth powers, a voice and naming words. Every non-opposed pair has a Fusion (180 in all).
+
+**Paradoxes, extended.** Each opposed pair at 3 and 3 is a Paradox (+3 Instability). If both reach 5 it becomes a **Greater Paradox** with a second, stronger power (+2 more Instability). An item holding two Paradoxes at once also gains the **Grand Paradox**, *The Impossible Make* (+2 more Instability). The Codex lists them all.
+
+Four new curses: Fickle Fortune, Mind-Leech, The Beast Within and Stolen Voice.
+
+## Minigames: five per step, chosen at random
+
+There are now 12 crafting games. Four are new: **Grindstone** (keep the edge on a wandering mark), **Draw and Release** (hold to build tension, let go in the band), **Skim the Slag** (tap the dark bubbles, spare the flux) and **Balance Beam** (tilt to keep the work in the middle).
+
+Each kind of step draws its game at random from five that suit it, once per step (the DM and the player always play the same one):
+
+| Step | Games it can draw |
+|---|---|
+| Shaping, Folding, Forging | Hammer Rhythm, Draw and Release, Balance Beam, Grindstone, Rivets |
+| Heating | Bellows, Draw and Release, Skim the Slag, Balance Beam, Hammer Rhythm |
+| Quench, Tempering | The Quench, Skim the Slag, Balance Beam, Grindstone, Bellows |
+| Fletching | Steady Aim, Draw and Release, Balance Beam, Grindstone, The Quench |
+| Engraving, Runes | Rune Memory, Grindstone, Rivets, Steady Aim, Essence Catch |
+| Joining, Lattice | Rivets, Balance Beam, Hammer Rhythm, Rune Memory, Draw and Release |
+| Soul, Core, Infuse | Essence Catch, Rune Memory, Skim the Slag, The Quench, Balance Beam |
+| Finish, Polish | Polish, Grindstone, Skim the Slag, Essence Catch, Rivets |
+
+The **◎ Practice Yard** button on the DM's forge lets you try all 12 at any difficulty; nothing played there counts.
+
+**Twenty forge hands.** Ten new hands join the tavern, including specialists in the new games (Whetta Greystone for the Grindstone, Kael Longdraw for Draw and Release, Cinder Sal for Skim the Slag, Aurel the Steady for the Balance Beam) and hands carrying the new essences. A hand is a specialist (+1 to the game, +3 to help) when the step draws their game.
+
+Tests: set `window.FORGE_MG_FIXED = true` to pin each step to its classic game.
