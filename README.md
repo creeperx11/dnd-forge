@@ -493,3 +493,27 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **Your players (DM tools).** Rename a player (their items, purse, style and recipe book move with them), remove players who left, or add a player by name.
 
 - **Typing is kept.** Panels redraw often (when players connect, rolls arrive...). Text typed into any field is now remembered and put back after a redraw, with the cursor where it was; clicking away no longer loses it. Naming an item yourself now also saves when you click away, not only on Enter.
+
+## Evolution, sets, expeditions, chronicle, homebrew, cards, tours and display
+
+- **⟳ Item evolution.** At 9 deeds an item can evolve into its **Ascended** form, and at 18 into its **Mythic** form: its tier rises one step, its powers work one campaign stage higher, and it gains a power from its main essence. It keeps its deeds, title and Echoes. Evolve from the Armory, or players ask from their page.
+- **⚔🛡 Item sets.** When one character holds items from different forges whose strongest essence is the same, they form a set: two pieces give that essence's tier II power, three or more also let one Echo or daily power be used again once per long rest. Sets show in the Armory and on the player's items.
+- **🧭 Material expeditions.** Eight regions (the Ashen Peaks, the Drowned Library, the Twilight Grove, the Underdark Deeps, the Frozen Wastes, the Hollow Necropolis, the Sky Ruins, the Glass Desert), each with three rare materials found only there. Roll a d20 for what the party brings back: trouble, coin, or one of the materials (the rarest on a 20). Finds go to the trophy vault.
+- **📜 The chronicle.** Every forging, deed, evolution, expedition find, legendary event, commission and sale is written down. Print it or save it as a page from the Recap window.
+- **✎ Homebrew.** Add your own materials, techniques (with their check, DC and all six results) and supplies (+N to the next check, −N Instability or +N Forge Points) to any forge. They are saved with your backups and can be turned on and off in Setups. Homebrew supplies are for your own forging; players' shops don't sell them.
+- **🖼 Card pictures for players.** Each item on a player's page has a Card picture button that saves a printable picture of it.
+- **Guided tours.** The first time the DM forge or the player page opens, a short tour points out each part. Replay it from Aa Display.
+- **Aa Display.** Larger text (two sizes) and a colour-blind friendly mode, on both pages.
+
+## Twelve minigames per forge, mythic materials, more legends, Star Alloy and a bigger shop
+
+- **48 minigames, 12 per forge.** The 20 new ones each play differently:
+  - Weapon: Sharpen the Edge (drag along the blade), Read the Heat (strike at the right glow colour), Balance the Blade (find the balance point), Alloy Sums (quick sums), Spot the Flaw (find the odd tile).
+  - Ranged: Lead the Target, Arc Shot (set angle and power over a wall), Tune the String, Stalk the Prey (move only while it grazes), Volley Rhythm.
+  - Armor: Align the Plates (rotation puzzle), Hammer Out Dents, Balance the Load (weights puzzle), Shield Wall (sorting by swaps), Match the Buckles (pairs).
+  - Arcane: Unscramble the Word, Mirror the Rune, Ley Lines (pipe puzzle), Mix the Essence (colour matching), Trace the Glyph.
+  Every technique draws 3 of its forge's 12. All are in the Practice Yard, each with a Workshop upgrade.
+- **50 mythic materials**, found only on expeditions (a 19 or 20), with 3 to 5 essences each and powers well beyond the normal 100. There are now 10 regions (new: the Astral Sea and the Abyssal Rift), each with 3 ordinary and 5 mythic materials. Mythic finds show as ✦ at the material step.
+- **16 legendary events.** New: The Kraken Rises, The Red Plague, The Endless Aurora, A War-God's Challenge, The Hour That Repeats, The Song of Creation, The Prison Plane Opens, The Blood Moon.
+- **⚗ Star Alloy** (Star Altar, 5 shards, once per forging, DM only): fuse a second material into the forging. Its essences join the material (+2 each) and its passive becomes an Alloy power on the item. It works on materials only; nothing lets you use two techniques at once.
+- **51 shop supplies** (14 new): Chalk Line, Master's Plans, Icewater Bucket, Deep Quench Salts, Sack of Hard Coal, Gold Flux, Jar of Sparks, Reagent Satchel, Saint's Candle, Waking Chime, Distilled Essence, Mending Wax, Rune of Steady Hands, Smith's Ration. Players can buy and use them from their page.
