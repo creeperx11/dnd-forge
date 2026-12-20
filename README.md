@@ -624,3 +624,7 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - **🌀 Manifest zones:** 12 cities touched by other planes. Forging there starts with +2 to the zone's essences and gives a planar gift. Shown on the map.
   - **⚔ Last War archive:** 12 famous broken weapons (mythic materials). Forging with one restores it and keeps its power.
   - **🏺 Ancient techniques and materials:** 12 very strong techniques (3 per forge, used like lost techniques) and 20 mythic ancient materials, found on high expedition rolls or handed out.
+
+## Hosting it yourself (Docker + nginx)
+
+The `deploy/` folder runs the forge in a hardened nginx container: on your own computer with Docker Desktop, or on a Linux server with HTTPS from Let's Encrypt. See [deploy/DEPLOY.md](deploy/DEPLOY.md).
