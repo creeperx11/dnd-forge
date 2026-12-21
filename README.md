@@ -5,6 +5,18 @@ Two pages:
 - **`GrandForge.html`** is the DM's forge, running all four crafting forges: **Weapon, Ranged, Armor and Arcane Focus**. It works offline in any browser and needs no install.
 - **`Player.html`** is the players' page: dice tray, saved rolls, the forge's calls, initiative, and a live view of the anvil. Hosted together with the forge, it sends every roll to the DM's screen.
 
+## Online at Cloudflare (free)
+
+The forge runs at **https://grandforge.grandforge-dndforge.workers.dev** as a Cloudflare Worker (`wrangler.jsonc`, `cloudflare/worker.js`). Every push to the site repo deploys it. Alongside the pages it gives you:
+
+- **The forge's own connection server.** DM, players and TV link through `/mqtt/…` on the same site first, and the public relays are kept as backups. Messages stay sealed with the table code, so the server can't read them.
+- **Cloud saves.** Click ☁ on the DM page (or the cloud button on the player page), then *Create a cloud code* (for example `FORGE-7KQ2-M9XP-4TCW-H3RV`). Type the same code on another device to restore. Everything is encrypted in the browser with that code before upload, so keep the code safe: lose it, and the save is gone. The DM can turn on auto-save every 15 minutes.
+- **DM page password.** In Cloudflare go to Workers & Pages → grandforge → Settings → Variables and secrets → Add, choose type **Secret**, name it `DM_PASSWORD` and give it a password. From then on, GrandForge.html asks for it (user name `dm`, or set a `DM_USER` variable). Player.html and the TV stay open.
+- **Installable app.** On a phone, use *Add to Home Screen*; on a computer, use the install icon in the address bar. The forge then opens like an app and still loads without internet (connecting to the table still needs internet).
+- **"New version" banner.** When a new version goes live, open pages offer a Reload button.
+- **Item share links.** Click 🔗 Share on an item (in the Armory or in a player's items) to copy a link. Anyone who opens it sees the item's picture and powers, with no table needed. The whole item is stored in the link itself.
+- **Checked deploys (optional).** `deploy/ci/check-and-go-live.yml` loads every page in a real browser on each push to main, and copies main to a `live` branch only if all pages pass. To use it, put the file in `.github/workflows/`, then in Cloudflare open grandforge → Settings → Build → Branch control and set the production branch to `live`.
+
 ## What's new compared with the separate forges
 
 | | Old forges | Grand Forge |
@@ -590,7 +602,7 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **📺 Awakening ceremony:** on the TV display, a finished item gets a reveal: its essences circle, its name types out and it speaks its first line.
 - **↶ Undo** (top bar, or Ctrl+Z): take back the last step.
 - **Forge hands for players:** players see 3 hands looking for work, a new random three each time the forge asks what they are making.
-- **🏙 Khorvaire:** the forge works in one of 46 cities and towns of Khorvaire (Sharn, Wroat, Fairhaven, Flamekeep, Korth, Atur, Regalport, Korranberg, Rhukaan Draal, Gatherhold, Newthrone, the Great Crag, Zarash'ak, Greenheart, the Mournland and more), shown on a map joined by lightning rail, roads, airship and ship routes. Travel along a route rolls a travel event (raiders, a request, a find by the road, a dragonmarked admirer). Each city adds +1 to its two essences in forgings started there, puts local materials first at the market, gives commissions its name, and keeps its own reputation. Players see the city on the anvil.
+- **🏙 Khorvaire:** the forge works in one of 91 cities and towns and towns of Khorvaire (Sharn, Wroat, Fairhaven, Flamekeep, Korth, Atur, Regalport, Korranberg, Rhukaan Draal, Gatherhold, Newthrone, the Great Crag, Zarash'ak, Greenheart, the Mournland and more), shown on a map joined by lightning rail, roads, airship and ship routes. Travel along a route rolls a travel event (raiders, a request, a find by the road, a dragonmarked admirer). Each city adds +1 to its two essences in forgings started there, puts local materials first at the market, gives commissions its name, and keeps its own reputation. Players see the city on the anvil.
 - **🐉 The dragonmarked houses as patrons:** pledge a forging to one of the 13 houses (Cannith, Lyrandar, Orien, Sivis, Kundarak, Ghallanda, Jorasco, Deneith, Medani, Phiarlan, Thuranni, Tharashk, Vadalis). Each adds +1 to its mark's essences on every success, some with an extra rule (Sivis +1 per Fusion, Kundarak a wider Serene, Ghallanda keeps momentum, Deneith easier Great Successes, Phiarlan one more Echo), and each has a once-per-forging boon in its own style. They earn favour and patron tokens like the other patrons.
 - **Awakening bonus cap:** bonuses stacked on top of what a forging earns (Serene, patrons, the Forge Spirit, cities, rank, omens, mythic materials, the Chorus) add at most +10 at the Awakening by default. The Awakening panel shows the bonus and whether the cap cut it. Change it in DM tools: +6, +10, +14 or no cap.
 - **Tidier top bar:** the everyday buttons stay in the bar (Sound, Players, Renown, Star Altar, Workshop, Armory, Undo, the Forge Spirit); everything else sits in four menus: 🌍 World, 🎒 Items, 🛠 Forge and 📖 Info.
@@ -624,6 +636,135 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - **🌀 Manifest zones:** 12 cities touched by other planes. Forging there starts with +2 to the zone's essences and gives a planar gift. Shown on the map.
   - **⚔ Last War archive:** 12 famous broken weapons (mythic materials). Forging with one restores it and keeps its power.
   - **🏺 Ancient techniques and materials:** 12 very strong techniques (3 per forge, used like lost techniques) and 20 mythic ancient materials, found on high expedition rolls or handed out.
+
+### Eberron forging, part 2
+- **91 towns:** every city and town printed on the Khorvaire map, placed on its own dot. New towns get their nation's essences and roads to their nearest neighbours.
+- **Real travel times:** every route's days come from the map's scale (lightning rail ~400 miles a day, airship ~480, ship ~120, road ~30). **🧭 Route planner** (World menu) finds the fastest way between two towns, a way without rail or airship, and the time on foot.
+- **Journeys:** travelling animates a 🛡 along the route and moves the calendar on by the trip's days.
+- **📅 Calendar:** the Galifar calendar (starts 1 Zarantyr 998 YK, can be set). Each month's moon favours an essence: on full-moon days (13–16) forgings start with +1 in it.
+- **The 13 planes:** each is coterminous or remote on its own cycle. Coterminous planes add +1 to their essence; a manifest zone of a coterminous plane adds +2 more, and a remote plane's zone goes quiet.
+- **🏛 The 13 dragonmarked houses:** favour with each house, house shops in their enclave cities (cheaper at favour 5), house materials, house commissions (+2 favour), and a gift at favour 8. Forging with a dragonmark technique adds +1 favour with that house.
+- **Creation forge:** in Sharn, Korth, Fairhaven or Making (or anywhere with Cannith favour 5), forge a construct body: +Iron and Order, +2 Instability, and a construct gift.
+- **Deep expeditions:** dive into Khyber or reach for the Ring of Siberys (10 coin, d20) for dragonshards and ancient materials, at a cost in Instability.
+- **⚙ Warforged sheets:** every warforged component in the Armory, grouped by its bearer.
+- **Eberron names:** finished items are named for where they were made ("Brelish …", "Thranish …") or for their ancient material.
+
+### Map, table and rivalries
+- **⛰ Landmarks** (map layer and World menu): 18 places printed on the map, such as Whisper Rock, the Glowing Chasm, the Towering Wood and the Blade Desert. Each has a story and essences; **Explore it** rolls a d20 once a day (1 trouble, 10–15 coin, 16–19 a material of its essences, 20 a mythic one).
+- **🌫 Fog of war:** players' map shows only the area around towns the party has visited; unvisited towns and roads stay hidden. Toggle it in the City window.
+- **Dangers on routes:** the route planner flags risky legs (dangerous nations, bandits, storms, worse in winter). Risky trips can cost days and coin.
+- **⚔ Item rivalries:** items of opposed main essences carried by different players react: +1d4 each when they strike the same target, disadvantage when used against each other. Players see it on the item.
+- **🗺 Where forged:** items remember the city they were forged in; a map shows where.
+- **💔 Fragments:** a shattered item leaves a fragment material; an item forged from it gets +1 at the Awakening.
+- **⚔ Combat view** (player page): attack and damage, charges and fight powers only.
+- **🎲 Quick roll:** call any check or save from any player, outside a forging, with an optional DC.
+- **📝 Recap as a document:** save or copy the session recap as Markdown.
+- **House rivalries and agents:** gaining favour with a house costs a little with its rival; house agents may offer to buy an item or try to steal coin while travelling.
+
+## Armory search, bonds, forge events, passing items on, and the Discord summary
+
+- **🔎 Armory search and sort:** search names, powers and deeds, filter by player, forge and rarity, and sort by newest, oldest, level, score or name.
+- **⛓ Bonds and rivalries:** two items of the same player that both gain fight xp in 3 different fights (3 hours apart) become bonded: +1 to attack rolls with either while carried together, and once per long rest +1d6 damage when one hits. Two items with opposed dominant essences clash: the first attack roll each fight has disadvantage. Both show on the player's item card and go to D&D Beyond with the item.
+- **🎪 Forge events** (in the 🌱 Seasons window): ten happenings like the Forge Festival, an Ore Shortage, a Guild Strike, a Comet or a Dragon Sighting. Each changes Forge Points, reagents, Instability, DCs, the Awakening or essences for 1 to 8 forgings, then ends by itself. Roll a random one or pick it.
+- **🕯 Pass on:** give an item to another character when its wielder retires, falls in battle or gives it away. It keeps its level, deeds and Echoes, lists its previous wielders, and gains a legacy power (Mentor's Lesson, Avenger's Memory or Freely Given).
+- **💬 Copy for Discord** (in the Recap window): the session's forged items, item xp, natural 20s and 1s and happenings, formatted for Discord and under its 2,000-character limit. The recap now also lists item xp and finds.
+- **Faster pages:** the Khorvaire map is now its own file (`assets/khorvaire.webp`), loaded only when a map is opened. The player page downloads less than half as much as before, and the DM page about a quarter less. Keep the `assets` folder next to the pages if you copy them; if it is missing, the map is fetched from the GitHub site.
+
+## Moods, apprentices, quests, shards, the DM screen, themes, the weekly challenge and the Hall of Legends
+
+- **😊 Item moods:** sentient items have a mood (Elated to Furious) that rises with fights, deeds and use, and sinks when left idle for weeks. A happy item adds a small bonus; an angry one a small drawback. Both show on the item card.
+- **🏙 City commissions:** each city's named patrons post commissions with a reason and a due date (📜 Commissions). Deliver on time for coin and +3 reputation in that city; late ones lapse.
+- **🎓 Apprentices:** each player can take one apprentice. It grows with every item that player forges (levels 1 to 4), adds +1 or +2 to a minigame once per forging, and can be sent on errands for coin, a rare material or a shard.
+- **🗺 Item quests:** at level 3 an item asks for a quest (ten kinds). Mark it done in the Armory for a new power.
+- **💔 Shattered pieces:** a shattered forging leaves shards in the Armory. Forge with three shards and the new item keeps the old essence and may gain a strange power.
+- **🖥 DM screen:** everything at a glance: the table, the current forging, active events, commissions, apprentices, the week's challenge and the last rolls.
+- **QR codes on item cards:** each printed card has a QR code that opens the player page at that item.
+- **🏆 Table feats and themes** (DM tools): eight table achievements; each one unlocks a forge colour theme (six in all).
+- **📅 Weekly challenge** (🌱 Seasons): a new challenge every week (for example Frostbound Week, Lean Week or Week of Voices), each with a twist and a goal; switch "Play it" on to play it and earn the reward.
+- **🏛 Hall of Legends:** retire an item into the Hall. It keeps its story, and once the table can call on it during a forging: +3 at the Awakening and +2 of its main essence.
+- **🖼 Item pictures:** the forge draws every item itself (no outside AI, works offline), animated, and no two look alike:
+  - **Shape:** the weapon, armour or focus type, then a variant picked from the type and material. Swords have six blade shapes (straight, leaf, curved, flame-bladed, cleaver, serrated), five guards and four pommels; axes, spears, hammers, maces, bows, shields, armour, staffs, wands, orbs, tomes and rings have their own variants. Arcane foci get their form from the material.
+  - **Metal:** the colours come from the material (mithral, gold, adamantine, obsidian, bone, crystal, dragon scale and more).
+  - **Essences:** each of the 30 essences has its own moving effect, strongest for the main essence: flames lick the blade, frost and snowflakes, lightning arcs, vines growing, shadow smoke, a void vortex, orbiting stones, music notes, ghosts circling, a clock face, chains, a floating crown, and so on.
+  - **Rarity:** rarer items get runes, gems, a light sweeping over the metal, an aura, a turning rune circle (very rare and up) and drifting motes (legendary). Shattered items show glowing cracks.
+  - **Style:** drawn like a painted sourcebook illustration rather than flat icons: the item is tilted, the metal is shaded and lit from the top left with a shine and fine grain, blades carry a ridge and scratches, hafts get collars and a worn leather wrap with a hanging tie, and maces have a round head with two-tone spikes. Colours are muted steel, gold and leather; plain iron is dark and weathered, with grime in the low spots.
+  - **Unique by how it was made:** the drawing reads the item's techniques and material. Folded steel shows damascus ripples, quenching a coloured hamon along the edge, hammering dimples, inlay and engraving lines, serrating teeth; failed steps leave nicks and a natural 1 leaves rust. Dragon materials show scales, star metal sparkles, crystal is clear, bone is ridged, and silk, shark, fur, crimson or gold techniques change the grip wrap.
+  - **Armor and focus items too:** armor is drawn by its type (padded, leather, studded, hide, chain, scale, splint, breastplate, half plate, full plate) and its material. Riveted, stitched or chain joins, gem inlays, heart engines, horns, feathers, clockwork and skull touches show from the techniques used. Shields take a wood, hide or scale face and an emblem of their strongest essence. Focus shapes follow the material (staff, rod, wand, orb, tome, ring), with copper wire, vines, chains, wire cages, gears, feathers and skulls from the lattice and shaping techniques.
+  - **Every material and method has its own look:** while a step is worked, its method (and, more softly, the material) sets the colours and adds its own effect: frost methods throw ice crystals and blue sparks, storm methods crackle with lightning, doom and demon methods bleed red, holy water shines gold, grave oil drips green, song methods send notes up, clockwork turns gears, phoenix cores burn and so on. Pouring and heating glow in the material's colour (sunsteel gold, void iron violet, worldroot green). Nearly every one of the 940 materials and methods has a theme.
+  - **A different Awakening for every item:** the item's strongest essence decides how it appears and what comes first: fire items rise out of a wall of flame, frost items form among growing ice crystals that shatter, storm items drop in on a lightning strike, radiant and order items descend down a pillar of light, shadow and void items form inside a dark portal, nature and earth items rise with their essence bursting from the ground, and the rest spin in from a turning rune circle. Each item also has its own seed: it can arrive differently (rising, dropping, forming, spinning in or splitting open), with its own circle beneath it, ray count and spin. Metal items cool from white-hot; wood, cloth and focus items glow in their essence colour instead. Rarer items get more shockwaves, sparks and light rays.
+  - **Bright cartoon style:** items are drawn in the bright, bold-outlined cartoon style again, standing upright, with shiny metals and gold trim on rarer items.
+  - **Every type has its own drawing:** all 28 melee weapons, 10 ranged weapons, 13 armors and 9 kinds of arcane focus look different. A rapier has a thin blade and a swept hilt, a scimitar curves, a greatsword has a long grip, a flail swings a spiked ball on a chain, a whip coils, a lance is a striped cone with a hand guard, a sling holds a stone, a pistol and a musket have flintlocks, a chain shirt is short and sleeveless while chain mail is long, ring mail shows rings sewn on leather. Focuses can be a staff, wand, orb, tome, ring, amulet, crystal shard, sceptre or totem, picked from the focus's material (or at random).
+  - **Colour-blind modes that really help:** in Display, pick Green-weak (deuteranopia, the most common), Red-weak (protanopia), Blue-yellow (tritanopia) or No colour. Every mode puts symbols on every roll result (✖✖ natural 1, ✖ failure, ✔ success, ✔✔ great, ★ legendary, ✦ natural 20) and switches results to colours that stay apart (orange for bad, blue for good). The three colour modes also shift the colours of the whole page, item pictures and minigames included, so reds and greens no longer look alike (this can be turned off). Each device keeps its own choice, so one player can use it without changing anyone else's screen.
+- **Forge fees by city.** Players pay gold to have an item forged. The price depends on the forge type (weapon 150 gp, ranged 200 gp, armor 300 gp, arcane focus 350 gp), the city (big cities ×1.2 to ×1.8, towns ×0.85, frontier villages ×0.7, some cities cheaper at their specialty) and the party's reputation there (5% / 10% / 20% off). The fee shows on the forge with a Paid box, on each city's page, and on the player's page; a paid fee is kept on the finished item. Change the base prices or turn fees off in DM tools. Full list: FORGE-PRICES.md.
+- **Pay the forge fee from D&D Beyond (extension 1.18).** On D&D Beyond, the player's forge panel shows "💰 Pay … gp from my D&D Beyond coins" for their own unpaid fee. After they confirm, the extension takes the coins the way the sheet's own coin box does (gold first, then platinum, electrum, silver and copper, with change given back), checks the sheet afterwards, and the DM's forge marks the fee Paid. If the character cannot afford it, nothing is taken.
+  - **Item pictures on D&D Beyond (extension 1.17):** when an item is added to D&D Beyond as a magic item, the forge's drawing of it goes along as a 512×512 picture and becomes the homebrew item's image.
+  - **The TV display is never a player:** the table display link now always opens in TV mode, also from the Claude page, so the TV never shows up in the Players list, takes a bench or gets a roll call.
+  - **Crash notice:** if something goes wrong while a page loads, a red bar at the top says so and shows the error, instead of a blank page. Press Ctrl+F5 to reload with the newest version.
+  - **No online pictures:** every picture is drawn by the forge itself, offline. Anything an older version saved from an online image service is cleared from the browser automatically.
+  - **Forge animations:** forging always has embers rising from the forge. Each step plays its own effect (molten pours splash, heating glows, quenching sprays steam and droplets, joining runs a welding arc, runes float up off the engraving, infusing pulls motes into a turning rune circle, stabilising spins rune circles underneath) (hammer blows throw arcing sparks off a hot spot), the roll result flashes in its colour, and the Awakening is a full reveal: the blade glows white-hot and cools through gold and orange, a beam and shockwave burst out, sparks fly and the runes ignite. Finished items catch a slow glint.
+  - **Live picture on the DM forge:** while forging, a small picture of the item sits beside the step track and updates with every step and roll. ✕ hides it; 🗡 Show item brings it back.
+  - **Calm, material-driven magic:** finished pictures barely move. Very rare and better items carry a line of runes engraved down the blade or haft that glows slowly in the colour of their material's magic (violet for obsidian or void, red for dragon or blood metal, ice blue for crystal or frost, pale violet for star metal, green for wood or jade, gold for sun metal, sickly green for bone). Only the main essence shows, softly. The busier animation is kept for the TV while players forge.
+  - The picture is in the Armory (👁 View), on the player's item card and in the TV reveal, and an item looks the same in all of them.
+- **Live forging on the TV:** beside the anvil, the TV draws the item being built. It fills in from the bottom as the steps go by, and each step has its own animation and caption: molten metal pouring, flames for Heating, a hammer striking sparks for Folding and Shaping, steam for Quenching and Tempering, rivets for Joining, feathers for Fletching, runes etched one by one for Engraving, essence swirling in for Soul, Core, Lattice and Infuse, a magic circle for Stability, a shine for Polish and Finish, a red shake for mishaps, a burst of colour for Chaos and light rays at the Awakening.
+- **Roll results on the TV:** every resolved step plays its own animation on the item, with a caption: ⭐ Natural 20 (golden rays and a shower of stars), 💜 Legendary success (violet rings and sparkles), ✅ Great success (a green ring and sparks), ✔ Success (a small burst of sparks), ✖ Failure (the item dims, smoke and a shake) and 💀 Natural 1 (red cracks, embers and a hard shake). A result only plays once, when it is new.
+- **The reveal:** when the item is finished, the TV forges it from the bottom up, then a flash, spinning light rays in its essence colours, and its essence effects come alive while it floats.
+
+## Table extras
+
+- **Soundscape:** with ambience on, a low drone rises with Instability from 10 up, and steam hisses on quenches.
+- **TV anvil and Awakening cutscene:** the TV display (`Player.html?tv`) shows the item glowing in its main essence's colour, brighter with Instability, with sparks on each strike. At the Awakening, both the DM page and the TV play a short reveal of the name, tier and first power (switch it off in DM tools: 🎬 Play the Awakening cutscene).
+- **📔 Smith's journals:** each player's forgings, natural 20s and 1s, best item, first legendary and favourite materials. Players see their own on the Renown tab.
+- **📚 Collection:** every special material found, grouped by source. Completing a group pays coin.
+- **🎯 Bounties:** post a bounty at a landmark; it shows on both maps. Paying it out gives coin and 3 renown.
+- **Dragonmarked heirs:** a marked player rises from Member to Heir (house favour 5) and Baron (9), unlocking the house material and a once-per-session favour.
+- **Titan parts:** a 10-coin salvage run in the Last War archive can turn up six warforged titan materials.
+- **📋 Session prep:** one checklist of unspent coin, waiting requests, undelivered items, open bounties and the last backup.
+- **🏪 Rival shops:** rival smiths sell three materials in the city they're in, changing each session. Each 3 purchases make that rival 1 skill stronger (up to +3).
+
+## Running it more easily
+
+- **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.
+- **⭐ Favourites** (🛠 Forge menu): pin up to 6 menu buttons to the top bar.
+- **⌨ Shortcuts:** M map, R quick roll, N next step (once the current one is done), V vault, A armory, P session prep, F favourites, ? the list, Esc closes a window. Ignored while typing.
+- **Reactions:** players tap 🔥 😱 👏 😂 💀 ✨ on the anvil card; they float across the DM page and the TV display.
+- **🔮 Predictions:** at the Awakening step, players guess the tier (Shattered, Plain, Fine, Wondrous, Legendary). Right guesses earn 2 renown.
+- **🖼 Save as image:** players download any item as a card picture to share.
+- **📜 Legends:** players tell a moment from their item's story; once you approve it (🎒 Items → Legends) it becomes one of the item's deeds.
+- **🜏 Villain forge** (🎒 Items): an enemy smith forges items for your villains; mark them found, stolen or destroyed (found or stolen: +3 renown).
+- **🏠 Home smithy:** set or move it from a town's pop-up on the map (moving costs 20 coin and 7 days). Forging at home: +1 at the Awakening and +1 to the town's first essence.
+- **💾 Weekly backup reminder:** once a week has passed since your last backup, a small banner offers **Download now** or **Later**. Turn it off in DM tools.
+- **⟲ New forging** (top bar): drops the forging in progress on the current bench (after asking) and starts a new item at the same forge, for the same player. Your Armory, renown, coin and finished items are not touched.
+
+- **City setups (rebuilt):** each of the 91 towns stocks materials and techniques that fit its story. Its own essences count most, then its manifest zone, its dragonmarked house enclaves, its nation's character, then what its trade routes bring. Cities stock about 45 materials and 14–20 techniques per step, towns about 30 and 10–14, villages about 18 and 8–10. The Setups window shows each stock's focus. Existing city setups were rebuilt once with these rules.
+- **🎁 Give finds to a player:** every item in the Vault has a player picker and **Give**, which moves one from the vault into that player's finds. The Collection has a **Give a found material to a player** list that gives a new copy, for rewards or testing.
+- **Saved-data check:** when the forge opens, it checks that every saved field has the shape it expects. A broken one (from an older version or a bug) is set aside under `_bad` and reset, with a note in the log, instead of crashing a step.
+
+
+### Shared vault in the material choice
+
+When the forge asks a player to choose a material, their own finds are listed first under **🏆 Your finds**. Finds in the party's shared Trophy Vault (titan dives, rival shops, house rewards, city materials, quest rewards, anything you rolled yourself) appear in a separate **🏛 Shared vault** side panel, so players know they are extra items. Choosing one uses it up for everyone. On a phone the panel sits under the list.
+
+
+### 🧪 DM PC (test player)
+
+The **🧪 DM PC** button on the forge's top bar opens a stand-in player in a side panel: the real player page, linked to your forge on the same screen. Call rolls to it, give it finds, let it choose materials, hand it finished items, all without a second device. Its things are saved apart from real players', and **⟲ Reset** clears them. **↔** makes the panel wider; **✕ Close** removes it from the table. It needs Player.html next to the forge page (it is on the website and the Claude page).
+
+
+### 🐉 D&D Beyond link (browser extension)
+
+The `ddb-extension` folder is a browser extension for Opera, Chrome, Edge and Brave. It adds a red **🔨 Forge** tab to D&D Beyond character sheets. The tab opens the player page in a side panel, so players join your table right beside their sheet, and the character's name fills in by itself. Every roll made on the sheet is passed to the forge:
+
+- When the forge calls on the player, the panel shows their latest sheet roll with **Use this roll for the forge** (the sheet's modifier is kept).
+- **Use my rolls automatically** makes the next sheet roll answer the call on its own (after the call's minigame, if it has one).
+- Other rolls (attacks, damage, saves) go to the table's roll feed.
+- **➕ Add to D&D Beyond** on a finished item adds it to that character's inventory as a custom item with its full description, the same way the sheet's own *Add Custom Item* does.
+- **Weapon experience:** a damage roll with a forged weapon on the D&D Beyond sheet (not the attack roll) gives the item 1 xp on the DM forge. In DM tools the DM picks off, once per fight (default) or every damage roll. The Armory shows a 🐉 D&D Beyond badge on items that are on a sheet, with the xp they got from it.
+- **Extension 1.16:** each action carries its item's forge number, so items with similar names never mix; flying and swimming speeds follow equip; the panel shows progress while an item is made; "Limited-use damage as its own action" turns once-per-turn and per-rest damage into separate actions; the 🐞 report buttons are hidden until "Report a problem" is clicked.
+- **Auto-update:** when an item changes at the forge (reforged, levelled up, Echo awakened, renamed), its D&D Beyond copy is remade and swapped in by itself, keeping it equipped and attuned (extension 1.13).
+- **Automatic:** when the DM gives a player an item, it is added to their open D&D Beyond sheet by itself (or the next time they open the Forge panel there); the panel's "Add forged items to this sheet" box turns it off.
+- **✨ Add to D&D Beyond as a magic item** makes the item a D&D Beyond homebrew magic item (extension 1.7) and adds it to the character, for all four forges: weapons and ranged weapons on their base weapon with the magic bonus and extra damage dice, armor and shields on their base armor with the extra AC, and arcane items as a wand, rod, staff, ring or wondrous item with their spell attack and save DC bonus. Rarity, attunement and charges (short or long rest) come along, so the sheet can roll its damage and track its charges. Its usable powers go on the Actions tab only while the item is equipped (and attuned if it needs it), and come off again when it is unequipped, so they never stack. On weapons, every power that adds damage on a hit is added to the weapon's own damage roll (its action then only tracks uses); area blasts and saves keep their own roll. The powers are stored hidden in the item's own D&D Beyond description, so this works from any computer, and the sheet reloads itself after each change (extension 1.10).
+
+Download: https://grandforge.grandforge-dndforge.workers.dev/GrandForge-DDB.zip. Unzip it, open `opera://extensions`, turn on Developer mode, click **Load unpacked** and pick the folder. It picks up rolls from the messages D&D Beyond's dice roller sends to its game log (the same route AboveVTT uses), and from the result popup as a backup. If rolls stop arriving, the 🐞 button in the panel copies a report to send.
 
 ## Hosting it yourself (Docker + nginx)
 
