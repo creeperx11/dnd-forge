@@ -1,0 +1,3053 @@
+
+/* The Grand Forge: player page.
+   Opened from the DM's hosted link (index.html sends players here). It talks
+   to the DM's forge page through the shared room: this page publishes the
+   player's name and last rolls as presence; the forge publishes its state and
+   its calls. Everything heard from another page is clamped or escaped. */
+var ESS={
+ flame:{n:'Flame',g:'✹',c:'#f97316',opp:'frost',
+  ab:['+1d4 fire damage once per turn on a hit or damaging spell.','Resistance to fire. 1/short rest: wreathe yourself in flame for 1 minute (creatures that hit you in melee take 1d6 fire).'],
+  pre:['Emberwrought','Cinderborn','Pyre-Kissed'],suf:'of the Last Ember',mood:'Impatient and proud. It hums hotter when you hesitate and wants every fight finished quickly.'},
+ frost:{n:'Frost',g:'❄',c:'#38bdf8',opp:'flame',
+  ab:['+1d4 cold damage once per turn; the target loses 5 ft of speed until your next turn.','Resistance to cold. 1/short rest: a creature you hit makes a DC 14 Str save or is restrained until the end of its next turn.'],
+  pre:['Rimebound','Glacier-Forged','Hoarfrost'],suf:'of the Still Winter',mood:'Patient and cold. It goes quiet and heavy when you act in anger.'},
+ radiant:{n:'Radiant',g:'☀',c:'#facc15',opp:'shadow',
+  ab:['Sheds bright light 10 ft at will. +1d4 radiant against undead and fiends.','Resistance to necrotic. Cast Cure Wounds (2nd level) 1/long rest.'],
+  pre:['Dawnforged','Sunsworn','Haloed'],suf:'of the First Light',mood:'Earnest and protective. It warms when you shield the weak and dims when you lie.'},
+ shadow:{n:'Shadow',g:'☾',c:'#a78bfa',opp:'radiant',
+  ab:['Darkvision 60 ft (or +30 ft if you already have it).','1/short rest, as a bonus action: become invisible while in dim light or darkness until you attack or enter bright light.'],
+  pre:['Duskwoven','Nightglass','Gloam-Tempered'],suf:'of the Long Night',mood:'Secretive and hungry. It whispers names you never told it.'},
+ life:{n:'Life',g:'✿',c:'#4ade80',opp:'void',
+  ab:['When you spend Hit Dice to heal, regain +2 HP per die.','Resistance to poison. Cast Lesser Restoration 1/long rest.'],
+  pre:['Verdant','Rootsung','Wildgrown'],suf:'of the Green Heart',mood:'Gentle and stubborn. It slowly heals its own scratches and dislikes needless killing.'},
+ void:{n:'Void',g:'◉',c:'#818cf8',opp:'life',
+  ab:['+1d4 force damage once per turn on a hit or damaging spell.','Cast Misty Step 1/short rest.'],
+  pre:['Hollowforged','Starless','Abyss-Etched'],suf:'of the Quiet Between',mood:'Distant and curious. It is sometimes not quite where you left it.'},
+ storm:{n:'Storm',g:'ϟ',c:'#22d3ee',opp:'stone',
+  ab:['+1d4 lightning or thunder damage once per turn.','Resistance to lightning and thunder. Cast Thunderwave (DC 14) 1/short rest.'],
+  pre:['Thunderwrought','Galeborn','Skyforged'],suf:'of the Breaking Sky',mood:'Restless and loud. It crackles when bored and loves open skies.'},
+ stone:{n:'Stone',g:'◆',c:'#d6a36b',opp:'storm',
+  ab:['Advantage on saves and checks against being knocked prone or moved against your will.','Resistance to nonmagical bludgeoning. +1 AC while you have not moved this turn.'],
+  pre:['Deepstone','Mountain-Born','Bedrock'],suf:'of the Unmoving Root',mood:'Slow and unshakeable. It hates being rushed and loves holding a line.'},
+ aether:{n:'Aether',g:'✦',c:'#e879f9',opp:'iron',
+  ab:['+1 to spell save DC and spell attacks (or +1 to the save DC of this item\'s effects).','Cast Counterspell (3rd level) 1/long rest.'],
+  pre:['Runeborn','Starwoven','Spellbound'],suf:'of Many Stars',mood:'Brilliant and vain. It critiques your spellwork and quotes dead archmages.'},
+ iron:{n:'Iron',g:'⚒',c:'#94a3b8',opp:'aether',
+  ab:['Cannot be disarmed against your will and never rusts or dulls.','+1 AC. 1/short rest: turn a critical hit against you into a normal hit.'],
+  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'},
+ mind:{n:'Mind',g:'◈',c:'#f472b6',opp:'beast',
+  ab:['+1d4 psychic damage once per turn on a hit or damaging spell.','Advantage on saves against being charmed. 1/short rest: speak telepathically with a creature within 60 ft for 10 minutes.'],
+  pre:['Thoughtforged','Dreamwoven','Lucid'],suf:'of the Inner Eye',mood:'Calculating and polite. It finishes your sentences and sulks when you act on instinct.'},
+ beast:{n:'Beast',g:'✥',c:'#c2410c',opp:'mind',
+  ab:['+5 ft speed, and advantage on Wisdom (Perception) checks that rely on smell.','1/short rest, as a bonus action: for 1 minute your unarmed strikes deal 1d8 slashing and you have advantage on Strength checks.'],
+  pre:['Feralborn','Wildhide','Fang-Tempered'],suf:'of the Howling Wild',mood:'Hungry and loyal. It growls at strangers and purrs when you win.'},
+ order:{n:'Order',g:'▣',c:'#fde68a',opp:'chaos',
+  ab:['Your weapon and spell damage dice treat a roll of 1 as a 2.','Advantage on saves against being charmed or frightened. 1/long rest: cast Calm Emotions (DC 14).'],
+  pre:['Lawbound','Edict-Forged','True-Measured'],suf:'of the Unbroken Code',mood:'Strict and fair. It counts your steps and hates a promise left unkept.'},
+ chaos:{n:'Chaos',g:'※',c:'#e11d48',opp:'order',
+  ab:['When you hit, roll a d6: on a 6, deal +2d6 damage of a random type (fire, cold, lightning, thunder, acid or force).','1/long rest: roll on the Wild Magic Surge table, or cast a random 2nd-level spell of the DM\'s choice.'],
+  pre:['Wildspun','Fractal','Riot-Forged'],suf:'of the Spinning Coin',mood:'Giddy and unpredictable. It changes color with its mood and loves a bad idea.'},
+ song:{n:'Song',g:'♪',c:'#fb7185',opp:'silence',
+  ab:['Allies within 10 ft who can hear you gain +1 to saves against being frightened.','1/short rest: cast Healing Word or Thunderwave (DC 14) through the item.'],
+  pre:['Chorus-Forged','Lyric','Resonant'],suf:'of the Last Verse',mood:'Dramatic and warm. It hums along in battle and sulks in silence.'},
+ silence:{n:'Silence',g:'∅',c:'#64748b',opp:'song',
+  ab:['Your footsteps make no sound: advantage on Dexterity (Stealth) checks against creatures that rely on hearing.','1/long rest: cast Silence through the item without a spell slot.'],
+  pre:['Hushed','Stillwrought','Muted'],suf:'of the Unspoken Word',mood:'Calm and watchful. It never speaks above a whisper and dislikes boasting.'},
+ luck:{n:'Luck',g:'✤',c:'#84cc16',opp:'doom',
+  ab:['1/long rest: reroll one attack roll, check or save and take either result.','1/long rest, when a creature hits you, force it to reroll the attack.'],
+  pre:['Fortunate','Charmwrought','Lucky-Struck'],suf:'of the Golden Coin',mood:'Cheerful and reckless. It loves a long shot and gets bored when you play it safe.'},
+ doom:{n:'Doom',g:'✠',c:'#be123c',opp:'luck',
+  ab:['Once per turn on a hit, the target has −1 to its next saving throw before your next turn.','1/short rest: cast Bane (DC 14) through the item for 1 minute, without concentration.'],
+  pre:['Fatebound','Grave-Marked','Doomwrought'],suf:'of the Final Hour',mood:'Grim and patient. It counts heartbeats and is never surprised.'},
+ spirit:{n:'Spirit',g:'❃',c:'#a5f3fc',opp:'flesh',
+  ab:['You can see invisible creatures and objects within 10 ft, and ghosts within 30 ft.','Resistance to necrotic damage. 1/long rest: cast Speak with Dead or Spirit Guardians (DC 14) through the item.'],
+  pre:['Ghostwrought','Soul-Lit','Hallowed'],suf:'of the Restless Dead',mood:'Wistful and kind. It remembers everyone who ever held it, and mourns them a little.'},
+ flesh:{n:'Flesh',g:'❥',c:'#fca5a5',opp:'spirit',
+  ab:['Your maximum HP increases by your level.','Advantage on Constitution saves. 1/short rest: as a bonus action, regain 1d10 + your Constitution modifier HP.'],
+  pre:['Bloodforged','Sinewbound','Heartwrought'],suf:'of the Beating Heart',mood:'Visceral and eager. It feels warm like skin and likes to be held.'},
+ time:{n:'Time',g:'◷',c:'#d8b4fe',opp:'rot',
+  ab:['+2 to initiative, and you cannot be surprised while conscious.','1/long rest: cast Haste on yourself without concentration for 1 minute (no lethargy afterwards).'],
+  pre:['Timeless','Hour-Forged','Clockwound'],suf:'of the Long Hour',mood:'Patient and precise. It ticks faintly and hates being late.'},
+ rot:{n:'Rot',g:'❧',c:'#6b8e23',opp:'time',
+  ab:['Once per turn on a hit, the target takes 1d4 necrotic and cannot regain HP until the start of your next turn.','Resistance to poison and necrotic. 1/long rest: cast Blight (DC 14) through the item.'],
+  pre:['Mouldering','Blightwrought','Fungal'],suf:'of the Slow Decay',mood:'Unhurried and hungry. It smells faintly of wet leaves and likes old things.'},
+ dream:{n:'Dream',g:'◐',c:'#f0abfc',opp:'truth',
+  ab:['Cast Minor Illusion at will through the item.','1/short rest: cast Mirror Image or Sleep (3rd level) through the item.'],
+  pre:['Dreamspun','Gossamer','Slumberwrought'],suf:'of the Waking Sleep',mood:'Drowsy and whimsical. It hums lullabies and forgets what day it is.'},
+ truth:{n:'Truth',g:'◎',c:'#fef3c7',opp:'dream',
+  ab:['You see through nonmagical disguises, and you have advantage on checks to spot illusions.','1/long rest: cast True Seeing on yourself through the item.'],
+  pre:['Truthforged','Clear-Eyed','Unveiled'],suf:'of the Honest Light',mood:'Blunt and earnest. It tells you when you are lying, even to yourself.'},
+ tide:{n:'Tide',g:'≈',c:'#0ea5e9',opp:'sand',
+  ab:['Swimming speed equal to your speed, and you can breathe underwater.','1/short rest: a wave crashes from the item, 15 ft cone, 2d8 bludgeoning and pushed 10 ft (DC 14 Str half, no push).'],
+  pre:['Tidewrought','Saltborn','Deep-Current'],suf:'of the Turning Tide',mood:'Moody and rhythmic. It swells with confidence and ebbs into doubt.'},
+ sand:{n:'Sand',g:'⁂',c:'#e6c27a',opp:'tide',
+  ab:['You ignore difficult terrain made of sand or rubble, and you need half as much water.','1/short rest: a gust of grit blinds a creature within 30 ft until the end of its next turn (DC 14 Con negates).'],
+  pre:['Duneforged','Sunscoured','Glasswind'],suf:'of the Endless Waste',mood:'Dry and stubborn. It grinds away at problems until they wear down.'},
+ venom:{n:'Venom',g:'ϡ',c:'#9333ea',opp:'balm',
+  ab:['+1d4 poison damage once per turn on a hit.','Immunity to the poisoned condition. 1/short rest: your next hit poisons the target for 1 minute (DC 14 Con ends at the end of each turn).'],
+  pre:['Venomous','Stingforged','Nightshade'],suf:'of the Bitter Draught',mood:'Patient and sly. It enjoys watching a plan slowly work.'},
+ balm:{n:'Balm',g:'✚',c:'#5eead4',opp:'venom',
+  ab:['When you restore HP to a creature, it regains 2 extra HP.','Resistance to poison. 1/long rest: cast Lesser Restoration or Prayer of Healing through the item.'],
+  pre:['Soothing','Salvewrought','Mercyforged'],suf:'of the Gentle Hand',mood:'Kind and fussy. It worries about your wounds more than you do.'},
+ crown:{n:'Crown',g:'♔',c:'#eab308',opp:'chain',
+  ab:['Advantage on Charisma (Persuasion) and Intimidation checks against creatures that can see the item.','1/long rest: cast Command (3rd level, DC 14) through the item.'],
+  pre:['Regal','Kingsforged','Gilded'],suf:'of the High Throne',mood:'Proud and generous. It expects to be admired and rewards loyalty.'},
+ chain:{n:'Chain',g:'∞',c:'#a1a1aa',opp:'crown',
+  ab:['Advantage on grapple checks, and creatures you grapple cannot teleport.','1/short rest: on a hit, spectral chains restrain the target until the end of its next turn (DC 14 Str negates).'],
+  pre:['Chainbound','Shackled','Ironlinked'],suf:'of the Unbroken Link',mood:'Steadfast and possessive. It never lets go of anything, or anyone.'}
+};
+var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron','mind','beast','order','chaos','song','silence','luck','doom','spirit','flesh','time','rot','dream','truth','tide','sand','venom','balm','crown','chain'];
+var OMENS=[
+ {n:'Blood Moon',g:'☾',c:'#dc2626',d:'Shadow and Void gain +1 on every success. Natural 1s happen on a 1 or 2.',ess:['shadow','void'],natLow:2},
+ {n:'Twin Suns',g:'☀',c:'#facc15',d:'Flame and Radiant gain +1 on every success. The forge starts at 2 Instability.',ess:['flame','radiant'],startInst:2},
+ {n:'Clear Sky',g:'✧',c:'#e4e4e7',d:'A calm, cloudless night. You get a fourth reagent.',extraCat:1},
+ {n:'The Comet',g:'☄',c:'#22d3ee',d:'Each Fusion is worth +3 at Awakening instead of +1.',fusion:3},
+ {n:'Storm Front',g:'ϟ',c:'#22d3ee',d:'Storm gains +1 on every success. Event rolls get +1.',ess:['storm'],evBonus:1},
+ {n:'Eclipse',g:'◐',c:'#a78bfa',d:'Paradoxes and Discord add no Instability.',parFree:true},
+ {n:'Frozen Dawn',g:'❄',c:'#38bdf8',d:'Frost gains +1 on every success. Careful work has no roll penalty.',ess:['frost'],careFree:true},
+ {n:'The Hanged Smith',g:'☥',c:'#f97316',d:'Momentum builds twice as fast, but every failure costs 1 extra point.',mom2:true,failX:1},
+ {n:'Verdant Bloom',g:'✿',c:'#4ade80',d:'Life gains +1 on every success. The forge stays Serene up to 6 Instability.',ess:['life'],sereneMax:6},
+ {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 6.',ess:['aether'],leg:6},
+ {n:'Iron Veil',g:'◆',c:'#94a3b8',d:'Iron and Stone gain +1 on every success. Demanding techniques add no Instability.',ess:['iron','stone'],noHard:true},
+ {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1},
+ {n:'Red Wind',g:'≈',c:'#fb923c',d:'Flame and Storm gain +1 on every success. Reckless work adds 1 less Instability.',ess:['flame','storm'],recklessFree:true},
+ {n:'Silent Bell',g:'◌',c:'#cbd5e1',d:'The air is perfectly still: every crafting minigame is one difficulty easier.',mgEasy:true},
+ {n:'Wolf Moon',g:'☽',c:'#a3a3a3',d:'Life and Shadow gain +1 on every success. A natural 20 also leaves a Star Shard.',ess:['life','shadow'],n20Shard:true},
+ {n:'Ashfall',g:'⁂',c:'#78716c',d:'Stone gains +1 on every success. Event rolls get −1, but you get a fourth reagent.',ess:['stone'],evBonus:-1,extraCat:1},
+ {n:'Aurora',g:'❋',c:'#5eead4',d:'Frost and Radiant gain +1 on every success. A Great Success needs only DC + 3.',ess:['frost','radiant'],great:3},
+ {n:'The Black Sun',g:'●',c:'#93939c',d:'Void gains +1 on every success, but the forge stops being Serene above 3 Instability.',ess:['void'],sereneMax:3},
+ {n:'Golden Hour',g:'☼',c:'#fbbf24',d:'The item earns double coin, and the Awakening gets +2.',coinX:2,awBonus:2},
+ {n:'Shattered Sky',g:'✸',c:'#f43f5e',d:'Legendary needs only DC + 7, but natural 1s happen on a 1 or 2 and the forge starts at 1 Instability.',leg:7,natLow:2,startInst:1}
+];
+var PATRONS={
+ none:{n:'Unbeholden',g:'○',c:'#a1a1aa',p:'You answer to no one: +2 at Awakening.',b:null,bd:'No boon.'},
+ vulkar:{n:'Vulkar, the Ashen Smith',g:'⚒',c:'#f97316',p:'Reckless work adds only +1 Instability.',b:'Second Strike',bd:'Once: turn a failed technique (not a natural 1) into a Basic success. +2 Instability.'},
+ ysolde:{n:'Ysolde, the Frost Widow',g:'❄',c:'#38bdf8',p:'Careful work removes 2 Instability instead of 1.',b:'Winter\'s Breath',bd:'Once: halve your Instability (round down).'},
+ choir:{n:'The Hollow Choir',g:'◉',c:'#818cf8',p:'Discord adds no Instability, and a Paradox adds only +1.',b:'Whisper',bd:'Once: add 2 to an essence of your choice.'},
+ marrow:{n:'Marrow, the Gambler',g:'⚄',c:'#fbbf24',p:'A natural 19 on a technique counts as a natural 20.',b:'Loaded Die',bd:'Once, at Awakening: roll 2d20 and keep the higher.'},
+ thessaly:{n:'Sister Thessaly, the Weaver',g:'✾',c:'#4ade80',p:'Every active synergy bond is worth +1 more.',b:'Thread Fate',bd:'Once, before Awakening: every broken risk becomes Contained.'},
+ oona:{n:'Oona, the Tidecaller',g:'≋',c:'#2dd4bf',p:'Event rolls get +1.',b:'Turn the Tide',bd:'Once, after an event: roll the d10 again and keep the better result.'},
+ kethra:{n:'Kethra, the Star-Eater',g:'✷',c:'#c084fc',p:'A Fusion needs only 3 in one essence and 2 in the other.',b:'Devour',bd:'Once: an essence of your choice drops to 0, and you gain +3 points.'},
+ rust:{n:'The Rust Prophet',g:'⚙',c:'#b45309',p:'A failed technique costs no points, but adds 1 more Instability.',b:'Prophecy',bd:'Once, before a check: it becomes a Great Success, whatever the die says.'},
+ hollis:{n:'Brother Hollis, the Bell-Ringer',g:'♫',c:'#fcd34d',p:'Your crafting minigames are worth +1 more, if you land anything at all.',b:'Great Bell',bd:'Once: your momentum jumps straight to In the Zone.'},
+ cartographer:{n:'The Cartographer',g:'⌖',c:'#93c5fd',p:'You may chart around any event: skip it, with no roll and no points.',b:'Redraw the Sky',bd:'Once: read a new omen, undoing the old one.'},
+ moss:{n:'Mother Moss',g:'❦',c:'#86efac',p:'Dormant synergy bonds still wake as Kindled (+1).',b:'Overgrowth',bd:'Once: every essence you already have grows by 1.'},
+ gorran:{n:'Gorran Deepdelve, the Mountain King',g:'⛰',c:'#a8a29e',p:'Stone and Iron gain +1 on every success.',pess:['stone','iron'],b:'Bedrock',bd:'Once: remove 3 Instability.'},
+ seraphel:{n:'Seraphel, the Dawn Warden',g:'☀',c:'#fde047',p:'A Great Success needs only DC + 3.',great:3,b:'Dawnlight',bd:'Once, at Awakening: +4 to the total.'},
+ nyx:{n:'Nyx, the Velvet Thief',g:'☾',c:'#6366f1',p:'Shadow and Void gain +1 on every success.',pess:['shadow','void'],b:'Pickpocket',bd:'Once: the forge gains 2 Star Shards.'},
+ tom:{n:'Old Tom Bellwether, Shepherd of Sparks',g:'❈',c:'#fdba74',p:'A failure drops your momentum by one step instead of all the way to Cold.',momKeep:true,b:'Second Wind',bd:'Once: gain 2 reagents.'},
+ quill:{n:'Quill, the Archivist',g:'✒',c:'#cbd5e1',p:'Every Fusion is worth +1 more at Awakening.',fusionPlus:1,b:'Footnote',bd:'Once, before a check: +3 to that roll.'},
+ grizzla:{n:'Grizzla, the Wild Huntress',g:'❂',c:'#65a30d',p:'Life and Storm gain +1 on every success.',pess:['life','storm'],b:'Trophy Take',bd:'Once: a random trophy material goes into the forge\'s vault.'},
+ banker:{n:'The Pale Banker',g:'¤',c:'#e5e7eb',p:'Each finished item earns 3 more coin, but the forge starts at 1 Instability.',coinPlus:3,startInst:1,b:'Collateral',bd:'Once: +4 points now, +2 Instability.'},
+ calla:{n:'Ember-Saint Calla',g:'♨',c:'#ef4444',p:'Flame gains +1 on every success, and the forge stays Serene up to 2 more Instability.',pess:['flame'],serene:2,b:'Purifying Fire',bd:'Once: this item cannot shatter at the Awakening.'},
+ echoqueen:{n:'The Echo Queen',g:'❖',c:'#f0abfc',p:'Items of the third tier and up awaken with one more Echo.',echoPlus:1,b:'Resonant Chord',bd:'Once: +1 to each of your two strongest essences.'}
+};
+// ---- The dragonmarked houses of Khorvaire as patrons; each boon works like an older patron's ('as') ----
+var HOUSES={"cannith": {"n": "House Cannith, the Mark of Making", "g": "⚙", "c": "#f59e0b", "p": "Iron and Order gain +1 on every success.", "pess": ["iron", "order"], "b": "Creation Schema", "bd": "Once, before a check: +3 to that roll.", "as": "quill"}, "lyrandar": {"n": "House Lyrandar, the Mark of Storm", "g": "⛈", "c": "#38bdf8", "p": "Storm and Tide gain +1 on every success.", "pess": ["storm", "tide"], "b": "Windwright's Calm", "bd": "Once: halve your Instability (round down).", "as": "ysolde"}, "orien": {"n": "House Orien, the Mark of Passage", "g": "🛤", "c": "#a78bfa", "p": "Void and Luck gain +1 on every success.", "pess": ["void", "luck"], "b": "Swift Route", "bd": "Once: read a new omen, undoing the old one.", "as": "cartographer"}, "sivis": {"n": "House Sivis, the Mark of Scribing", "g": "✒", "c": "#e5e7eb", "p": "Mind gains +1 on every success, and every Fusion is worth +1 more at the Awakening.", "pess": ["mind"], "fusionPlus": 1, "b": "Arcane Mark", "bd": "Once: add 2 to an essence of your choice.", "as": "choir"}, "kundarak": {"n": "House Kundarak, the Mark of Warding", "g": "🔒", "c": "#a8a29e", "p": "Stone gains +1 on every success, and the forge stays Serene up to 1 more Instability.", "pess": ["stone"], "serene": 1, "b": "Warded Vault", "bd": "Once: this item cannot shatter at the Awakening.", "as": "calla"}, "ghallanda": {"n": "House Ghallanda, the Mark of Hospitality", "g": "🍲", "c": "#fdba74", "p": "Balm gains +1 on every success, and a failure drops your momentum by one step instead of all the way.", "pess": ["balm"], "momKeep": true, "b": "Golden Dragon Welcome", "bd": "Once: gain 2 reagents.", "as": "tom"}, "jorasco": {"n": "House Jorasco, the Mark of Healing", "g": "✚", "c": "#86efac", "p": "Life and Balm gain +1 on every success.", "pess": ["life", "balm"], "b": "House of Healing", "bd": "Once: remove 3 Instability.", "as": "gorran"}, "deneith": {"n": "House Deneith, the Mark of Sentinel", "g": "🛡", "c": "#94a3b8", "p": "Iron gains +1 on every success, and a Great Success needs only DC + 3.", "pess": ["iron"], "great": 3, "b": "Shield Other", "bd": "Once: turn a failed technique (not a natural 1) into a Basic success. +2 Instability.", "as": "vulkar"}, "medani": {"n": "House Medani, the Mark of Detection", "g": "👁", "c": "#fde047", "p": "Mind and Luck gain +1 on every success.", "pess": ["mind", "luck"], "b": "Detect the Flaw", "bd": "Once, before Awakening: every broken risk becomes Contained.", "as": "thessaly"}, "phiarlan": {"n": "House Phiarlan, the Mark of Shadow", "g": "🎭", "c": "#c084fc", "p": "Shadow and Song gain +1 on every success, and items of the third tier and up awaken with one more Echo.", "pess": ["shadow", "song"], "echoPlus": 1, "b": "The Spy's Fee", "bd": "Once: the forge gains 2 Star Shards.", "as": "nyx"}, "thuranni": {"n": "House Thuranni, the Mark of Shadow", "g": "🗡", "c": "#6366f1", "p": "Shadow and Silence gain +1 on every success.", "pess": ["shadow", "silence"], "b": "Shadow Network", "bd": "Once, at Awakening: roll 2d20 and keep the higher.", "as": "marrow"}, "tharashk": {"n": "House Tharashk, the Mark of Finding", "g": "🧭", "c": "#d97706", "p": "Beast and Stone gain +1 on every success.", "pess": ["beast", "stone"], "b": "Dragonshard Find", "bd": "Once: a random trophy material goes into the forge's vault.", "as": "grizzla"}, "vadalis": {"n": "House Vadalis, the Mark of Handling", "g": "🐾", "c": "#65a30d", "p": "Beast and Life gain +1 on every success.", "pess": ["beast", "life"], "b": "Magebred Vigor", "bd": "Once: your momentum jumps straight to In the Zone.", "as": "hollis"}};
+Object.keys(HOUSES).forEach(function(k){var h=HOUSES[k];if(h.pess&&false)h.pess=h.pess.filter(function(e){return ESS[e]});PATRONS[k]=h});
+
+var STATES=[{max:4,n:'Serene',c:'#10b981',d:'+2 to the Awakening roll.'},{max:9,n:'Tempered',c:'#a1a1aa',d:'No effect.'},{max:14,n:'Volatile',c:'#f97316',d:'Gains a Volatile Quirk. Awakening natural 1 shatters the item; natural 20 adds +5.'},{max:999,n:'Critical',c:'#ef4444',d:'−2 to every check, minigames are one step harder and faster, and another scar on the way in. As Volatile, plus a random surge of ±1d10 on the Awakening.'}];
+var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var FX={c:document.getElementById('fx'),p:[],run:false};
+var SGN=0;
+
+/* =====================================================================
+   CRAFTING MINIGAMES: one for each kind of forging step, a few seconds
+   each, worth up to +2 on that step's check. Harder techniques make them
+   harder; a Critical forge makes them faster. Players play them on their
+   own screens when the DM calls the check.
+   ===================================================================== */
+var MINIGAMES={
+ hammer:{n:'Hammer Rhythm',i:'⚒',c:'#f97316',verb:'swing the hammer',how:'Strike five times as the spark crosses the gold band. Space, Enter or tap the bar.'},
+ bellows:{n:'Bellows',i:'♨',c:'#f97316',verb:'work the bellows',how:'Hold to pump the bellows. Keep the heat inside the gold band, and fight the gusts.'},
+ quench:{n:'The Quench',i:'≋',c:'#38bdf8',verb:'time the quench',how:'The blade cools through its colors. Plunge it (Space or tap) as the glow passes the gold mark, three times.'},
+ aim:{n:'Steady Aim',i:'⌖',c:'#dc2626',verb:'steady your aim',how:'Your aim sways with your breathing. Loose four arrows (Space or tap) in the calm moments, on the bullseye.'},
+ runes:{n:'Rune Memory',i:'ᚱ',c:'#8b5cf6',verb:'trace the runes',how:'Two rounds: watch the runes light up, then tap them in the same order.'},
+ rivets:{n:'Rivets',i:'⬢',c:'#fbbf24',verb:'set the rivets',how:'Tap the rivets in order, from 1 to the last, before time runs out. Quick taps chain a combo.'},
+ essence:{n:'Essence Catch',i:'✦',c:'#e879f9',verb:'gather the essence',how:'Tap the rising motes of the item\'s essence. Golden motes count double. Leave the others alone.'},
+ polish:{n:'Polish',i:'◇',c:'#94a3b8',verb:'polish the work',how:'Rub back and forth across the dull surface until it shines, before time runs out.'},
+ grind:{n:'Grindstone',i:'◎',c:'#a8a29e',verb:'hold the edge to the wheel',how:'Keep the edge on the gold mark as it wanders across the wheel. Drag along the bar, or hold Space to push right and let go to slide back.'},
+ draw:{n:'Draw and Release',i:'➹',c:'#65a30d',verb:'draw and release',how:'Hold to draw; the tension climbs faster and faster. Let go inside the gold band. Four draws, and an overdraw snaps.'},
+ slag:{n:'Skim the Slag',i:'♨',c:'#f43f5e',verb:'skim the slag',how:'Dark slag bubbles up on the molten metal. Tap each bubble before it sinks back in, and leave the bright flux alone.'},
+ balance:{n:'Balance Beam',i:'≡',c:'#fde68a',verb:'keep the work balanced',how:'The work rolls along a tilting beam. Tilt left and right to keep it in the gold middle while gusts push it about.'},
+ fletch:{n:'Fletch the Shaft',i:'➵',c:'#84cc16',verb:'fletch the shaft',how:'A wheel of feathers spins around the shaft. Tap as the gap reaches the gold marker at the top, four times.'},
+ plate:{n:'Fit the Plates',i:'▤',c:'#94a3b8',verb:'fit the plates',how:'A plate slides back and forth over its outline. Tap to set it down when it lines up, four plates.'},
+ orbit:{n:'Orbit the Mote',i:'◌',c:'#a78bfa',verb:'hold the mote in orbit',how:'A mote of magic circles the focus. Hold to widen its orbit and let go to tighten it; keep it inside the gold ring.'},
+ mana:{n:'Mana Pour',i:'⚗',c:'#38bdf8',verb:'pour the mana',how:'Fill three vials to their gold lines. Hold to pour, let go to stop and move to the next vial. Overfill and it spills.'},
+ stack:{n:'Stack the Layers',i:'☰',c:'#fb923c',verb:'fold the layers',how:'A layer of steel slides back and forth above the stack. Tap to drop it; only the part that lands on the layer below stays. Six layers.'},
+ count:{n:'Read the Sparks',i:'✷',c:'#fbbf24',verb:'read the sparks',how:'Sparks flash on the anvil for a moment. Count them, then pick how many there were. Four rounds.'},
+ combo:{n:'Strike Pattern',i:'⇶',c:'#f97316',verb:'strike the pattern',how:'A pattern of strikes appears. Tap the matching arrows in order (or press the arrow keys), as fast as you can. Three patterns.'},
+ wind:{n:'Read the Wind',i:'≋',c:'#a3e635',verb:'read the wind',how:'The wind pushes the arrow off course. Slide your aim against the wind so the two cancel out, then press Loose. Four shots.'},
+ gallery:{n:'Target Gallery',i:'◎',c:'#ef4444',verb:'shoot the targets',how:'Targets pop up and vanish. Tap the gold ones fast; leave the red ones alone. Ten targets.'},
+ nock:{n:'Quick Loose',i:'⚡',c:'#facc15',verb:'loose on the signal',how:'Wait for LOOSE!, then tap as fast as you can. Tap too early and the shot is wasted. Five rounds.'},
+ weave:{n:'Pattern Weave',i:'▦',c:'#cbd5e1',verb:'weave the pattern',how:'A pattern of links lights up, then fades. Tap the same squares to rebuild it, then press Done. Three patterns.'},
+ block:{n:'Hold the Line',i:'⛨',c:'#94a3b8',verb:'block the blows',how:'Blows fly in from the left or right. Tap that side as the blow reaches the gold zone next to the shield. Eight blows.'},
+ strap:{n:'Tighten the Straps',i:'⇕',c:'#d6d3d1',verb:'keep the straps tight',how:'Three straps keep slipping. Tap a strap to tighten it and keep all three inside the gold band. Too tight is as bad as too loose.'},
+ sigil:{n:'Sigil Match',i:'ᛟ',c:'#c084fc',verb:'match the sigils',how:'A sigil glows above six others. Tap its twin before the light fades. Six sigils.'},
+ stars:{n:'Constellation',i:'✧',c:'#a5b4fc',verb:'trace the constellation',how:'Numbered stars appear, then the numbers fade. Tap the stars in order. Two constellations.'},
+ focus:{n:'Hold Focus',i:'◉',c:'#e879f9',verb:'hold your focus',how:'A spark of magic drifts around the circle. Keep your finger or pointer on it for as long as it lasts.'},
+ edge:{n:'Sharpen the Edge',i:'⟋',c:'#e5e7eb',verb:'sharpen the edge',how:'Draw one quick, steady stroke along the curved edge, from the gold dot to the grey one, without going back. Five seconds per stroke; four strokes.'},
+ heatcol:{n:'Read the Heat',i:'♨',c:'#ef4444',verb:'strike at the right heat',how:'The steel glows hotter and cooler. Strike when its glow matches the color asked for. Four strikes.'},
+ fulcrum:{n:'Balance the Blade',i:'⚖',c:'#cbd5e1',verb:'find the balance point',how:'Slide the fulcrum under the blade until it sits level, then press Set. Five seconds per blade; three blades.'},
+ riddle:{n:'Alloy Sums',i:'∑',c:'#fbbf24',verb:'work out the alloy',how:'Work out how much metal the recipe needs and pick the answer before the coals cool. Four recipes.'},
+ odd:{n:'Spot the Flaw',i:'⌕',c:'#a8a29e',verb:'spot the flaw',how:'One piece of the pattern is flawed. Find it and tap it before time runs out. Five patterns.'},
+ lead:{n:'Lead the Target',i:'➶',c:'#f87171',verb:'lead the target',how:'The target moves and your arrow takes time to fly. Loose ahead of it so they meet. Five shots.'},
+ arc:{n:'Arc Shot',i:'⌒',c:'#a3e635',verb:'arc the shot',how:'Set the angle and the power, then loose over the wall onto the target, within five seconds. You see where each shot lands. Three shots.'},
+ tune:{n:'Tune the String',i:'∿',c:'#38bdf8',verb:'tune the bowstring',how:'Turn the tension until your string vibrates like the gold wave, then Lock it. Five seconds per string; three strings.'},
+ stalk:{n:'Stalk the Prey',i:'🦌',c:'#84cc16',verb:'stalk the prey',how:'Step closer only while the deer is grazing (green: move). When it looks up (red: freeze), do not move. Its ears twitch just before it looks; if it sees you move, you lose ground.'},
+ rhythm:{n:'Volley Rhythm',i:'♪',c:'#facc15',verb:'keep the volley\'s rhythm',how:'Watch the archers loose in a rhythm, then tap the same rhythm back. Three volleys.'},
+ rotate:{n:'Align the Plates',i:'⟳',c:'#94a3b8',verb:'align the plates',how:'Tap the plates to turn them until every arrow points up. Fewer turns is better. Three sets.'},
+ dents:{n:'Hammer Out Dents',i:'◉',c:'#d6d3d1',verb:'hammer out the dents',how:'Each dent needs as many blows as the dots on it. Hit each one exactly that many times; too many raises a bump.'},
+ load:{n:'Balance the Load',i:'⚖',c:'#fde68a',verb:'balance the load',how:'Put weights on the right pan until it matches the left exactly, then press Done. Each weight can be used once. Three loads.'},
+ wall:{n:'Shield Wall',i:'⛨',c:'#60a5fa',verb:'form the shield wall',how:'Tap two neighbors to swap them. Put the shields in order from 1 up, in as few swaps as you can. Three walls.'},
+ pairs:{n:'Match the Buckles',i:'❖',c:'#fbbf24',verb:'match the buckles',how:'Turn over two buckles at a time and find every matching pair in as few tries as you can.'},
+ anagram:{n:'Unscramble the Word',i:'𝔄',c:'#c084fc',verb:'speak the true word',how:'The letters of a word of power are scrambled. Tap them in the right order. Three words.'},
+ mirror:{n:'Mirror the Rune',i:'⇋',c:'#818cf8',verb:'mirror the rune',how:'Copy the rune on the left onto the right grid as its mirror image, then press Done. Three runes.'},
+ circuit:{n:'Ley Lines',i:'⌗',c:'#22d3ee',verb:'join the ley lines',how:'Tap tiles to turn them until a line of power runs from the left glyph to the right. Two circuits.'},
+ mix:{n:'Mix the Essence',i:'⚗',c:'#f472b6',verb:'mix the essence',how:'Blend red, green and blue essence (each slider is labelled) until your vial matches the gold-rimmed one, then Lock it. One mixture, 20 seconds.'},
+ trace:{n:'Trace the Glyph',i:'✎',c:'#e879f9',verb:'trace the glyph',how:'Draw the glyph in one stroke, from its gold dot, staying close to its line. A clean, quick stroke scores best. Three glyphs.'}
+};
+var MG_CTL={edge:'Drag along the blade.',heatcol:'Tap Strike, or press Space.',fulcrum:'Drag the slider, then press Set.',riddle:'Tap an answer.',odd:'Tap the flawed piece.',lead:'Tap Loose, or press Space.',arc:'Set both sliders, then press Loose.',tune:'Drag the slider, then press Lock.',stalk:'Tap Step, or press Space.',rhythm:'Tap the drum, or press Space.',rotate:'Tap a plate to turn it.',dents:'Tap the dents.',load:'Tap weights, then Done.',wall:'Tap two neighbors to swap.',pairs:'Tap two buckles.',anagram:'Tap the letters in order.',mirror:'Tap squares, then Done.',circuit:'Tap a tile to turn it.',mix:'Drag the red, green and blue sliders, then Lock. You have 20 seconds.',trace:'Drag from the gold dot.',stack:'Tap the forge, or press Space.',count:'Tap a number.',combo:'Tap the arrow buttons in order, or press the arrow keys (or W A S D).',wind:'Drag the aim slider, then press Loose.',gallery:'Tap the targets.',nock:'Tap the button, or press Space, on the signal.',weave:'Tap squares, then Done.',block:'Tap Left or Right.',strap:'Tap a strap to tighten it.',sigil:'Tap the matching sigil.',stars:'Tap the stars in order.',focus:'Keep your finger or pointer on the spark.',fletch:'Tap the wheel, or press Space.',plate:'Tap the bench, or press Space.',orbit:'Press and hold the button (or Space), then let go.',mana:'Press and hold the button (or Space) to pour; let go to stop.',grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
+function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
+// ---- The Market: forging supplies, bought with coin -----------------------
+// 'check' supplies are spent on a called check; 'any' supplies can be used any
+// time during a forging; 'now' takes effect on purchase.
+var MARKET=[
+ {id:'insight',n:'Scroll of Insight',i:'✦',p:9,when:'any',d:'Reveals which techniques in the next step will bond with the item, and which fit its essences.'},
+ {id:'charm',n:'Reroll Charm',i:'⚄',p:6,when:'check',d:'On a check: if the roll fails, roll again and keep the new roll.'},
+ {id:'whet',n:'Whetstone',i:'◆',p:4,when:'check',d:'On a check: +2 to the roll.'},
+ {id:'gloves',n:'Steady Gloves',i:'✋',p:3,when:'check',d:'On a check: +1 to your minigame result.'},
+ {id:'ward',n:'Warding Rune',i:'ᛉ',p:3,when:'check',d:'On a check: a natural 1 counts as a plain failure.'},
+ {id:'flask',n:'Ember Flask',i:'♨',p:5,when:'any',d:'Gives the forge one more reagent.'},
+ {id:'salts',n:'Cooling Salts',i:'❄',p:4,when:'any',d:'−2 Instability on the forge.'},
+ {id:'vial',n:'Essence Vial',i:'⚗',p:6,when:'any',d:'+1 to an essence of your choice in the current forging.'},
+ {id:'trophy',n:'Trophy Hunt',i:'★',p:15,when:'now',d:'A random trophy material goes into the forge\'s vault.'},
+ {id:'twin',n:'Twin Hammer',i:'⚒',p:7,when:'check',d:'On a check: roll with advantage (two d20, keep the higher).'},
+ {id:'incense',n:'Focus Incense',i:'☁',p:3,when:'check',d:'On a check: the minigame is one difficulty easier. Tick it before you play.'},
+ {id:'drum',n:'Tempo Drum',i:'♩',p:5,when:'any',d:'Your momentum jumps to Hot Streak (+1 to checks) right away.'},
+ {id:'lodestone',n:'Lodestone',i:'⌖',p:4,when:'any',d:'The next event roll gets +3, steering it toward the good results.'},
+ {id:'oil',n:'Tempering Oil',i:'≋',p:5,when:'any',d:'The next failed technique costs no points and adds less Instability.'},
+ {id:'wage',n:'Forge-hand\'s Wage',i:'¤',p:4,when:'any',d:'The next forge hand you ask helps at +5 and cannot fumble. Needs a hired hand.'},
+ {id:'sabotage',n:'Sabotage Oil',i:'☠',p:5,when:'any',d:'Your rival\'s work slips: they lose 3 points. Needs a rival.'},
+ {id:'horseshoe',n:'Lucky Horseshoe',i:'∩',p:7,when:'any',d:'+2 to this forging\'s Awakening total.'},
+ {id:'phoenix',n:'Phoenix Ash',i:'♆',p:10,when:'any',d:'This forging\'s item cannot shatter at the Awakening.'},
+ {id:'bell',n:'Echo Bell',i:'♫',p:10,when:'any',d:'The item awakens with one more Echo (if it reaches the third tier).'},
+ {id:'candle',n:'Omen Candle',i:'☾',p:4,when:'any',d:'Snuff the sky: the omen is read again.'},
+ {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'},
+ {id:'coolant',n:'Frostwater Cask',i:'❅',p:8,when:'any',d:'−3 Instability on the forge.'},
+ {id:'brazier',n:'Patron\'s Brazier',i:'♨',p:9,when:'any',d:'Your patron\'s boon can be invoked once more this forging.'},
+ {id:'chalk',n:'Bonding Chalk',i:'⚭',p:14,when:'any',d:'Every dormant synergy bond in this forging wakes as Kindled (+1).'},
+ {id:'anvil',n:'Spirit Anvil',i:'⚒',p:9,when:'any',d:'Your next technique cannot end below a Basic Success (a natural 1 still fails).'},
+ {id:'prism',n:'Prism Shard',i:'◈',p:12,when:'any',d:'+1 to every essence the item already has.'},
+ {id:'tonic',n:'Smith\'s Tonic',i:'⚕',p:5,when:'any',d:'+1 point for each technique that has already succeeded in this forging (up to +4).'},
+ {id:'charter',n:'Guild Charter',i:'✒',p:6,when:'any',d:'Your commission pays half again as much renown this forging. Needs a commission.'},
+ {id:'censer',n:'Calming Censer',i:'☁',p:7,when:'any',d:'The forge stays Serene up to 2 more Instability this forging.'},
+ {id:'goldleaf',n:'Gilded Leaf',i:'❦',p:6,when:'any',d:'This forging\'s item earns 5 more coin when it is finished.'},
+ {id:'hourglass',n:'Sandglass of Patience',i:'⧖',p:7,when:'any',d:'The next event roll is made twice; the better result counts.'},
+ {id:'runestone',n:'Runeward Stone',i:'ᛟ',p:8,when:'any',d:'This forging\'s item cannot wake cursed.'},
+ {id:'salve',n:'Forge-hand\'s Salve',i:'✚',p:5,when:'any',d:'Every hired forge hand can help once more this forging.'},
+ {id:'catalyst',n:'Fusion Catalyst',i:'⚛',p:11,when:'any',d:'The item can hold four Fusions instead of three.'},
+ {id:'anchor',n:'Paradox Anchor',i:'⚓',p:9,when:'any',d:'Paradoxes and Discord in this forging add no Instability.'},
+ {id:'embers',n:'Bag of Live Embers',i:'♨',p:6,when:'any',d:'+2 points to the forge.'},
+ {id:'fork',n:'Echo Tuning Fork',i:'⑂',p:12,when:'any',d:'One of the item\'s Echoes wakes at once when it is forged.'},
+ {id:'chalkline',n:'Chalk Line',i:'⌁',p:3,when:'any',fx:'mod',amt:1,d:'+1 to the next check.'},
+ {id:'masterplan',n:'Master\'s Plans',i:'📐',p:9,when:'any',fx:'mod',amt:3,d:'+3 to the next check.'},
+ {id:'icewater',n:'Icewater Bucket',i:'🪣',p:4,when:'any',fx:'calm',amt:2,d:'−2 Instability on the forge.'},
+ {id:'deepsalts',n:'Deep Quench Salts',i:'❄',p:10,when:'any',fx:'calm',amt:5,d:'−5 Instability on the forge.'},
+ {id:'hardcoal',n:'Sack of Hard Coal',i:'⬛',p:5,when:'any',fx:'fp',amt:2,d:'+2 Forge Points.'},
+ {id:'goldflux',n:'Gold Flux',i:'✦',p:12,when:'any',fx:'fp',amt:5,d:'+5 Forge Points.'},
+ {id:'sparkjar',n:'Jar of Sparks',i:'✷',p:4,when:'any',fx:'mom',amt:1,d:'+1 Momentum.'},
+ {id:'satchel',n:'Reagent Satchel',i:'👜',p:6,when:'any',fx:'cat',amt:1,d:'+1 reagent for this forging.'},
+ {id:'saintcandle',n:'Saint\'s Candle',i:'🕯',p:5,when:'any',fx:'ward',amt:1,d:'The next natural 1 on a check counts only as a failure.'},
+ {id:'wakechime',n:'Waking Chime',i:'🔔',p:8,when:'any',fx:'aw',amt:2,d:'+2 to this forging\'s Awakening.'},
+ {id:'distilled',n:'Distilled Essence',i:'⚗',p:7,when:'any',fx:'top',amt:1,d:'+1 to the forging\'s strongest essence.'},
+ {id:'mendwax',n:'Mending Wax',i:'🩹',p:6,when:'any',fx:'mend',amt:1,d:'Mends one forge scar.'},
+ {id:'focusrune',n:'Rune of Steady Hands',i:'ᛉ',p:5,when:'any',fx:'easy',amt:1,d:'The next minigame is one step easier.'},
+ {id:'ration',n:'Smith\'s Ration',i:'🍞',p:4,when:'any',fx:'both',amt:1,d:'−1 Instability and +1 Forge Point.'},
+ {id:'gempouch',n:'Gem Pouch',i:'💎',p:10,when:'now',d:'A random gem for the forge\'s gem box, to socket into an item.'}
+];
+// ---- The Star Altar: rare uses for Star Shards ----------------------------
+// ---- Player renown: each player's own standing at the forge ---------------
+var PRANKS=[[0,'Novice','·'],[30,'Apprentice','⚒'],[100,'Journeyman','⚔'],[220,'Artisan','✦'],[400,'Master','❂'],[700,'Legend','☀'],[1100,'Hero','✶'],[1600,'Paragon','✷'],[2300,'Mythic','❖'],[3200,'Immortal','☼'],[4400,'Ascendant','✺'],[6000,'Exalted','♛'],[8000,'Demigod','♆'],[10500,'Eternal','∞'],[14000,'Forge-Sovereign','⚜'],[18000,'Starforged','✧'],[23000,'Worldsmith','🜨'],[29000,'Titan','⛰'],[36000,'Primordial','🜂'],[44000,'Celestial','☄'],[53000,'Astral','✵'],[63000,'Cosmic','🌌'],[75000,'Godforged','⚡'],[88000,'Ever-Flame','🔥'],[100000,'The Anvil Eternal','⚒']];
+var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to every check the forge calls you for','Forge hands help you at +2 when you ask them','Once per forging, a natural 1 on your check counts as a plain failure','+2 to the Awakening when you roll it','+2 (instead of +1) to every check the forge calls you for','Your Star Altar uses cost 1 shard less (never below 1)','Your natural 20s on called checks leave you a Star Shard','Once per forging, a failed check of yours becomes a Basic Success','Your Forging skill grows twice as fast','+3 (instead of +2) to the Awakening when you roll it','Every item you start begins with 2 extra Forge Points','A free Star Shard at the first forging of each session','Your legend inspires the table: every smith gets +1 to forge checks while you are connected','Every item you start begins with 1 more Forge Point (3 in total)','+4 (instead of +3) to the Awakening when you roll it','Rank rewards pay double coin','+1 to every technique check you make','A free Star Shard at every long rest','The first Instability each of your items gains is ignored','Every item you start begins with 2 more Forge Points (5 in total)','Once per item, a Basic Success of yours becomes a Great Success','Your legend burns brighter: every smith gets +2 (instead of +1) while you are connected','+2 to every technique check you make and +2 to the Awakening of your items'];
+var PEARN=[['A check you roll','2 (failure) to 15 (natural 20): Basic 5, Great 8, Legendary 12'],['An event or Awakening you roll','2 and 5'],['An item you keep','3 or more, by how strong it is'],['A new Forging skill rank','23'],['A season pass level','15'],['Your guild winning the guild war','30'],['Your first renown of each session','5 for showing up to forge'],['Beating a ghost smith','10'],['Helping save the forge from a disaster','3'],['The front page of the Anvil Gazette','5 for the owner of the week\'s best item'],['Rank rewards','Each new renown rank also pays 25 coin per rank, plus a Star Shard from Master upwards']];
+function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
+function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0)-((typeof WAL!=='undefined'&&WAL.cd)|0))}
+var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'},deed:{n:'Record a deed',i:'✍',d:'Tell the DM something great this item did.'},sell:{n:'Put it up for auction',i:'🏛',d:'NPC buyers bid on it. The bids change from day to day; accept one from here.'},accept:{n:'Accept an offer',i:'🏛',d:'Sell it to this buyer.'},evolve:{n:'Evolve it',i:'⟳',d:'Its deeds are enough: it grows into its next form.'},trade:{n:'Give it to another player',i:'⇄',d:'They accept on their page, then the DM approves.'},tradeok:{n:'Accept a trade',i:'⇄',d:''},tradeno:{n:'Decline a trade',i:'⇄',d:''}};
+var STARS=[
+ {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
+ {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
+ {id:'starfall',n:'Starfall Strike',i:'☄',p:3,check:1,d:'On a called check: it lands as a Legendary, whatever the die says (a natural 20 stays a natural 20).'},
+ {id:'starBond',n:'Starbinding',i:'⚭',p:3,d:'Every dormant synergy in this forging wakes as Kindled (+1).'},
+ {id:'starWard',n:'Star Ward',i:'⛨',p:3,d:'This item can neither shatter nor wake cursed.'},
+ {id:'starWish',n:'Wish',i:'✶',p:4,d:'+5 to this forging\'s Awakening total.'},
+ {id:'starSig',n:'Starlight Signature',i:'✺',p:6,d:'The item gains the Signature power of its strongest essence, even below tier III.'},
+ {id:'starTier',n:'Ascension',i:'⇧',p:8,d:'The item awakens one tier higher (unless it shatters).'},
+ {id:'starHands',n:'Star-Called Help',i:'✋',p:2,d:'Every hired forge hand can help once more this forging.'},
+ {id:'starOmen',n:'Rewrite the Sky',i:'☾',p:2,d:'The omen is read again, undoing the old one.'},
+ {id:'starCalm',n:'Starquench',i:'❅',p:3,d:'Halves the forge\'s Instability and mends one scar.'},
+ {id:'starFuse',n:'Star Fusion',i:'⚛',p:4,d:'The item can hold four Fusions, and each Fusion needs only 3 and 3.'},
+ {id:'starEcho',n:'Echo of Stars',i:'♫',p:5,d:'The item awakens with one more Echo, and one of its Echoes is already awake.'}
+];
+function starU(id){return STARS.find(function(x){return x.id===id})}
+var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
+function mkt(id){return MARKET.find(function(m){return m.id===id})}
+var MG_ORDER=['hammer','quench','polish','grind','stack','count','combo','edge','heatcol','fulcrum','riddle','odd','aim','draw','bellows','fletch','wind','gallery','nock','lead','arc','tune','stalk','rhythm','rivets','balance','slag','plate','weave','block','strap','rotate','dents','load','wall','pairs','runes','essence','orbit','mana','sigil','stars','focus','anagram','mirror','circuit','mix','trace'];
+
+var MG=null;
+function $mg(id){return document.getElementById(id)}
+// o: {g, h (0-2), hot, ess:{g,c,n}, cb(bonus, details, flawless, score)}
+function openMG(o){
+  if(MG)mgStop();
+  var g=MINIGAMES[o.g]?o.g:'hammer',G=MINIGAMES[g];
+  MG={g:g,h:clamp(o.h|0,0,2),hot:!!o.hot,ess:o.ess||{g:'✦',c:'#e879f9',n:'Aether'},cb:o.cb,done:false,raf:0,tm:[],key:null,combo:0,best:0};
+  var box=document.querySelector('#mgO .mg');box.style.setProperty('--mgc',g==='essence'?MG.ess.c:G.c);
+  $mg('mgT').textContent=G.i+' '+G.n;$mg('mgS').textContent=G.how;$mg('mgR').innerHTML='';
+  var A=$mg('mgA'),M=MG,n=3;
+  $mg('mgO').classList.add('vi');
+  function go(){if(MG!==M)return;M.key=null;$mg('mgS').textContent=G.how;
+    (function tick(){if(MG!==M)return;A.innerHTML='<div class="mgcd">'+(n?n:'GO!')+'</div>';sfx(n?'tick':'clang',n?1:.7);
+      if(n-->0)M.tm.push(setTimeout(tick,RM?120:420));else M.tm.push(setTimeout(function(){if(MG!==M)return;A.innerHTML='';MG_GAMES[g](M,A)},RM?60:300))})();}
+  if(o.noIntro||mgKnown()[g]){go();return}
+  // The rules first: what to do, the controls, the scoring and how hard it is this time.
+  var dif=['Normal','Hard','Very hard'][M.h]+(M.hot?'. The forge is Critical, so everything moves faster.':'.');
+  $mg('mgS').textContent='';
+  A.innerHTML='<div class="mgi"><div class="fl">How to play</div><p>'+esc(G.how)+'</p><ul><li><b>Controls:</b> '+esc(MG_CTL[g])+'</li><li><b>Scoring:</b> '+(M.h?'96% or better (Perfect) adds +3 to the check, 90% or better +2, 70% or better +1':'on Normal, 90% or better (Perfect) adds +3 to the check, 80% or better +2, 55% or better +1')+', less adds nothing.</li><li><b>Difficulty:</b> '+esc(dif)+'</li><li>There is a 3-2-1 countdown before it starts. You can skip the minigame at any time.</li></ul><label class="tg"><input type="checkbox" id="mgKnow"> Don\'t explain this minigame again</label><button class="b gd" id="mgGo" style="margin-top:10px;min-height:48px">I\'m ready: start</button></div>';
+  function start(){var kb=document.getElementById('mgKnow');if(kb&&kb.checked){var k=mgKnown();k[g]=1;try{localStorage.setItem('grandforge.mgknown',JSON.stringify(k))}catch(e){}}go()}
+  $mg('mgGo').onclick=start;M.key=function(t){if(t==='keydown')start()};
+}
+// On Normal the whole game runs at three-quarters speed: slower targets, longer timers.
+function mgLoop(fn){var M=MG,last=0,k=M&&M.h===0?.75:1;function step(t){if(MG!==M||M.done)return;var dt=last?Math.min(50,t-last):16;last=t;fn(dt*k,t);M.raf=requestAnimationFrame(step)}M.raf=requestAnimationFrame(step)}
+function mgLater(fn,ms){var M=MG;M.tm.push(setTimeout(function(){if(MG===M&&!M.done)fn()},M&&M.h===0?ms/.75:ms))}
+function mgTimer(el,ms,onEnd){var M=MG,t0=performance.now();el.innerHTML='<i></i>';var bar=el.firstChild;mgLoop(function(){var f=1-(performance.now()-t0)/ms;bar.style.width=Math.max(0,f*100)+'%';el.classList.toggle('low',f<.25);if(f<=0&&!M.done)onEnd()})}
+function mgBeats(el,arr,n){el.innerHTML=Array.from({length:n},function(_,i){var x=arr[i];return'<span class="'+(x||'')+'">'+(x?x.toUpperCase():i+1)+'</span>'}).join('')}
+// Feedback at a point on screen: a floating word, sparks, a combo count, a shake on a miss.
+function mgFloat(text,x,y,col){var box=document.querySelector('#mgO .mg');if(!box)return;var r=box.getBoundingClientRect(),f=document.createElement('div');f.className='mgf';f.textContent=text;f.style.color=col||'#fde68a';f.style.left=(x-r.left)+'px';f.style.top=(y-r.top)+'px';box.appendChild(f);setTimeout(function(){f.remove()},950)}
+function mgShake(){var box=document.querySelector('#mgO .mg');if(!box||RM)return;box.classList.remove('shk');void box.offsetWidth;box.classList.add('shk')}
+function mgHit(q,x,y,col){
+  var M=MG;if(!M)return;
+  if(q==='perfect'){M.combo++;M.best=Math.max(M.best,M.combo);mgFloat(M.combo>1?'PERFECT ×'+M.combo:'PERFECT',x,y,'#fde68a');sparks(.45+Math.min(M.combo,5)*.1,col||'#fbbf24',x,y)}
+  else if(q==='good'){M.combo=0;mgFloat('GOOD',x,y,'#6ee7b7');sparks(.25,col||'#34d399',x,y)}
+  else{M.combo=0;mgFloat('MISS',x,y,'#fca5a5');mgShake()}
+  var c=document.querySelector('#mgO .mgcombo');if(c){c.textContent=M.combo>1?'COMBO ×'+M.combo:'';c.classList.toggle('on',M.combo>1)}
+}
+function centerOf(el){var r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+// score/max decides the bonus: Normal: 90% and up +3 (Perfect), 80% +2, 55% +1. Hard and Very hard: 96% +3, 90% +2, 70% +1.
+function mgEnd(score,max,details){
+  var M=MG;if(!M||M.done)return;M.done=true;cancelAnimationFrame(M.raf);
+  var f=max?Math.min(1,score/max):0,TH=M.h?[.96,.9,.7]:[.9,.8,.55],b=f>=TH[0]?3:f>=TH[1]?2:f>=TH[2]?1:0,fl=f>=.999;
+  var gr=fl?['S','#fde68a','Flawless']:b===3?['S','#fde68a','Perfect']:b===2?['A','#fbbf24','Masterful']:b===1?['B','#34d399','Steady']:['C','#f87171',score>0?'Not quite':'Nothing landed'];
+  $mg('mgR').innerHTML='<div class="mggr"><b style="color:'+gr[1]+';text-shadow:0 0 24px '+gr[1]+'">'+gr[0]+'</b><span style="color:'+gr[1]+'">'+gr[2]+(b?': +'+b+' to the check':': no bonus')+'<br><small style="color:var(--muted);font-weight:600">'+esc(details.join(' · '))+'</small></span></div>';
+  sfx(b>=2?'myth':b?'chime':'fail');if(b>=2)sparks(b===3?1.5:1.1,'#fbbf24');
+  var cb=M.cb;M.tm.push(setTimeout(function(){if(MG===M){closeO('mgO');MG=null}cb&&cb(b,details,fl,score,f)},1500));
+}
+function mgStop(){if(!MG)return;var M=MG;M.done=true;cancelAnimationFrame(M.raf);M.tm.forEach(clearTimeout);closeO('mgO');MG=null}
+function mgKey(e){if(MG&&!MG.done&&MG.key&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat||e.type==='keyup')MG.key(e.type)}}
+document.addEventListener('keyup',mgKey);
+function heatCol(p){var S2=[[0,[255,251,230]],[18,[253,224,71]],[38,[249,115,22]],[58,[220,38,38]],[78,[127,29,29]],[100,[28,25,23]]];for(var i=1;i<S2.length;i++)if(p<=S2[i][0]){var a=S2[i-1],b=S2[i],f=(p-a[0])/(b[0]-a[0]);return'rgb('+a[1].map(function(v,k){return Math.round(v+(b[1][k]-v)*f)}).join(',')+')'}return'rgb(28,25,23)'}
+var MG_GAMES={
+ // Sharpen the Edge: one quick, steady stroke along a curved edge, against the clock.
+ edge:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="eg" viewBox="0 0 320 170" style="width:min(340px,94%);display:block;margin:0 auto;background:#18181b;border-radius:12px;touch-action:none"><path class="bd" fill="#52525b"/><path class="ln2" fill="none" stroke="rgba(229,231,235,.35)" stroke-width="2"/><circle class="s0" r="9" fill="#fbbf24"/><circle class="s1" r="5" fill="#a1a1aa"/><polyline class="tr" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
+  var S=A.querySelector('.eg'),L=A.querySelector('.ln2'),B=A.querySelector('.rbeats'),D=A.querySelector('.s0'),E1=A.querySelector('.s1'),T=A.querySelector('.tr'),Bd=A.querySelector('.bd'),Tm=A.querySelector('.tmr i'),N=4,hits=[],sc=0,P=[],pts=[],on=false,t0=0,el=0,lim=5000/(M.hot?1.15:1),live=false,tol=[9,7,5][M.h];
+  function pt(e){var r=S.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*170/r.height]}
+  function near(p){var best=1e9,bt=0;for(var i=0;i<P.length-1;i++){var a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);if(d<best){best=d;bt=(i+t)/(P.length-1)}}return[best,bt]}
+  function round(){var a=[25+Math.random()*30,50+Math.random()*70],b=[265+Math.random()*30,50+Math.random()*70],c=[140+Math.random()*40,a[1]+(Math.random()<.5?-1:1)*(40+Math.random()*30)];c[1]=Math.max(12,Math.min(158,c[1]));P=[];
+    for(var k=0;k<=30;k++){var t=k/30,u=1-t;P.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}
+    L.setAttribute('d','M'+P.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L'));D.setAttribute('cx',a[0]);D.setAttribute('cy',a[1]);E1.setAttribute('cx',b[0]);E1.setAttribute('cy',b[1]);T.setAttribute('points','');
+    Bd.setAttribute('d','M'+P.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L')+' '+P.slice().reverse().map(function(p){return'L'+p[0].toFixed(1)+' '+(p[1]+14).toFixed(1)}).join(' ')+'Z');el=0;live=true}
+  function res(q,why){if(!live||M.done)return;live=false;on=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var c=centerOf(S);mgHit(q,c[0],c[1]-40,'#e5e7eb');if(why)mgFloat(why,c[0],c[1]+10,'#fca5a5');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,450);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' clean strokes of '+N])}
+  S.onpointerdown=function(e){if(!live||M.done)return;var p=pt(e);if(Math.hypot(p[0]-P[0][0],p[1]-P[0][1])>22)return;e.preventDefault();on=true;pts=[p];t0=performance.now();try{S.setPointerCapture(e.pointerId)}catch(x){}};
+  S.onpointermove=function(e){if(!on)return;pts.push(pt(e));T.setAttribute('points',pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0)}).join(' '))};
+  S.onpointerup=function(){if(!on||!live)return;on=false;var dur=performance.now()-t0,good=0,far=0,back=0,last=0,sum=0;pts.forEach(function(p){var n=near(p);sum+=n[0];if(n[0]<=tol)good++;if(n[1]<last-.04)back++;last=Math.max(last,n[1]);far=Math.max(far,n[1])});var f=pts.length>5?good/pts.length:0;
+    if(far<.92)return res('miss','not to the end');if(back>2)return res('miss','went back');if(dur>2200)return res(f>=.8?'good':'miss','too slow');var avg=sum/Math.max(1,pts.length);res(f>=.95&&avg<=tol*.45&&dur<=1400?'perfect':f>=.75?'good':'miss')};
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss','time')});
+ },
+ // Read the Heat: strike when the glow matches the color asked for.
+ heatcol:function(M,A){
+  var C=[['Dull red','#7f1d1d'],['Cherry red','#dc2626'],['Orange','#f97316'],['Yellow','#facc15'],['White','#fef3c7']];
+  A.innerHTML='<div class="mgcombo"></div><div style="text-align:center"><div class="hq" style="margin-bottom:8px"></div><div class="bar0" style="width:min(300px,90%);height:46px;margin:0 auto;border-radius:10px;border:2px solid #3f3f46"></div><div style="display:flex;gap:4px;justify-content:center;margin:8px 0">'+C.map(function(c){return'<span title="'+c[0]+'" style="width:30px;height:12px;border-radius:4px;background:'+c[1]+'"></span>'}).join('')+'</div><button class="b gd hs" style="min-width:140px">Strike</button></div><div class="rbeats"></div>';
+  var Q=A.querySelector('.hq'),Bar=A.querySelector('.bar0'),Bt=A.querySelector('.hs'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,t=0,dir=1,tg=0,spd=(.00028+M.h*.00012)*(M.hot?1.2:1),live=false;
+  function col(t){var x=t*(C.length-1),i=Math.min(C.length-2,Math.floor(x)),f=x-i;function h(c){return[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}var a=h(C[i][1]),b=h(C[i+1][1]);return'rgb('+a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(',')+')'}
+  function round(){tg=1+Math.floor(Math.random()*(C.length-1));Q.innerHTML='Strike at <b style="color:'+C[tg][1]+'">'+C[tg][0]+'</b>';live=true}
+  function hit(){if(!live||M.done)return;var d=Math.abs(t*(C.length-1)-tg),q=d<=[.18,.13,.09][M.h]?'perfect':d<=[.42,.33,.25][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bar);mgHit(q,p[0],p[1]-30,'#f97316');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);live=false;if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect heats of '+N])}
+  Bt.onpointerdown=function(e){e.preventDefault();hit()};M.key=function(k){if(k==='keydown')hit()};
+  round();mgBeats(B,hits,N);mgLoop(function(dt){t+=dir*spd*dt;if(t>=1){t=1;dir=-1}if(t<=0){t=0;dir=1}Bar.style.background=col(t);Bar.style.boxShadow='0 0 '+(8+t*30)+'px '+col(t)});
+ },
+ // Balance the Blade: put the fulcrum under the hidden center of mass.
+ fulcrum:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="fb" style="position:relative;height:130px;width:min(320px,94%);margin:0 auto"><div class="bl2" style="position:absolute;left:5%;width:90%;top:52px;height:12px;background:linear-gradient(90deg,#93939c,#e5e7eb,#a1a1aa);border-radius:6px;transform-origin:50% 50%"></div><div class="fu" style="position:absolute;top:66px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid #fbbf24;margin-left:-14px"></div></div><input class="fs2" type="range" min="5" max="95" step="0.25" value="50" style="width:min(320px,94%);display:block;margin:0 auto"><div style="text-align:center;margin:8px 0"><button class="b gd fset">Set</button></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
+  var Bl=A.querySelector('.bl2'),Fu=A.querySelector('.fu'),Sl=A.querySelector('.fs2'),Bt=A.querySelector('.fset'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,com=50,el=0,lim=0,live=false,ang=0;
+  function round(){com=15+Math.random()*70;Sl.value=50;el=0;lim=5000/(M.hot?1.15:1);live=true}
+  function res(){if(!live||M.done)return;live=false;var d=Math.abs(+Sl.value-com),q=d<=[3,2.2,1.6][M.h]?'perfect':d<=[8,6,4.5][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bl);mgHit(q,p[0],p[1]-30,'#fbbf24');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' level blades of '+N])}
+  Bt.onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){var f=+Sl.value;Fu.style.left=(5+f*.9)+'%';var target=Math.max(-14,Math.min(14,(com-f)*.9));ang+=(target-ang)*Math.min(1,dt/120);Bl.style.transform='rotate('+ang.toFixed(2)+'deg)';if(live){el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim){live=false;hits.push('miss');mgBeats(B,hits,N);sfx('fail');if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,['the blade tipped'])}}});
+ },
+ // Alloy Sums: quick arithmetic under a cooling timer.
+ riddle:function(M,A){
+  var MET=[['iron',4],['tin',3],['copper',5],['silver',6],['coal',2]];
+  A.innerHTML='<div class="mgcombo"></div><div class="rq" style="text-align:center;font-size:1.05rem;min-height:54px;margin:0 8px"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:6px auto 10px"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div><div class="ro" style="display:grid;grid-template-columns:repeat(2,110px);gap:8px;justify-content:center"></div><div class="rbeats"></div>';
+  var Q=A.querySelector('.rq'),Tm=A.querySelector('.tmr i'),O=A.querySelector('.ro'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,ans=0,el=0,lim=0,live=false;
+  function round(){var a=MET[Math.floor(Math.random()*MET.length)],b=MET[Math.floor(Math.random()*MET.length)],x=1+Math.floor(Math.random()*(3+M.h*2)),y=1+Math.floor(Math.random()*(3+M.h*2));ans=x*a[1]+y*b[1];
+    Q.innerHTML='A bar of '+a[0]+' weighs <b>'+a[1]+'</b>, a bar of '+b[0]+' <b>'+b[1]+'</b>.<br>The recipe takes <b>'+x+'</b> '+a[0]+' and <b>'+y+'</b> '+b[0]+'. How much in all?';
+    var opts=[ans];while(opts.length<4){var v=ans+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*6));if(v>0&&opts.indexOf(v)<0)opts.push(v)}opts.sort(function(){return Math.random()-.5});
+    O.innerHTML=opts.map(function(v){return'<button class="b" data-v="'+v+'" style="font-size:1.2rem">'+v+'</button>'}).join('');O.querySelectorAll('button').forEach(function(b){b.onclick=function(){res(+b.dataset.v===ans?(el<=lim*.5?'perfect':'good'):'miss',b)}});el=0;lim=[12000,10000,8000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q,b){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(b||Q);mgHit(q,p[0],p[1]-20,'#fbbf24');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' right of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Spot the Flaw: find the one tile that differs.
+ odd:function(M,A){
+  var SH=['◆','▲','●','■','⬟','✦','⬢','◗'];
+  A.innerHTML='<div class="mgcombo"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 10px"><i style="display:block;height:100%;background:#a8a29e;border-radius:4px;width:100%"></i></div><div class="og" style="display:grid;gap:5px;justify-content:center"></div><div class="rbeats"></div>';
+  var G=A.querySelector('.og'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=5,hits=[],sc=0,bad=0,el=0,lim=0,live=false;
+  function round(){var n=M.h>=1?5:4,k=n*n,s=SH[Math.floor(Math.random()*SH.length)],kind=Math.floor(Math.random()*3);bad=Math.floor(Math.random()*k);G.style.gridTemplateColumns='repeat('+n+',46px)';
+    var html='';for(var i=0;i<k;i++){var st='font-size:1.5rem;color:#d6d3d1';if(i===bad){if(kind===0)st+=';transform:rotate('+([20,14,9][M.h])+'deg)';else if(kind===1)st='font-size:1.5rem;color:'+['#a8a29e','#c4bdb6','#cfc8c1'][M.h];else st+=';transform:scale('+[.8,.86,.9][M.h]+')'}html+='<button class="b" data-i="'+i+'" style="min-height:44px;padding:0"><span style="display:inline-block;'+st+'">'+s+'</span></button>'}
+    G.innerHTML=html;G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();res(+b.dataset.i===bad?(el<=lim*.5?'perfect':'good'):'miss',b)}});el=0;lim=[7000,6000,5000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q,b){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(b||G);mgHit(q,p[0],p[1]-20,'#a8a29e');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,450);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' quick finds of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Lead the Target: the arrow takes time to arrive.
+ lead:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="lf" style="position:relative;height:200px;width:min(320px,94%);margin:0 auto;background:#1c1917;border-radius:12px;overflow:hidden"><b class="tgt" style="position:absolute;top:18px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle,#fbbf24 0 20%,#7f1d1d 22% 45%,#fbbf24 47% 60%,#7f1d1d 62%)"></b><i class="arw" style="position:absolute;left:50%;bottom:10px;width:4px;height:26px;margin-left:-2px;background:#a3e635;display:none"></i></div><div style="text-align:center;margin:8px 0"><button class="b gd lo2" style="min-width:140px">Loose</button></div><div class="rbeats"></div>';
+  var F=A.querySelector('.lf'),Tg=A.querySelector('.tgt'),Ar=A.querySelector('.arw'),Bt=A.querySelector('.lo2'),B=A.querySelector('.rbeats'),N=5,hits=[],sc=0,x=20,v=.05,fly=null;
+  function shot(){if(fly||M.done)return;fly={t:0,T:[700,800,900][M.h]};Ar.style.display='block';sfx('tick',.6)}
+  Bt.onpointerdown=function(e){e.preventDefault();shot()};M.key=function(k){if(k==='keydown')shot()};
+  v=(Math.random()<.5?-1:1)*(.045+M.h*.02)*(M.hot?1.15:1);mgBeats(B,hits,N);
+  mgLoop(function(dt){x+=v*dt;if(x<6){x=6;v=-v}if(x>94){x=94;v=-v}Tg.style.left=x+'%';
+    if(fly){fly.t+=dt;var f=Math.min(1,fly.t/fly.T);Ar.style.bottom=(10+f*150)+'px';if(f>=1){var d=Math.abs(x-50),q=d<=[4,3,2.2][M.h]?'perfect':d<=[9,7,5.5][M.h]?'good':'miss';fly=null;Ar.style.display='none';Ar.style.bottom='10px';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Tg);mgHit(q,p[0],p[1]+30,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);
+      if(hits.length>=N)mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' bullseyes of '+N]);else v=(Math.random()<.5?-1:1)*Math.abs(v)*(1.05+Math.random()*.15)}}});
+ },
+ // Arc Shot: angle and power, a visible trajectory over a wall, five seconds a shot.
+ arc:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="as" viewBox="0 0 320 170" style="width:min(340px,94%);display:block;margin:0 auto;background:linear-gradient(#0c4a6e,#1c1917);border-radius:12px"><rect class="wl" width="14" fill="#57534e"/><rect class="tg2" height="6" y="160" fill="#fbbf24"/><polyline class="pth" fill="none" stroke="#a3e635" stroke-width="2" stroke-dasharray="4 3"/><circle cx="14" cy="156" r="5" fill="#e5e7eb"/></svg>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div style="width:min(320px,94%);margin:6px auto 0"><label style="font-size:.8rem">Angle <input class="an" type="range" min="15" max="75" value="45" style="width:100%"></label><label style="font-size:.8rem">Power <input class="pw" type="range" min="20" max="100" value="60" style="width:100%"></label></div><div style="text-align:center;margin:6px 0"><button class="b gd lo3">Loose</button></div><div class="rbeats"></div>';
+  var Wl=A.querySelector('.wl'),Tg=A.querySelector('.tg2'),P=A.querySelector('.pth'),An=A.querySelector('.an'),Pw=A.querySelector('.pw'),Bt=A.querySelector('.lo3'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,tx=0,tw=0,wx=0,wh=0,g=.0009,el=0,lim=5000/(M.hot?1.15:1),live=false;
+  function round(){wx=90+Math.random()*80;wh=40+Math.random()*60;tw=[24,18,13][M.h];tx=200+Math.random()*(100-tw);Wl.setAttribute('x',wx);Wl.setAttribute('y',160-wh);Wl.setAttribute('height',wh);Tg.setAttribute('x',tx);Tg.setAttribute('width',tw);An.value=45;Pw.value=60;el=0;live=true}
+  function score(q){live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var c=centerOf(Bt);mgHit(q,c[0],c[1]-60,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,900);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' on target of '+N])}
+  function loose(){if(!live||M.done)return;var a=+An.value*Math.PI/180,v=+Pw.value*.0105,vx=v*Math.cos(a),vy=v*Math.sin(a),x=14,y=156,pts=[],hitWall=false,t=0;
+    while(t<4000&&y<=160&&x<320){pts.push(x.toFixed(1)+','+y.toFixed(1));x+=vx*12;y-=vy*12;vy-=g*12;t+=12;if(x>=wx&&x<=wx+14&&y>=160-wh){hitWall=true;break}}
+    P.setAttribute('points',pts.join(' '));score(hitWall?'miss':(x>=tx&&x<=tx+tw)?(Math.abs(x-(tx+tw/2))<=tw*.2?'perfect':'good'):'miss')}
+  Bt.onclick=loose;round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim){P.setAttribute('points','');score('miss')}});
+ },
+ // Tune the String: match a target frequency.
+ tune:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="tw" viewBox="0 0 300 100" style="width:min(320px,94%);display:block;margin:0 auto;background:#0c0a09;border-radius:12px"><path class="t1" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/><path class="t2" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg><input class="ts" type="range" min="10" max="100" value="50" step="0.5" style="width:min(320px,94%);display:block;margin:8px auto 0"><div style="text-align:center;margin:6px 0"><button class="b gd tl">Lock</button></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
+  var W1=A.querySelector('.t1'),W2=A.querySelector('.t2'),Sl=A.querySelector('.ts'),Bt=A.querySelector('.tl'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,tf=0,ph=0,el=0,lim=0,live=false;
+  function wave(f,amp){var d='';for(var x=0;x<=300;x+=4){var y=50+Math.sin(x*f/400+ph)*amp;d+=(x?'L':'M')+x+' '+y.toFixed(1)}return d}
+  function round(){tf=15+Math.random()*80;Sl.value=tf<55?tf+25+Math.random()*15:tf-25-Math.random()*15;el=0;lim=5000/(M.hot?1.15:1);live=true}
+  function res(){if(!live||M.done)return;live=false;var d=Math.abs(+Sl.value-tf),q=d<=[2,1.4,1][M.h]?'perfect':d<=[5,3.8,2.8][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bt);mgHit(q,p[0],p[1]-60,'#38bdf8');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect strings of '+N])}
+  Bt.onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){ph+=dt*.006;W1.setAttribute('d',wave(tf,30));W2.setAttribute('d',wave(+Sl.value,24));if(live){el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res()}});
+ },
+ // Stalk the Prey: move only while it grazes; its ears warn you.
+ stalk:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="position:relative;height:120px;width:min(320px,94%);margin:0 auto;background:linear-gradient(#14532d,#1c1917);border-radius:12px;overflow:hidden"><span class="deer" style="position:absolute;right:16px;bottom:18px;font-size:2.6rem">🦌</span><span class="ear" style="position:absolute;right:30px;bottom:74px;font-size:1rem;color:#fde68a"></span><span class="me" style="position:absolute;left:8px;bottom:14px;font-size:1.8rem">🏹</span><b class="st" style="position:absolute;left:10px;top:8px;font-size:.8rem;color:#d9f99d"></b><b class="sig" style="position:absolute;right:10px;top:8px;font-size:.85rem;padding:2px 8px;border-radius:8px"></b></div><div style="text-align:center;margin:10px 0"><button class="b gd stp" style="min-width:160px;min-height:50px">Step</button></div><div class="mgt" style="text-align:center"></div>';
+  var Me=A.querySelector('.me'),Ear=A.querySelector('.ear'),St=A.querySelector('.st'),Dr=A.querySelector('.deer'),Sig=A.querySelector('.sig'),Fld=Me.parentNode,T=A.querySelector('.mgt'),Bt=A.querySelector('.stp'),need=10,pos=0,state='graze',tt=0,el=0,dur=[16000,14000,12000][M.h],spooked=0,best=0;
+  function show(){var g=state!=='look';Sig.textContent=state==='look'?'👀 LOOKING — freeze!':state==='warn'?'🌿 Grazing… ears twitch':'🌿 Grazing — move!';Sig.style.background=g?'rgba(132,204,22,.25)':'rgba(239,68,68,.35)';Sig.style.color=g?'#d9f99d':'#fecaca';Fld.style.boxShadow=g?'':'inset 0 0 0 3px #ef4444, inset 0 0 40px rgba(239,68,68,.45)';Dr.style.filter=g?'brightness(.75)':'drop-shadow(0 0 8px #ef4444)';Dr.style.transform=g?'translateY(6px) rotate(18deg)':'translateY(-4px)'}
+  function next(){if(state==='graze'){state='warn';tt=[650,480,330][M.h]/(M.hot?1.15:1);Ear.textContent='❗'}else if(state==='warn'){state='look';tt=700+Math.random()*900;Ear.textContent=''}else{state='graze';tt=900+Math.random()*1600}show()}
+  function step(){if(M.done)return;if(state==='look'){spooked++;pos=Math.max(0,pos-2);sfx('fail');var p=centerOf(Me);mgFloat('SEEN!',p[0],p[1]-20,'#f87171')}else{pos++;sfx('tick',.4);if(pos>=need){mgEnd(need*2-Math.min(need,spooked),need*2,['reached it'+(spooked?' (seen '+spooked+'×)':' unseen')]);return}}Me.style.left=(8+pos/need*68)+'%';St.textContent=pos+' / '+need}
+  Bt.onpointerdown=function(e){e.preventDefault();step()};M.key=function(k){if(k==='keydown')step()};state='graze';tt=1200;St.textContent='0 / '+need;show();
+  mgLoop(function(dt){el+=dt;tt-=dt;if(tt<=0)next();T.textContent=Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)mgEnd(Math.max(0,pos*2-spooked),need*2,[pos+' of '+need+' steps before it bolted'])});
+ },
+ // Volley Rhythm: watch a rhythm, tap it back.
+ rhythm:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="text-align:center"><div class="rl" style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;min-height:22px"></div><button class="b drm" style="width:140px;height:140px;border-radius:50%;font-size:2rem">🥁</button><div class="rs2 hint" style="margin-top:6px"></div></div><div class="rbeats"></div>';
+  var Lt=A.querySelector('.rl'),Dm=A.querySelector('.drm'),Rs=A.querySelector('.rs2'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,gaps=[],taps=[],live=false;
+  function round(){live=false;taps=[];var n=4+M.h+hits.length;gaps=[];for(var i=0;i<n-1;i++)gaps.push([250,400,550][Math.floor(Math.random()*3)]);Lt.innerHTML='';Rs.textContent='Watch...';var t=600;
+    for(var i=0;i<n;i++){(function(i,t){mgLater(function(){Lt.innerHTML+='<span style="width:16px;height:16px;border-radius:50%;background:#facc15;display:inline-block"></span>';sfx('clang',.4)},t)})(i,t);t+=gaps[i]||0}
+    mgLater(function(){Lt.innerHTML='';Rs.textContent='Your turn: tap the same rhythm';live=true},t+700)}
+  function tap(){if(!live||M.done)return;taps.push(performance.now());Lt.innerHTML+='<span style="width:16px;height:16px;border-radius:50%;background:#a3e635;display:inline-block"></span>';sfx('clang',.5);
+    if(taps.length===gaps.length+1){live=false;var err=0;var sk=M.h===0?1/.75:1;for(var i=0;i<gaps.length;i++)err+=Math.abs((taps[i+1]-taps[i])-gaps[i]*sk);err/=gaps.length;var q=err<=[70,55,42][M.h]?'perfect':err<=[150,120,95][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Dm);mgHit(q,p[0],p[1]-80,'#facc15');mgBeats(B,hits,N);Rs.textContent='Off by '+Math.round(err)+' ms on average';if(hits.length<N)mgLater(round,900);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' tight volleys of '+N])}}
+  Dm.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(k){if(k==='keydown')tap()};round();mgBeats(B,hits,N);
+ },
+ // Align the Plates: rotate tiles until every arrow points up.
+ rotate:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 10px"><i style="display:block;height:100%;background:#94a3b8;border-radius:4px;width:100%"></i></div><div class="rg2" style="display:grid;gap:6px;justify-content:center"></div><div class="rbeats"></div>';
+  var G=A.querySelector('.rg2'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,r=[],taps=0,par=0,el=0,lim=0,live=false;
+  function round(){var n=M.h>=2?3:2+(hits.length>0?1:0);if(M.h===0)n=2+(hits.length>1?1:0);r=[];par=0;for(var i=0;i<n*n;i++){var k=Math.floor(Math.random()*4);if(i===0&&!k)k=1;r.push(k);par+=(4-k)%4}taps=0;G.style.gridTemplateColumns='repeat('+n+',64px)';
+    G.innerHTML=r.map(function(k,i){return'<button class="b" data-i="'+i+'" style="width:64px;height:64px;font-size:1.8rem;padding:0;transition:transform .12s;transform:rotate('+k*90+'deg)">⬆</button>'}).join('');
+    G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var i=+b.dataset.i;r[i]=(r[i]+1)%4;taps++;b.style.transform='rotate('+r[i]*90+'deg)';sfx('tick',.4);if(r.every(function(k){return!k}))res(taps<=par?'perfect':'good')}});el=0;lim=[14000,12000,10000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(G);mgHit(q,p[0],p[1],'#94a3b8');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' sets in the fewest turns of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Hammer Out Dents: tap each dent exactly as many times as its dots.
+ dents:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="dp" style="position:relative;height:200px;width:min(320px,94%);margin:0 auto;background:radial-gradient(circle at 40% 30%,#a8a29e,#57534e);border-radius:16px"></div><div style="text-align:center;margin:8px 0"><button class="b gd dd2">Done</button></div><div class="mgt" style="text-align:center"></div>';
+  var P=A.querySelector('.dp'),T=A.querySelector('.mgt'),Bt=A.querySelector('.dd2'),n=5+M.h,need=[],got=[],el=0,dur=[16000,14000,12000][M.h]/(M.hot?1.15:1),hide=M.h>=1,done=false,pts=[];
+  while(pts.length<n){var x=8+Math.random()*78,y=8+Math.random()*72;if(pts.every(function(p){return Math.abs(p[0]-x)>16||Math.abs(p[1]-y)>18}))pts.push([x,y])}
+  pts.forEach(function(p,i){need.push(1+Math.floor(Math.random()*3));got.push(0);var b=document.createElement('button');b.style.cssText='position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:46px;height:46px;border-radius:50%;border:2px solid #292524;background:radial-gradient(circle,#44403c,#78716c);color:#fde68a;font-weight:800;padding:0';b.textContent='•'.repeat(need[i]);
+    b.onpointerdown=function(e){e.preventDefault();if(done||M.done)return;got[i]++;sfx('clang',.4);var left=need[i]-got[i];b.style.background=left===0?'radial-gradient(circle,#d6d3d1,#a8a29e)':left<0?'radial-gradient(circle,#f87171,#7f1d1d)':'radial-gradient(circle,#57534e,#78716c)';if(!hide||left<=0)b.textContent=left>0?'•'.repeat(left):left===0?'✓':'⨯'};P.appendChild(b)});
+  if(hide)mgLater(function(){P.querySelectorAll('button').forEach(function(b,i){if(got[i]===0)b.textContent='?'})},[0,1800,1400][M.h]);
+  function fin(){if(done||M.done)return;done=true;var ok=need.filter(function(v,i){return got[i]===v}).length;mgEnd(ok,n,[ok+' of '+n+' dents hammered flat'])}
+  Bt.onclick=fin;mgLoop(function(dt){el+=dt;T.textContent=Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)fin()});
+ },
+ // Balance the Load: pick weights that add up exactly.
+ load:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:space-around;align-items:flex-end;width:min(320px,94%);margin:0 auto;height:90px"><div style="text-align:center"><div class="lw" style="font-size:1.6rem;font-weight:800;color:#fde68a"></div>⎯⎯⎯</div><div class="bm" style="font-size:2rem">⚖</div><div style="text-align:center"><div class="rw" style="font-size:1.6rem;font-weight:800;color:#a5f3fc">0</div>⎯⎯⎯</div></div><div class="wts" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><div style="text-align:center"><button class="nb und">Undo</button> <button class="b gd ldn">Done</button></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:8px auto"><i style="display:block;height:100%;background:#fde68a;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var Lw=A.querySelector('.lw'),Rw=A.querySelector('.rw'),Ws=A.querySelector('.wts'),Bm=A.querySelector('.bm'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,target=0,used=[],ws=[],el=0,lim=0,live=false;
+  function draw(){var s=used.reduce(function(a,i){return a+ws[i]},0);Rw.textContent=s;Bm.style.transform='rotate('+Math.max(-20,Math.min(20,(target-s)*-2))+'deg)';Ws.querySelectorAll('button').forEach(function(b){b.disabled=used.indexOf(+b.dataset.i)>=0})}
+  function round(){var n=5+M.h;ws=[];for(var i=0;i<n;i++)ws.push(1+Math.floor(Math.random()*(6+M.h*3)));var pick=ws.map(function(v,i){return i}).sort(function(){return Math.random()-.5}).slice(0,2+Math.floor(Math.random()*(2+M.h)));target=pick.reduce(function(a,i){return a+ws[i]},0);used=[];Lw.textContent=target;
+    Ws.innerHTML=ws.map(function(v,i){return'<button class="b" data-i="'+i+'" style="min-width:46px">'+v+'</button>'}).join('');Ws.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(!live)return;used.push(+b.dataset.i);sfx('tick',.4);draw()}});el=0;lim=[16000,14000,12000][M.h]/(M.hot?1.15:1);live=true;draw()}
+  function res(){if(!live||M.done)return;live=false;var s=used.reduce(function(a,i){return a+ws[i]},0),d=Math.abs(s-target),q=d===0?(el<=lim*.6?'perfect':'good'):'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bm);mgHit(q,p[0],p[1]-20,'#fde68a');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' balanced of '+N])}
+  A.querySelector('.und').onclick=function(){used.pop();draw()};A.querySelector('.ldn').onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res()});
+ },
+ // Shield Wall: sort the shields by swapping neighbors.
+ wall:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="sw" style="display:flex;gap:6px;justify-content:center;margin:10px 0"></div><div class="hint sw2" style="text-align:center"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:8px auto"><i style="display:block;height:100%;background:#60a5fa;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var W=A.querySelector('.sw'),H=A.querySelector('.sw2'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,a=[],sel=-1,sw=0,par=0,el=0,lim=0,live=false;
+  function inv(x){var c=0;for(var i=0;i<x.length;i++)for(var j=i+1;j<x.length;j++)if(x[i]>x[j])c++;return c}
+  function draw(){W.innerHTML=a.map(function(v,i){return'<button class="b" data-i="'+i+'" style="width:48px;height:60px;font-size:1.2rem;font-weight:800;'+(i===sel?'border-color:#fbbf24;color:#fde68a':'')+'">'+v+'</button>'}).join('');H.textContent=sw+' swaps (best possible: '+par+')';
+    W.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var i=+b.dataset.i;if(sel<0){sel=i}else if(Math.abs(sel-i)===1){var t=a[sel];a[sel]=a[i];a[i]=t;sel=-1;sw++;sfx('clang',.4);if(inv(a)===0){draw();res(sw<=par+1?'perfect':'good');return}}else sel=i;draw()}})}
+  function round(){var n=5+M.h;a=[];for(var i=1;i<=n;i++)a.push(i);do{a.sort(function(){return Math.random()-.5})}while(inv(a)<3);par=inv(a);sw=0;sel=-1;el=0;lim=[20000,18000,16000][M.h]/(M.hot?1.15:1);live=true;draw()}
+  function res(q){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(W);mgHit(q,p[0],p[1]-30,'#60a5fa');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' tight walls of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Match the Buckles: a pairs memory game.
+ pairs:function(M,A){
+  var SY='☀☾★♠♣♥♦⚔⚙✿⚓♜'.split('');
+  A.innerHTML='<div class="mgcombo"></div><div class="pg" style="display:grid;gap:6px;justify-content:center"></div><div class="mgt" style="text-align:center;margin-top:8px"></div>';
+  var G=A.querySelector('.pg'),T=A.querySelector('.mgt'),np=[6,7,8][M.h],cols=4,cards=[],open=[],found=0,tries=0,el=0,dur=[50000,45000,40000][M.h]/(M.hot?1.15:1),lock=false;
+  SY.sort(function(){return Math.random()-.5}).slice(0,np).forEach(function(s){cards.push(s,s)});cards.sort(function(){return Math.random()-.5});G.style.gridTemplateColumns='repeat('+cols+',54px)';
+  G.innerHTML=cards.map(function(s,i){return'<button class="b" data-i="'+i+'" style="width:54px;height:54px;font-size:1.5rem;padding:0">?</button>'}).join('');var bs=G.querySelectorAll('button');
+  function fin(){var f=found/np,eff=found?Math.min(1,np*1.5/Math.max(tries,1)):0;mgEnd(Math.round((f*.5+eff*.5)*100),100,[found+' of '+np+' pairs in '+tries+' tries'])}
+  bs.forEach(function(b){b.onpointerdown=function(e){e.preventDefault();var i=+b.dataset.i;if(lock||M.done||open.indexOf(i)>=0||b.dataset.f)return;b.textContent=cards[i];open.push(i);sfx('tick',.4);
+    if(open.length===2){tries++;var x=open[0],y=open[1];if(cards[x]===cards[y]){bs[x].dataset.f=bs[y].dataset.f=1;bs[x].style.borderColor=bs[y].style.borderColor='#fbbf24';open=[];found++;sfx('chime',.5);if(found===np)fin()}else{lock=true;mgLater(function(){bs[x].textContent=bs[y].textContent='?';open=[];lock=false},650)}}}});
+  mgLoop(function(dt){el+=dt;T.textContent=tries+' tries · '+Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)fin()});
+ },
+ // Unscramble the Word: spell a word of power from scrambled letters.
+ anagram:function(M,A){
+  var WD=['FLAME','FROST','STORM','AETHER','SPIRIT','SHADOW','CHAOS','ORDER','DREAM','TRUTH','CROWN','CHAIN','VENOM','TIDES','EMBER','RUNES','SIGIL','WARD'];
+  A.innerHTML='<div class="mgcombo"></div><div class="aw2" style="text-align:center;font-size:1.6rem;letter-spacing:6px;min-height:40px;color:#e9d5ff"></div><div class="al" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 8px"><i style="display:block;height:100%;background:#c084fc;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var Wd=A.querySelector('.aw2'),L=A.querySelector('.al'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,w='',at=0,miss=0,el=0,lim=0,live=false;
+  function round(){var pool=WD.filter(function(x){return x.length<=5+M.h});w=pool[Math.floor(Math.random()*pool.length)];M.dbgw=w;at=0;miss=0;var ls=w.split('').map(function(c,i){return[c,i]});do{ls.sort(function(){return Math.random()-.5})}while(ls.map(function(x){return x[0]}).join('')===w);
+    Wd.textContent='_'.repeat(w.length);L.innerHTML=ls.map(function(x){return'<button class="b" data-c="'+x[0]+'" style="min-width:44px;font-size:1.2rem">'+x[0]+'</button>'}).join('');
+    L.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done||b.disabled)return;if(b.dataset.c===w[at]){at++;b.disabled=true;Wd.textContent=w.slice(0,at)+'_'.repeat(w.length-at);sfx('tick',.5);if(at>=w.length)res(miss===0&&el<=lim*.6?'perfect':miss<=1?'good':'miss')}else{miss++;sfx('fail',.4);b.style.borderColor='#f87171';setTimeout(function(){b.style.borderColor=''},250)}}});el=0;lim=[15000,13000,11000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q){if(!live||M.done)return;live=false;Wd.textContent=w;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Wd);mgHit(q,p[0],p[1],'#c084fc');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,700);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' words spoken true of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Mirror the Rune: copy a pattern as its mirror image.
+ mirror:function(M,A){
+  var n=M.h>=2?5:4;
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;gap:16px;justify-content:center;align-items:center"><div class="m1" style="display:grid;grid-template-columns:repeat('+n+',22px);gap:3px"></div><div style="font-size:1.4rem;color:#818cf8">⇋</div><div class="m2" style="display:grid;grid-template-columns:repeat('+n+',34px);gap:4px"></div></div><div style="text-align:center;margin:10px 0"><button class="b gd mdn">Done</button></div><div class="rbeats"></div>';
+  var L=A.querySelector('.m1'),R=A.querySelector('.m2'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,pat=[],sel=[],live=false;
+  function round(){pat=[];var k=4+M.h+hits.length;while(pat.length<k){var r=Math.floor(Math.random()*n*n);if(pat.indexOf(r)<0)pat.push(r)}sel=[];
+    L.innerHTML=Array.from({length:n*n},function(_,i){return'<i style="width:22px;height:22px;border-radius:4px;background:'+(pat.indexOf(i)>=0?'#818cf8':'#27272a')+'"></i>'}).join('');
+    R.innerHTML=Array.from({length:n*n},function(_,i){return'<button class="b" data-i="'+i+'" style="width:34px;height:34px;padding:0"></button>'}).join('');
+    R.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live)return;var i=+b.dataset.i,j=sel.indexOf(i);if(j>=0)sel.splice(j,1);else sel.push(i);b.style.background=sel.indexOf(i)>=0?'#818cf8':'';sfx('tick',.3)}});live=true}
+  A.querySelector('.mdn').onclick=function(){if(!live||M.done)return;live=false;var want=pat.map(function(i){var r=Math.floor(i/n),c=i%n;return r*n+(n-1-c)}),wrong=want.filter(function(i){return sel.indexOf(i)<0}).length+sel.filter(function(i){return want.indexOf(i)<0}).length,q=wrong===0?'perfect':wrong<=1?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(R);mgHit(q,p[0],p[1],'#818cf8');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect mirrors of '+N])};
+  round();mgBeats(B,hits,N);
+ },
+ // Ley Lines: turn tiles to connect the left glyph to the right.
+ circuit:function(M,A){
+  var n=3+(M.h>=2?1:0);
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;align-items:center;justify-content:center;gap:4px"><span style="font-size:1.4rem;color:#22d3ee">✦</span><div class="cg" style="display:grid;grid-template-columns:repeat('+n+',56px);gap:3px"></div><span class="cend" style="font-size:1.4rem;color:#52525b">✦</span></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:10px auto"><i style="display:block;height:100%;background:#22d3ee;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var G=A.querySelector('.cg'),E=A.querySelector('.cend'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=2,hits=[],sc=0,tiles=[],mid=Math.floor(n/2),el=0,lim=0,live=false;
+  // A tile is a set of open sides (0 up,1 right,2 down,3 left), rotated by r.
+  function sides(t){return t.s.map(function(s){return(s+t.r)%4})}
+  function round(){tiles=[];for(var i=0;i<n*n;i++)tiles.push({s:Math.random()<.5?[1,3]:[0,1],r:0});var r=mid,c=0,from=3,path=[];
+    while(c<n){var opts=[];if(c<n-1||r===mid)opts.push(1);if(r>0&&from!==0)opts.push(0);if(r<n-1&&from!==2)opts.push(2);if(c===n-1)opts=r===mid?[1]:[r<mid?2:0];var to=opts[Math.floor(Math.random()*opts.length)];if(path.length>n*3)to=c===n-1?(r<mid?2:r>mid?0:1):1;
+      var straight=(from+2)%4===to;tiles[r*n+c].s=straight?[1,3]:[0,1];var want=[from,to];for(var k=0;k<4;k++){var ss=tiles[r*n+c].s.map(function(s){return(s+k)%4});if(ss.indexOf(want[0])>=0&&ss.indexOf(want[1])>=0){tiles[r*n+c].sol=k;break}}
+      path.push(r*n+c);M.dbg=tiles;if(to===1){c++;from=3;if(c>=n)break}else if(to===0){r--;from=2}else{r++;from=0}}
+    tiles.forEach(function(t){t.r=Math.floor(Math.random()*4)});if(ok())tiles[path[0]].r=(tiles[path[0]].r+1)%4;draw();el=0;lim=[30000,26000,22000][M.h]/(M.hot?1.15:1);live=true}
+  function ok(){var seen={},q=[[mid,0,3]];while(q.length){var x=q.shift(),r=x[0],c=x[1],from=x[2];if(r<0||r>=n||c<0)continue;if(c>=n)return r===mid&&from===3;var t=tiles[r*n+c],s=sides(t);if(s.indexOf(from)<0)continue;var k=r+','+c;if(seen[k])continue;seen[k]=1;s.forEach(function(d){if(d===from)return;q.push(d===0?[r-1,c,2]:d===1?[r,c+1,3]:d===2?[r+1,c,0]:[r,c-1,1])})}return false}
+  function draw(){G.innerHTML=tiles.map(function(t,i){var s=sides(t),seg=function(d){var x2=[28,56,28,0][d],y2=[0,28,56,28][d];return'<line x1="28" y1="28" x2="'+x2+'" y2="'+y2+'" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/>'};return'<button class="b" data-i="'+i+'" style="width:56px;height:56px;padding:0"><svg viewBox="0 0 56 56" width="52" height="52">'+s.map(seg).join('')+'</svg></button>'}).join('');
+    G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var t=tiles[+b.dataset.i];t.r=(t.r+1)%4;sfx('tick',.3);draw();if(ok()){E.style.color='#22d3ee';res(el<=lim*.5?'perfect':'good')}}})}
+  function res(q){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(G);mgHit(q,p[0],p[1],'#22d3ee');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(function(){E.style.color='#52525b';round()},700);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' circuits closed of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Mix the Essence: match a color with three sliders.
+ mix:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;gap:18px;justify-content:center"><div style="text-align:center"><div class="mt1" style="width:70px;height:90px;border-radius:0 0 30px 30px;border:3px solid #fbbf24"></div><small>Wanted</small></div><div style="text-align:center"><div class="mt2" style="width:70px;height:90px;border-radius:0 0 30px 30px;border:3px solid #52525b"></div><small>Yours</small></div></div><div style="width:min(300px,92%);margin:8px auto">'+['r','g','b'].map(function(k){var c={r:'#ef4444',g:'#22c55e',b:'#3b82f6'}[k];return'<label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:800;color:'+c+'"><span style="display:inline-flex;align-items:center;gap:5px;width:78px;flex:0 0 78px"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+c+'"></i>'+{r:'Red',g:'Green',b:'Blue'}[k]+'</span><input class="mx'+k+'" type="range" min="0" max="255" value="128" style="flex:1;width:auto;accent-color:'+c+'"></label>'}).join('')+'</div><div style="text-align:center"><button class="b gd mxl">Lock</button></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:8px auto"><i style="display:block;height:100%;background:#f472b6;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var T1=A.querySelector('.mt1'),T2=A.querySelector('.mt2'),R=A.querySelector('.mxr'),Gs=A.querySelector('.mxg'),Bs=A.querySelector('.mxb'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=1,hits=[],sc=0,tg=[0,0,0],el=0,lim=0,live=false;
+  function round(){tg=[0,0,0].map(function(){return 30+Math.floor(Math.random()*200)});T1.style.background='rgb('+tg.join(',')+')';R.value=Gs.value=Bs.value=128;el=0;lim=20000/(M.hot?1.15:1);live=true}
+  function res(){if(!live||M.done)return;live=false;var d=Math.hypot(R.value-tg[0],Gs.value-tg[1],Bs.value-tg[2]),q=d<=[28,22,16][M.h]?'perfect':d<=[60,48,38][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(T2);mgHit(q,p[0],p[1]-40,'#f472b6');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits[0]==='perfect'?'A perfect mixture':hits[0]==='good'?'A close mixture':'The mixture was off'])}
+  A.querySelector('.mxl').onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){T2.style.background='rgb('+R.value+','+Gs.value+','+Bs.value+')';if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res()});
+ },
+ // Trace the Glyph: draw a shape in one stroke.
+ trace:function(M,A){
+  var GL=[[[40,130],[160,30],[280,130]],[[40,40],[280,40],[40,130],[280,130]],[[160,20],[260,80],[160,140],[60,80],[160,20]],[[50,130],[50,30],[160,90],[270,30],[270,130]],[[40,80],[120,30],[200,130],[280,80]],[[60,40],[260,40],[260,130],[60,130],[60,60]]];
+  A.innerHTML='<div class="mgcombo"></div><svg class="tg3" viewBox="0 0 320 160" style="width:min(340px,94%);display:block;margin:0 auto;background:radial-gradient(circle,#2e1065,#09090b);border-radius:12px;touch-action:none"><polyline class="gl" fill="none" stroke="rgba(232,121,249,.45)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle class="g0" r="10" fill="#fbbf24"/><polyline class="ink" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/></svg><div class="rbeats"></div>';
+  var S=A.querySelector('.tg3'),Gl=A.querySelector('.gl'),G0=A.querySelector('.g0'),Ink=A.querySelector('.ink'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,g=null,pts=[],on=false,tol=[11,8,6][M.h],el=0,lim=6000,t0=0,order=GL.slice().sort(function(){return Math.random()-.5});
+  function pt(e){var r=S.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*160/r.height]}
+  function dseg(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+  function dist(p){var m=1e9;for(var i=0;i<g.length-1;i++)m=Math.min(m,dseg(p,g[i],g[i+1]));return m}
+  function round(){g=order[hits.length%order.length];Gl.setAttribute('points',g.map(function(p){return p.join(',')}).join(' '));G0.setAttribute('cx',g[0][0]);G0.setAttribute('cy',g[0][1]);Ink.setAttribute('points','')}
+  S.onpointerdown=function(e){if(M.done)return;var p=pt(e);if(Math.hypot(p[0]-g[0][0],p[1]-g[0][1])>26)return;e.preventDefault();on=true;pts=[p];t0=performance.now();try{S.setPointerCapture(e.pointerId)}catch(x){}};
+  S.onpointermove=function(e){if(!on)return;pts.push(pt(e));Ink.setAttribute('points',pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0)}).join(' '))};
+  S.onpointerup=function(){if(!on||M.done)return;on=false;var sum=pts.reduce(function(a,p){return a+dist(p)},0),avg=sum/Math.max(1,pts.length),good=pts.filter(function(p){return dist(p)<=tol}).length,f=pts.length>4?good/pts.length:0,cov=g.filter(function(v){return pts.some(function(p){return Math.hypot(p[0]-v[0],p[1]-v[1])<=tol*1.8})}).length/g.length,dur=performance.now()-t0,q=cov<1?'miss':f>=.94&&avg<=tol*.45&&dur<=3000?'perfect':f>=.72?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var c=centerOf(S);mgHit(q,c[0],c[1]-40,'#e879f9');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,450);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' clean glyphs of '+N])};
+  round();mgBeats(B,hits,N);
+ },
+ // Stack the Layers: drop sliding layers onto the stack; overhang is cut away.
+ stack:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="stk" style="position:relative;height:180px;width:min(320px,92%);margin:0 auto;border-bottom:3px solid #52525b;cursor:pointer;touch-action:manipulation"></div><div class="rbeats"></div>';
+  var box=A.querySelector('.stk'),B=A.querySelector('.rbeats'),N=6,hits=[],sc=0,w=64,left=18,cur=null,x=0,dir=1,spd=(.05+M.h*.025)*(M.hot?1.2:1),H=24;
+  function layer(l,wd,i,col){var d=document.createElement('div');d.style.cssText='position:absolute;height:'+(H-3)+'px;bottom:'+(i*H)+'px;left:'+l+'%;width:'+wd+'%;background:'+col+';border-radius:3px';box.appendChild(d);return d}
+  layer(left,w,0,'#93939c');
+  function spawn(){x=Math.random()<.5?0:100-w;dir=x?-1:1;cur=layer(x,w,hits.length+1,'#f97316')}
+  function drop(){if(M.done||!cur)return;var ov=Math.max(0,Math.min(x+w,left+w)-Math.max(x,left)),f=ov/w,q=f>=.92?'perfect':f>=.6?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;
+    if(ov>0){var nl=Math.max(x,left);cur.style.left=nl+'%';cur.style.width=ov+'%';cur.style.background=q==='perfect'?'#fbbf24':'#fb923c';left=nl;w=Math.max(10,ov)}else cur.style.opacity=.2;
+    var p=centerOf(cur);mgHit(q,p[0],p[1]-14,'#fbbf24');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);cur=null;
+    if(hits.length<N){spd*=1.07;mgLater(spawn,260)}else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect layers of '+N])}
+  box.onpointerdown=function(e){e.preventDefault();drop()};M.key=function(t){if(t==='keydown')drop()};
+  spawn();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!cur)return;x+=dir*spd*dt;if(x<=0){x=0;dir=1}if(x>=100-w){x=100-w;dir=-1}cur.style.left=x+'%'});
+ },
+ // Read the Sparks: count a brief flash of sparks.
+ count:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="spk" style="position:relative;height:170px;width:min(320px,92%);margin:0 auto;background:#0c0a09;border-radius:12px;border:1px solid #3f3f46;overflow:hidden"></div><div class="opts" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0;min-height:44px"></div><div class="rbeats"></div>';
+  var box=A.querySelector('.spk'),O=A.querySelector('.opts'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,k=0,live=false;
+  function round(){live=false;O.innerHTML='<span class="hint" style="margin:0">Count the sparks...</span>';box.innerHTML='';k=3+Math.floor(Math.random()*(4+M.h*2));
+    for(var i=0;i<k;i++){var s=document.createElement('i');s.style.cssText='position:absolute;width:10px;height:10px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #f97316;left:'+(4+Math.random()*90)+'%;top:'+(6+Math.random()*84)+'%';box.appendChild(s)}sfx('tick');
+    mgLater(function(){box.innerHTML='';var lo=Math.max(1,k-2-Math.floor(Math.random()*2)),c=[];for(var v=lo;v<lo+5;v++)c.push(v);live=true;
+      O.innerHTML=c.map(function(v){return'<button class="b sm" data-v="'+v+'" style="min-width:46px">'+v+'</button>'}).join('');
+      O.querySelectorAll('button').forEach(function(b){b.onclick=function(){pick(+b.dataset.v,b)}})},[1000,750,560][M.h]/(M.hot?1.2:1))}
+  function pick(v,b){if(M.done||!live)return;live=false;var d=Math.abs(v-k),q=d===0?'perfect':d===1?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(b);mgHit(q,p[0],p[1]-20,'#fbbf24');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    O.innerHTML='<span class="hint" style="margin:0">There were '+k+'.</span>';if(hits.length<N)mgLater(round,700);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' exact of '+N])}
+  round();mgBeats(B,hits,N);
+ },
+ // Strike Pattern: tap a shown pattern of arrows, fast.
+ combo:function(M,A){
+  var AR=['←','↑','→','↓'];
+  A.innerHTML='<div class="mgcombo"></div><div class="pat" style="font-size:2rem;letter-spacing:10px;text-align:center;min-height:52px;margin:6px 0"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:0 auto 10px"><i style="display:block;height:100%;background:#f97316;border-radius:4px;width:100%"></i></div><div class="pad" style="display:flex;gap:8px;justify-content:center">'+AR.map(function(a,i){return'<button class="b" data-i="'+i+'" style="font-size:1.4rem;min-width:56px;min-height:52px">'+a+'</button>'}).join('')+'</div><div class="rbeats"></div>';
+  var P=A.querySelector('.pat'),T=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,seq=[],at=0,lim=0,el=0,live=false;
+  function show(){P.innerHTML=seq.map(function(a,i){return'<span style="color:'+(i<at?'#34d399':'#fde68a')+'">'+AR[a]+'</span>'}).join('')}
+  function round(){seq=[];var n=4+M.h+hits.length;for(var i=0;i<n;i++)seq.push(Math.floor(Math.random()*4));at=0;el=0;lim=[5200,4300,3500][M.h]/(M.hot?1.2:1);live=true;show()}
+  function done(q){live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(P);mgHit(q,p[0],p[1],'#fbbf24');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.6);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' clean patterns of '+N])}
+  function press(i){if(!live||M.done)return;var bt=A.querySelector('.pad button[data-i="'+i+'"]');if(bt){bt.style.transform='scale(.9)';setTimeout(function(){bt.style.transform=''},90)}if(i===seq[at]){at++;sfx('tick',.5);show();if(at>=seq.length)done(el<=lim*.55?'perfect':'good')}else done('miss')}
+  A.querySelectorAll('.pad button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();press(+b.dataset.i)}});
+  var KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};function kd(e){if(M.done||!document.body.contains(A)){document.removeEventListener('keydown',kd);return}var i=KEYS[e.key];if(i==null)return;e.preventDefault();if(!e.repeat)press(i)}document.addEventListener('keydown',kd);
+  round();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!live)return;el+=dt;T.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)done('miss')});
+ },
+ // Read the Wind: aim against the wind before loosing.
+ wind:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="width:min(320px,92%);margin:0 auto"><div class="fl" style="margin:0">Wind</div><div style="position:relative;height:16px;background:#27272a;border-radius:8px"><i style="position:absolute;left:50%;top:-3px;width:2px;height:22px;background:#93939c"></i><b class="wv" style="position:absolute;top:2px;height:12px;background:#a3e635;border-radius:6px"></b></div><div class="fl" style="margin:10px 0 0">Your aim</div><input class="aim" type="range" min="-100" max="100" value="0" style="width:100%"><div style="text-align:center;margin-top:8px"><button class="b gd lo">Loose</button></div></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
+  var W=A.querySelector('.wv'),S=A.querySelector('.aim'),L=A.querySelector('.lo'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,wind=0,base=0,t=0,el=0,lim=0,live=false;
+  function draw(){var a=Math.min(50,50+wind/2),b=Math.max(50,50+wind/2);W.style.left=a+'%';W.style.width=(b-a)+'%'}
+  function round(){base=(Math.random()<.5?-1:1)*(20+Math.random()*75);wind=base;S.value=0;t=Math.random()*9;el=0;lim=5000/(M.hot?1.15:1);live=true;draw()}
+  function loose(){if(!live||M.done)return;live=false;var err=Math.abs(+S.value+wind),q=err<=[10,8,6][M.h]?'perfect':err<=[26,21,16][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(L);mgHit(q,p[0],p[1]-30,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(round,650);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' true shots of '+N])}
+  L.onclick=loose;M.key=function(k){if(k==='keydown')loose()};
+  round();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';t+=dt/700;wind=Math.max(-100,Math.min(100,base+Math.sin(t)*(4+M.h*5)));draw();if(el>=lim){live=false;hits.push('miss');mgBeats(B,hits,N);sfx('fail');if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,['the wind won'])}});
+ },
+ // Target Gallery: tap gold targets fast; leave red ones.
+ gallery:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="gal" style="position:relative;height:190px;width:min(330px,94%);margin:0 auto;background:#1c1917;border-radius:12px;border:1px solid #3f3f46;overflow:hidden;touch-action:manipulation"></div><div class="hint gs" style="text-align:center"></div>';
+  var G=A.querySelector('.gal'),S=A.querySelector('.gs'),N=10,n=0,sc=0,got=0,bad=0,cur=null,t0=0,win=[1150,900,700][M.h]/(M.hot?1.2:1);
+  function next(){if(M.done)return;if(n>=N){mgEnd(Math.max(0,sc),N*2,[got+' hit'+(bad?', '+bad+' red tapped':'')]);return}n++;var red=M.h>0&&Math.random()<.25,d=document.createElement('button');
+    d.style.cssText='position:absolute;width:44px;height:44px;border-radius:50%;border:4px solid '+(red?'#ef4444':'#fbbf24')+';background:radial-gradient(circle,'+(red?'#ef4444':'#fbbf24')+' 0 22%,#1c1917 23% 45%,'+(red?'#7f1d1d':'#a16207')+' 46%);left:'+(4+Math.random()*80)+'%;top:'+(5+Math.random()*70)+'%;padding:0;cursor:pointer';
+    G.appendChild(d);cur={d:d,red:red};t0=performance.now();
+    d.onpointerdown=function(e){e.preventDefault();if(M.done||!cur||cur.d!==d)return;var dt=performance.now()-t0,p=centerOf(d);cur=null;d.remove();
+      if(red){bad++;sc-=1;mgHit('miss',p[0],p[1],'#ef4444');sfx('fail')}else{var q=dt<=win*.45?'perfect':'good';got++;sc+=q==='perfect'?2:1;mgHit(q,p[0],p[1],'#fbbf24');sfx('clang',q==='perfect'?1:.5)}
+      S.textContent='Target '+n+' of '+N;mgLater(next,260)};
+    mgLater(function(){if(cur&&cur.d===d){cur=null;d.remove();if(!red){var p=centerOf(G);mgFloat('MISS',p[0],p[1],'#f87171')}S.textContent='Target '+n+' of '+N;next()}},win)}
+  S.textContent='Target 1 of '+N;mgLater(next,400);
+ },
+ // Quick Loose: react to the signal, not before.
+ nock:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="text-align:center"><button class="b nk" style="min-width:200px;min-height:110px;font-size:1.6rem;font-weight:800">Wait...</button></div><div class="rbeats"></div>';
+  var K=A.querySelector('.nk'),B=A.querySelector('.rbeats'),N=5,hits=[],sc=0,go=false,armed=false,t0=0,tm=null,ms=[];
+  function round(){go=false;armed=true;K.textContent='Wait...';K.style.background='';var delay=900+Math.random()*2200;tm=delay;mgLater(function(){if(!armed)return;go=true;t0=performance.now();K.textContent='LOOSE!';K.style.background='#facc15';K.style.color='#1c1917';sfx('clang',.7);
+      mgLater(function(){if(go&&armed){res('miss','too slow')}},[1100,900,750][M.h])},delay)}
+  function res(q,why){armed=false;go=false;K.style.background='';K.style.color='';K.textContent=why;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(K);mgHit(q,p[0],p[1]-50,'#facc15');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(round,800);else mgEnd(sc,N*2,[ms.length?'best '+Math.min.apply(null,ms)+' ms':'no clean shots'])}
+  function tap(){if(M.done||!armed)return;if(!go){res('miss','Too early!');return}var dt=Math.round(performance.now()-t0);ms.push(dt);var lim=[420,360,310][M.h]/(M.hot?1.1:1);res(dt<=lim?'perfect':dt<=lim*1.7?'good':'miss',dt+' ms')}
+  K.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(k){if(k==='keydown')tap()};
+  round();mgBeats(B,hits,N);
+ },
+ // Pattern Weave: rebuild a briefly shown pattern of links.
+ weave:function(M,A){
+  var n=M.h>=2?4:3;
+  A.innerHTML='<div class="mgcombo"></div><div class="wg" style="display:grid;grid-template-columns:repeat('+n+',52px);gap:6px;justify-content:center"></div><div style="text-align:center;margin:10px 0"><button class="b gd wd">Done</button></div><div class="rbeats"></div>';
+  var G=A.querySelector('.wg'),D=A.querySelector('.wd'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,pat=[],sel=[],live=false,cells=[];
+  for(var i=0;i<n*n;i++){var c=document.createElement('button');c.style.cssText='width:52px;height:52px;border-radius:10px;border:2px solid #52525b;background:#18181b;padding:0';c.dataset.i=i;G.appendChild(c);cells.push(c)}
+  function paint(set,col){cells.forEach(function(c,i){c.style.background=set.indexOf(i)>=0?col:'#18181b'})}
+  function round(){live=false;sel=[];pat=[];var k=4+M.h+hits.length;while(pat.length<k){var r=Math.floor(Math.random()*n*n);if(pat.indexOf(r)<0)pat.push(r)}paint(pat,'#cbd5e1');sfx('tick');
+    mgLater(function(){paint([],'');live=true},[1700,1350,1100][M.h]/(M.hot?1.2:1))}
+  cells.forEach(function(c){c.onpointerdown=function(e){e.preventDefault();if(!live)return;var i=+c.dataset.i,j=sel.indexOf(i);if(j>=0)sel.splice(j,1);else sel.push(i);paint(sel,'#a1a1aa');sfx('tick',.4)}});
+  D.onclick=function(){if(!live||M.done)return;live=false;var wrong=pat.filter(function(i){return sel.indexOf(i)<0}).length+sel.filter(function(i){return pat.indexOf(i)<0}).length,q=wrong===0?'perfect':wrong<=1?'good':'miss';
+    paint(pat,q==='miss'?'#f87171':'#34d399');hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(G);mgHit(q,p[0],p[1],'#cbd5e1');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(round,900);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect weaves of '+N])};
+  round();mgBeats(B,hits,N);
+ },
+ // Hold the Line: block blows from the left or right as they reach the shield.
+ block:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="hl" style="position:relative;height:60px;width:min(330px,94%);margin:0 auto;background:#1c1917;border-radius:10px;border:1px solid #3f3f46;overflow:hidden"><i style="position:absolute;left:calc(50% - 14px);top:8px;width:28px;height:44px;background:#94a3b8;border-radius:6px 6px 14px 14px"></i><i style="position:absolute;left:calc(50% - 58px);top:0;width:40px;height:100%;background:rgba(251,191,36,.18)"></i><i style="position:absolute;left:calc(50% + 18px);top:0;width:40px;height:100%;background:rgba(251,191,36,.18)"></i><b class="bl" style="position:absolute;top:22px;width:22px;height:16px;border-radius:8px;background:#ef4444;display:none"></b></div><div style="display:flex;gap:12px;justify-content:center;margin:12px 0"><button class="b bL" style="min-width:110px;min-height:50px">◀ Left</button><button class="b bR" style="min-width:110px;min-height:50px">Right ▶</button></div><div class="rbeats"></div>';
+  var Ln=A.querySelector('.hl'),Bl=A.querySelector('.bl'),B=A.querySelector('.rbeats'),N=8,hits=[],sc=0,side=0,pos=0,spd=0,live=false;
+  function round(){side=Math.random()<.5?-1:1;pos=0;spd=(.055+M.h*.02)*(M.hot?1.2:1)*(1+hits.length*.06);live=true;Bl.style.display='block';draw()}
+  function draw(){var w=Ln.clientWidth,c=w/2,x=side<0?pos/100*(c-14):w-pos/100*(c-14)-22;Bl.style.left=x+'px'}
+  function res(q){live=false;Bl.style.display='none';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Ln);mgHit(q,p[0]+side*70,p[1]-20,'#94a3b8');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.6);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(round,350+Math.random()*350);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' clean blocks of '+N])}
+  function tap(s){if(!live||M.done)return;if(s!==side||pos<62){res('miss');return}res(pos>=80?'perfect':'good')}
+  A.querySelector('.bL').onpointerdown=function(e){e.preventDefault();tap(-1)};A.querySelector('.bR').onpointerdown=function(e){e.preventDefault();tap(1)};
+  round();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!live)return;pos+=spd*dt;draw();if(pos>=100)res('miss')});
+ },
+ // Tighten the Straps: keep three slipping gauges inside the band.
+ strap:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="sg" style="display:flex;gap:18px;justify-content:center"></div><div class="mgt" style="text-align:center;margin-top:8px"></div>';
+  var G=A.querySelector('.sg'),T=A.querySelector('.mgt'),v=[60,60,60],r=[],bars=[],inT=0,tot=0,dur=9000,el=0,lo=40,hi=[85,80,76][M.h];
+  for(var i=0;i<3;i++){r.push((.006+Math.random()*.006+M.h*.003)*(M.hot?1.2:1));var d=document.createElement('button');d.style.cssText='position:relative;width:54px;height:170px;border-radius:10px;border:2px solid #52525b;background:#18181b;padding:0;overflow:hidden';
+    d.innerHTML='<i style="position:absolute;left:0;right:0;bottom:'+lo+'%;height:'+(hi-lo)+'%;background:rgba(251,191,36,.18);border-top:2px solid #fbbf24;border-bottom:2px solid #fbbf24"></i><b style="position:absolute;left:8px;right:8px;bottom:0;background:#d6d3d1;border-radius:6px"></b>';
+    (function(k){d.onpointerdown=function(e){e.preventDefault();if(M.done)return;v[k]=Math.min(100,v[k]+18);sfx('tick',.4)}})(i);G.appendChild(d);bars.push(d.querySelector('b'))}
+  mgLoop(function(dt){el+=dt;for(var i=0;i<3;i++){v[i]=Math.max(0,v[i]-r[i]*dt*(1+Math.sin(el/900+i)*.4));bars[i].style.height=v[i]+'%';bars[i].style.background=v[i]>=lo&&v[i]<=hi?'#d6d3d1':'#f87171';tot+=dt;if(v[i]>=lo&&v[i]<=hi)inT+=dt}
+    T.textContent=Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)mgEnd(inT,tot,[Math.round(inT/tot*100)+'% of the time in the band'])});
+ },
+ // Sigil Match: find the glowing sigil's twin.
+ sigil:function(M,A){
+  var R='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.split('');
+  A.innerHTML='<div class="mgcombo"></div><div class="sgt" style="font-size:2.6rem;text-align:center;color:#e9d5ff;text-shadow:0 0 18px #a855f7;min-height:60px"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 10px"><i style="display:block;height:100%;background:#c084fc;border-radius:4px;width:100%"></i></div><div class="sg" style="display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center"></div><div class="rbeats"></div>';
+  var Tg=A.querySelector('.sgt'),Tm=A.querySelector('.tmr i'),G=A.querySelector('.sg'),B=A.querySelector('.rbeats'),N=6,hits=[],sc=0,ans='',el=0,lim=0,live=false;
+  function round(){var pool=R.slice().sort(function(){return Math.random()-.5}).slice(0,6);ans=pool[Math.floor(Math.random()*6)];Tg.textContent=ans;el=0;lim=[2600,2000,1500][M.h]/(M.hot?1.2:1);live=true;
+    G.innerHTML=pool.map(function(s){return'<button class="b" style="font-size:1.8rem;min-height:60px" data-s="'+s+'">'+s+'</button>'}).join('');
+    G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;res(b.dataset.s===ans?(el<=lim*.5?'perfect':'good'):'miss',b)}})}
+  function res(q,b){live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(b||Tg);mgHit(q,p[0],p[1]-20,'#c084fc');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(round,450);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' swift matches of '+N])}
+  round();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Constellation: remember where the numbered stars were.
+ stars:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="sk" style="position:relative;height:200px;width:min(330px,94%);margin:0 auto;background:radial-gradient(circle at 50% 40%,#1e1b4b,#09090b);border-radius:12px;border:1px solid #3f3f46"></div><div class="hint cs" style="text-align:center"></div>';
+  var K=A.querySelector('.sk'),S=A.querySelector('.cs'),R=2,r=0,sc=0,n=4+M.h,at=0,live=false,max=0,stars=[];
+  function round(){K.innerHTML='';stars=[];at=0;live=false;var pts=[];while(pts.length<n){var x=6+Math.random()*82,y=8+Math.random()*78;if(pts.every(function(p){return Math.abs(p[0]-x)>14||Math.abs(p[1]-y)>16}))pts.push([x,y])}
+    pts.forEach(function(p,i){var b=document.createElement('button');b.style.cssText='position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:34px;height:34px;border-radius:50%;border:none;background:radial-gradient(circle,#fff 0 18%,rgba(165,180,252,.6) 30%,transparent 70%);color:#1e1b4b;font-weight:800;padding:0';b.textContent=i+1;
+      b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var c=centerOf(b);if(i===at){at++;sc++;b.style.background='radial-gradient(circle,#fde68a 0 30%,transparent 70%)';mgHit('good',c[0],c[1]-18,'#a5b4fc');sfx('chime',.5);if(at>=n)end()}else{mgHit('miss',c[0],c[1]-18,'#f87171');sfx('fail');end()}};K.appendChild(b);stars.push(b)});
+    max+=n;S.textContent='Remember the order...';mgLater(function(){stars.forEach(function(b){b.textContent=''});live=true;S.textContent='Tap the stars in order'},[1700,1350,1100][M.h]/(M.hot?1.2:1))}
+  function end(){live=false;r++;if(r<R){n++;mgLater(round,800)}else mgEnd(sc,max,[sc+' of '+max+' stars in order'])}
+  round();
+ },
+ // Hold Focus: keep the pointer on the drifting spark.
+ focus:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="fz" style="position:relative;height:220px;width:min(330px,94%);margin:0 auto;background:radial-gradient(circle,#2e1065,#09090b 75%);border-radius:50%;touch-action:none;cursor:crosshair"><b class="sp" style="position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle,#fff,#e879f9 45%,transparent 70%);box-shadow:0 0 18px #e879f9"></b><i class="rg" style="position:absolute;border:2px dashed rgba(232,121,249,.5);border-radius:50%"></i></div><div class="mgt" style="text-align:center;margin-top:8px"></div>';
+  var Z=A.querySelector('.fz'),Sp=A.querySelector('.sp'),Rg=A.querySelector('.rg'),T=A.querySelector('.mgt'),x=.5,y=.5,vx=0,vy=0,px=-9,py=-9,down=false,inT=0,tot=0,el=0,dur=8000,rad=[36,28,22][M.h],sp=(.00006+M.h*.00003)*(M.hot?1.2:1);
+  function at(e){var b=Z.getBoundingClientRect();px=e.clientX-b.left;py=e.clientY-b.top}
+  Z.onpointerdown=function(e){e.preventDefault();down=true;at(e);try{Z.setPointerCapture(e.pointerId)}catch(x){}};Z.onpointermove=function(e){if(e.pointerType==='mouse'||down)at(e)};Z.onpointerup=function(e){if(e.pointerType!=='mouse'){down=false;px=py=-999}};Z.onpointerleave=function(e){if(e.pointerType==='mouse'){px=py=-999}};
+  mgLoop(function(dt){el+=dt;vx+=(Math.random()-.5)*sp*dt;vy+=(Math.random()-.5)*sp*dt;vx*=.985;vy*=.985;x+=vx*dt;y+=vy*dt;var dx=x-.5,dy=y-.5,dd=Math.sqrt(dx*dx+dy*dy);if(dd>.4){x=.5+dx/dd*.4;y=.5+dy/dd*.4;vx*=-.6;vy*=-.6}
+    var w=Z.clientWidth,h=Z.clientHeight,sx=x*w,sy=y*h;Sp.style.left=sx+'px';Sp.style.top=sy+'px';Rg.style.left=(sx-rad)+'px';Rg.style.top=(sy-rad)+'px';Rg.style.width=Rg.style.height=(rad*2)+'px';
+    var on=Math.hypot(px-sx,py-sy)<=rad;tot+=dt;if(on)inT+=dt;Rg.style.borderColor=on?'#fde68a':'rgba(232,121,249,.5)';T.textContent=Math.max(0,Math.ceil((dur-el)/1000))+'s';
+    if(el>=dur)mgEnd(inT,tot,[Math.round(inT/tot*100)+'% of the time on the spark'])});
+ },
+ // Hammer: five strikes on a moving spark; the blade heats with every good blow.
+ hammer:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="anvs" viewBox="0 0 300 112"><path d="M60 74 h180 l-12 14 h-156z" fill="#3f3f46"/><path d="M110 88 h80 l-14 22 h-52z" fill="#27272a"/><path d="M240 74 q30 2 44 -8 l-44 22z" fill="#3f3f46"/><rect class="bl" x="72" y="62" width="156" height="12" rx="6" fill="#7c2d12"/><g class="ham"><line x1="150" y1="44" x2="262" y2="104" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><rect x="122" y="30" width="54" height="26" rx="4" fill="#93939c" transform="rotate(28 149 43)"/></g></svg><div class="rbar"><div class="rz"></div><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
+  var bar=A.querySelector('.rbar'),Z=A.querySelector('.rz'),Z2=A.querySelector('.rz2'),K=A.querySelector('.rm'),B=A.querySelector('.rbeats'),ham=A.querySelector('.ham'),bl=A.querySelector('.bl');
+  var N=5,w=[18,13,9][M.h],spd=(.06+M.h*.016)*(M.hot?1.2:1),pos=0,dir=1,c=0,hits=[],sc=0,drift=M.h?(Math.random()<.5?-1:1)*.004*M.h:0,heat=0;
+  function place(){c=w/2+4+Math.random()*(92-w);draw()}
+  function draw(){Z.style.left=(c-w/2)+'%';Z.style.width=w+'%';Z2.style.left=(c-w*.2)+'%';Z2.style.width=(w*.4)+'%'}
+  place();mgBeats(B,hits,N);
+  mgLoop(function(dt){pos+=dir*spd*dt;if(pos>=100){pos=100;dir=-1}if(pos<=0){pos=0;dir=1}K.style.left=pos+'%';if(drift){c+=drift*dt;if(c<w/2+4||c>96-w/2)drift=-drift;draw()}});
+  function hit(){if(M.done)return;var d=Math.abs(pos-c),q=d<=w*.2?'perfect':d<=w/2?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;
+    ham.classList.add('hit');setTimeout(function(){ham.classList.remove('hit')},120);
+    heat=Math.min(1,heat+(q==='perfect'?.22:q==='good'?.12:0));bl.setAttribute('fill',heatCol(78-heat*70));
+    var p=centerOf(bl);sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgHit(q,p[0],p[1]-10,'#fbbf24');mgBeats(B,hits,N);
+    if(hits.length<N){place();spd*=1.08}else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  bar.onpointerdown=function(e){e.preventDefault();hit()};A.querySelector('.anvs').onpointerdown=function(e){e.preventDefault();hit()};M.key=function(t){if(t==='keydown')hit()};
+ },
+ // Bellows: hold to pump; the fire roars or chokes; gusts shove the heat around.
+ bellows:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div class="fire"><div class="coal"></div><i></i></div><div class="belf"><div class="band"></div><div class="heat"></div></div><button class="belb">Hold to pump</button>';
+  var band=A.querySelector('.band'),heat=A.querySelector('.heat'),btn=A.querySelector('.belb'),fire=A.querySelector('.fire'),fl=fire.querySelector('i');
+  var bw=[24,18,13][M.h],lo=46+Math.random()*(42-bw),hi=lo+bw,T=8000/(M.hot?1.15:1),need=T*.6,v=20,on=false,inT=0,gv=0,wasIn=false;
+  band.style.left=lo+'%';band.style.width=bw+'%';
+  function set(x){if(on===x)return;on=x;btn.classList.toggle('on',x);if(x)sfx('hiss',.5)}
+  btn.onpointerdown=function(e){e.preventDefault();set(true)};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){set(false)};
+  M.key=function(t){set(t==='keydown')};
+  function gust(){var s=Math.random()<.5?-1:1;gv=s*(.05+M.h*.02);var p=centerOf(heat.parentNode);mgFloat(s>0?'GUST! ↑':'DRAUGHT! ↓',p[0],p[1]-20,s>0?'#fdba74':'#93c5fd');sfx('hiss',.3);mgLater(gust,1300+Math.random()*(1400-M.h*300))}
+  mgLater(gust,1200);
+  mgLoop(function(dt){gv*=Math.pow(.997,dt);v+=((on?.06:-.045)+gv*.6)*dt*(1+M.h*.15);v=clamp(v,0,100);heat.style.width=v+'%';
+    var inn=v>=lo&&v<=hi;if(inn)inT+=dt;band.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)';
+    fl.style.height=(30+v*.95)+'px';fl.style.width=(70+v*.9)+'px';fire.className='fire'+(v>hi?' over':v<lo?' cold':'');
+    if(inn&&!wasIn){var p=centerOf(band);sparks(.15,'#fbbf24',p[0],p[1])}wasIn=inn});
+  mgTimer(A.querySelector('.mgt'),T,function(){set(false);mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in the heat'])});
+ },
+ // Quench: the blade cools through its colors; plunge it at the gold mark.
+ quench:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="qs" viewBox="0 0 300 120"><rect x="40" y="70" width="220" height="48" rx="6" fill="#0c4a6e" opacity=".85"/><rect x="40" y="70" width="220" height="6" fill="#38bdf8" opacity=".6"/><g class="qb"><rect class="qbl" x="60" y="36" width="180" height="14" rx="7"/><rect x="232" y="38" width="34" height="10" rx="3" fill="#57534e"/></g></svg><div class="rbar qbar"><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
+  var bar=A.querySelector('.rbar'),Z2=A.querySelector('.rz2'),K=A.querySelector('.rm'),B=A.querySelector('.rbeats'),qb=A.querySelector('.qb'),qbl=A.querySelector('.qbl');
+  var w=[11,8,6][M.h],dur=[1800,1500,1250][M.h]/(M.hot?1.2:1),c=0,t0=0,pos=0,hits=[],sc=0,wait=false;
+  function next(){c=30+Math.random()*52;Z2.style.left=(c-w/2)+'%';Z2.style.width=w+'%';t0=performance.now();wait=false;qb.classList.remove('dip')}
+  next();mgBeats(B,hits,3);
+  function rec(q){hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;mgBeats(B,hits,3);qb.classList.add('dip');
+    var p=centerOf(qbl);setTimeout(function(){sparks(q==='miss'?.3:.7,'#e0f2fe',p[0],p[1]+40);sfx('hiss',1)},200);mgHit(q,p[0],p[1]-14,'#7dd3fc');
+    if(hits.length<3){wait=true;mgLater(next,750);dur*=.9}else mgEnd(sc,6,[hits.filter(function(x){return x==='perfect'}).length+' perfect quenches'])}
+  mgLoop(function(){if(wait)return;var p=(performance.now()-t0)/dur;if(p>=1){rec('miss');return}pos=100*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);K.style.left=pos+'%';var col=heatCol(pos);qbl.setAttribute('fill',col);qbl.style.filter='drop-shadow(0 0 '+Math.max(0,14-pos/6)+'px '+col+')'});
+  function plunge(){if(M.done||wait)return;var d=Math.abs(pos-c);rec(d<=w*.3?'perfect':d<=w*.7?'good':'miss')}
+  bar.onpointerdown=function(e){e.preventDefault();plunge()};A.querySelector('.qs').onpointerdown=function(e){e.preventDefault();plunge()};M.key=function(t){if(t==='keydown')plunge()};
+ },
+ // Steady Aim: the sight drifts, the target may move; four arrows.
+ aim:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="aimf"><div class="tgw"><div class="tg" style="width:120px;height:120px;border:2px solid #52525b"></div><div class="tg" style="width:70px;height:70px;border:2px solid #a1a1aa"></div><div class="tg" style="width:26px;height:26px;background:#dc2626;box-shadow:0 0 16px #dc2626"></div></div><svg class="arr"></svg><div class="xh"></div></div><div class="rbeats"></div>';
+  var F=A.querySelector('.aimf'),X=A.querySelector('.xh'),B=A.querySelector('.rbeats'),TW=A.querySelector('.tgw'),SV=A.querySelector('svg.arr');
+  F.insertAdjacentHTML('beforeend','<div style="position:absolute;left:12px;top:10px;font-size:.75rem;font-weight:800;letter-spacing:1px;color:#a5f3fc" class="brth">CALM: SHOOT NOW</div>');var breathEl=F.querySelector('.brth');
+  var N=4,hits=[],sc=0,t=Math.random()*9,sp=(.0011+M.h*.0004)*(M.hot?1.2:1),px=0,py=0,tx=0,ty=0,ph=Math.random()*6,rp=[16,12,9][M.h],rg=[38,30,24][M.h],tt=0;
+  mgBeats(B,hits,N);
+  mgLoop(function(dt){t+=dt*sp;tt+=dt;var W=F.clientWidth,H=F.clientHeight;
+    tx=W/2+(M.h?Math.sin(tt*.0007*M.h)*W*.16:0);ty=H/2+(M.h?Math.cos(tt*.0009*M.h)*H*.14:0);TW.style.left=tx+'px';TW.style.top=ty+'px';
+    var br=.5+.5*Math.sin(tt*(.0024+M.h*.0005)+ph),amp=.015+.33*br*br;breathEl.style.opacity=(1-br).toFixed(2);
+    px=tx+Math.sin(t*2.1+ph)*W*amp+Math.sin(t*5.3)*W*amp*.15;py=ty+Math.sin(t*3.1)*H*amp+Math.cos(t*4.7+ph)*H*amp*.18;px=clamp(px,10,W-10);py=clamp(py,10,H-10);X.style.left=px+'px';X.style.top=py+'px'});
+  function shoot(){if(M.done)return;var W=F.clientWidth,H=F.clientHeight,d=Math.hypot(px-tx,py-ty),q=d<=rp?'perfect':d<=rg?'good':'miss',x=px,y=py;
+    SV.insertAdjacentHTML('beforeend','<line x1="'+(W/2)+'" y1="'+(H+10)+'" x2="'+x+'" y2="'+y+'" stroke="#fde68a" stroke-width="2" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" from="600" to="0" dur=".14s" fill="freeze"/><animate attributeName="opacity" from="1" to=".15" begin=".3s" dur=".6s" fill="freeze"/></line>');
+    sfx('whoosh');var r=F.getBoundingClientRect();
+    setTimeout(function(){var s2=document.createElement('div');s2.className='shot';s2.style.left=x+'px';s2.style.top=y+'px';F.appendChild(s2);mgHit(q,r.left+x,r.top+y,'#fca5a5');sfx(q==='miss'?'fail':'clang',.4)},140);
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;setTimeout(function(){mgBeats(B,hits,N)},150);if(hits.length>=N)setTimeout(function(){mgEnd(sc,N*2,[hits.filter(function(x){return x!=='miss'}).length+' of '+N+' on target'])},350);else sp*=1.08}
+  F.onpointerdown=function(e){e.preventDefault();shoot()};M.key=function(t){if(t==='keydown')shoot()};
+ },
+ // Rune Memory: a warm-up round, then the full sequence.
+ runes:function(M,A){
+  var G=['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ'],L=[4,5,6][M.h],rounds=[Math.max(3,L-2),L],ri=0,seq=[],k=0,ready=false,total=0,max=rounds[0]+rounds[1],step=(M.hot?420:520)-M.h*40;
+  A.innerHTML='<div class="mgcombo"></div><div class="rnd"></div><div class="essbar" style="color:#c4b5fd">Watch…</div><div class="rgrid">'+G.map(function(g,i){return'<button data-i="'+i+'">'+g+'</button>'}).join('')+'</div>';
+  var bt=A.querySelectorAll('.rgrid button'),msg=A.querySelector('.essbar'),rnd=A.querySelector('.rnd');
+  function round(){var n=rounds[ri];seq=[];k=0;ready=false;rnd.textContent='ROUND '+(ri+1)+' OF 2 · '+n+' RUNES';msg.textContent='Watch…';
+    for(var i=0;i<n;i++){var r;do{r=Math.floor(Math.random()*9)}while(i&&r===seq[i-1]);seq.push(r)}
+    seq.forEach(function(r,i){mgLater(function(){bt[r].classList.add('lit');sfx('tick');var p=centerOf(bt[r]);sparks(.12,'#a78bfa',p[0],p[1])},500+i*(step+170));mgLater(function(){bt[r].classList.remove('lit')},500+i*(step+170)+step)});
+    mgLater(function(){ready=true;msg.textContent='Your turn: trace them'},500+n*(step+170))}
+  round();
+  bt.forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!ready||M.done)return;var i=+b.dataset.i,p=centerOf(b);
+    if(i===seq[k]){k++;total++;b.classList.add('ok');sfx('chime');mgHit('perfect',p[0],p[1]-20,'#a78bfa');setTimeout(function(){b.classList.remove('ok')},180);msg.textContent=k+' / '+seq.length;
+      if(k===seq.length){ready=false;if(ri===0){ri=1;mgFloat('ROUND CLEAR',p[0],p[1]-50,'#c4b5fd');mgLater(round,700)}else mgEnd(total,max,[total+'/'+max+' runes'])}}
+    else{b.classList.add('bad');mgHit('miss',p[0],p[1]-20);ready=false;
+      if(ri===0){ri=1;mgLater(function(){b.classList.remove('bad');round()},800)}else mgEnd(total,max,[total+'/'+max+' runes'])}}});
+ },
+ // Rivets: tap them in order; they drift on harder work; quick taps chain.
+ rivets:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="mgt"></div><div class="rivf"></div>';
+  var F=A.querySelector('.rivf'),N=[6,7,8][M.h],T=[7000,6600,6200][M.h]/(M.hot?1.15:1),k=0,pts=[],lastT=0,quick=0;
+  for(var i=0;i<N;i++){var p,tries=0;do{p=[10+Math.random()*80,14+Math.random()*72];tries++}while(tries<80&&pts.some(function(q){return Math.hypot((q.x-p[0])*1.6,q.y-p[1])<24}));pts.push({x:p[0],y:p[1],a:Math.random()*6,r:2+Math.random()*3})}
+  F.innerHTML=pts.map(function(p,i){return'<button class="riv pop" style="left:'+p.x+'%;top:'+p.y+'%;z-index:'+(N-i+1)+';animation-delay:'+(i*60)+'ms" data-i="'+i+'">'+(i+1)+'</button>'}).join('');
+  var els=F.querySelectorAll('.riv');
+  if(M.h)mgLoop(function(dt){pts.forEach(function(p,i){if(els[i].classList.contains('set'))return;p.a+=dt*.0015*M.h;els[i].style.left=(p.x+Math.cos(p.a)*p.r*M.h*.5)+'%';els[i].style.top=(p.y+Math.sin(p.a)*p.r*M.h*.7)+'%'})});
+  els.forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(M.done)return;var i=+b.dataset.i,c=centerOf(b);
+    if(i===k){k++;b.classList.add('set');b.style.zIndex=0;sfx('clang',.5);var now=performance.now();quick=now-lastT<650?quick+1:0;lastT=now;
+      mgHit('perfect',c[0],c[1]-18,'#fbbf24');if(quick>=2)mgFloat('QUICK ×'+(quick+1),c[0],c[1]+26,'#fdba74');if(k===N)mgEnd(N,N,[N+'/'+N+' rivets'])}
+    else if(i>k){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');mgHit('miss',c[0],c[1]-18)}}});
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(k,N,[k+'/'+N+' rivets'])});
+ },
+ // Essence Catch: tap the swaying motes of the right essence; golden ones count double.
+ essence:function(M,A){
+  var E=M.ess,others=ESS_ORDER.filter(function(e){return ESS[e].c!==E.c});
+  A.innerHTML='<div class="mgcombo"></div><div class="essbar">Catch <b style="color:'+E.c+'">'+esc(E.g+' '+E.n)+'</b> · gathered <b class="cn">0</b></div><div class="mgt"></div><div class="essf"></div>';
+  var F=A.querySelector('.essf'),cnt=A.querySelector('.cn'),T=8000,got=0,spawned=0,motes=[],rate=[480,420,370][M.h]/(M.hot?1.15:1),rise=[.042,.056,.07][M.h]*(M.hot?1.15:1),tt=0;
+  function spawn(){if(M.done)return;var r=Math.random(),gold=r<.08,tgt=gold||r<.52,e=tgt?null:ESS[others[Math.floor(Math.random()*others.length)]],col=gold?'#fbbf24':tgt?E.c:e.c,gl=gold?'★':tgt?E.g:e.g;
+    if(tgt)spawned+=gold?2:1;var b=document.createElement('button');b.className='mote'+(gold?' gold':'');b.textContent=gl;b.style.background='radial-gradient(circle at 35% 30%,#fff,'+col+' 60%)';b.style.boxShadow='0 0 16px '+col;
+    var m={el:b,x:8+Math.random()*84,y:106,tgt:tgt,gold:gold,ph:Math.random()*6,sw:2+Math.random()*4};F.appendChild(b);motes.push(m);
+    b.onpointerdown=function(ev){ev.preventDefault();if(M.done||m.gone)return;m.gone=true;var c=centerOf(b);b.remove();
+      if(m.tgt){got+=m.gold?2:1;mgHit('perfect',c[0],c[1],col);if(m.gold)mgFloat('+2',c[0],c[1]+22,'#fbbf24')}else{got=Math.max(0,got-1);mgHit('miss',c[0],c[1])}cnt.textContent=got};
+    mgLater(spawn,rate*(.7+Math.random()*.6))}
+  spawn();
+  mgLoop(function(dt){tt+=dt;motes.forEach(function(m){if(m.gone)return;m.y-=rise*dt*(m.gold?1.35:1);if(m.y<-8){m.gone=true;m.el.remove();if(m.tgt)M.combo=0}else{m.el.style.top=m.y+'%';m.el.style.left=(m.x+Math.sin(tt*.003+m.ph)*m.sw)+'%'}})});
+  mgTimer(A.querySelector('.mgt'),T,function(){var need=Math.max(5,Math.round(spawned*.75));mgEnd(Math.min(need,got),need,[got+' essence gathered'])});
+ },
+ // Polish: rub the grime away; on hard work, rust creeps back.
+ polish:function(M,A){
+  var C=50,D=[1,2,2][M.h]+(M.hot?1:0),T=[7000,7500,8000][M.h],cells=[],clean=0,down=false,lastI=-1,mv=0;
+  A.innerHTML='<div class="mgt"></div><div class="polf">'+Array.from({length:C},function(){return'<div class="d'+Math.min(2,D)+'"></div>'}).join('')+'</div>';
+  var F=A.querySelector('.polf'),els=F.children;for(var i=0;i<C;i++)cells.push(D);
+  function rub(x,y){if(M.done)return;if(++mv%4===0)sparks(.05,'#f8fafc',x,y);var el=document.elementFromPoint(x,y);if(!el||el.parentNode!==F)return;var i=Array.prototype.indexOf.call(els,el);if(i<0||i===lastI)return;lastI=i;
+    if(cells[i]>0){cells[i]--;el.className='d'+Math.min(2,cells[i]);if(!cells[i]){clean++;if(clean%5===0){sfx('tick');mgFloat(Math.round(clean/C*100)+'%',x,y-16,'#e2e8f0')}F.classList.toggle('shine',clean>C*.5);if(clean===C)mgEnd(C,C,['100% polished'])}}}
+  F.onpointerdown=function(e){e.preventDefault();down=true;try{F.setPointerCapture(e.pointerId)}catch(x){}rub(e.clientX,e.clientY)};
+  F.onpointermove=function(e){if(down||e.pointerType==='mouse')rub(e.clientX,e.clientY)};
+  F.onpointerup=F.onpointercancel=function(){down=false};
+  if(M.h===2)(function rust(){mgLater(function(){var ok=[];cells.forEach(function(v,i){if(!v)ok.push(i)});if(ok.length){var i=ok[Math.floor(Math.random()*ok.length)];cells[i]=1;clean--;els[i].className='d1';var c=centerOf(els[i]);mgFloat('rust!',c[0],c[1],'#fdba74');F.classList.toggle('shine',clean>C*.5)}rust()},1500)})();
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(clean,C,[Math.round(clean/C*100)+'% polished'])});
+ },
+ // Grindstone: track a wandering mark with the edge.
+ grind:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="display:flex;justify-content:center;margin:8px 0"><div class="gws" style="width:110px;height:110px;border-radius:50%;background:repeating-conic-gradient(#57534e 0 10deg,#78716c 10deg 20deg);box-shadow:inset 0 0 22px #000,0 0 0 6px #292524"></div></div><div class="gtr" style="position:relative;height:46px;border-radius:10px;background:#18181b;border:1px solid #3f3f46;touch-action:none;cursor:ew-resize"><div class="gz" style="position:absolute;top:0;bottom:0;background:rgba(251,191,36,.22);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="gk" style="position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;background:#e4e4e7;border-radius:3px;box-shadow:0 0 10px #fff"></div></div>';
+  var tr=A.querySelector('.gtr'),Z=A.querySelector('.gz'),K=A.querySelector('.gk'),wh=A.querySelector('.gws');
+  var w=[22,16,11][M.h],T=8000/(M.hot?1.15:1),need=T*.7,c=50,cv=0,x=50,hold=false,kb=false,inT=0,rot=0,sp=(.012+M.h*.006)*(M.hot?1.2:1),lastSp=0;
+  function setX(e){var r=tr.getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width*100,0,100)}
+  tr.onpointerdown=function(e){e.preventDefault();try{tr.setPointerCapture(e.pointerId)}catch(_){}setX(e)};
+  tr.onpointermove=function(e){if(e.buttons||e.pointerType==='touch')setX(e)};
+  M.key=function(t){kb=true;hold=t==='keydown'};
+  mgLoop(function(dt,t){
+    cv+=(Math.random()-.5)*sp*.16*dt;cv=clamp(cv,-sp,sp);c+=cv*dt;
+    if(c<w/2+2){c=w/2+2;cv=Math.abs(cv)}if(c>98-w/2){c=98-w/2;cv=-Math.abs(cv)}
+    if(kb)x=clamp(x+(hold?.06:-.045)*dt,0,100);
+    Z.style.left=(c-w/2)+'%';Z.style.width=w+'%';K.style.left=x+'%';
+    var inn=Math.abs(x-c)<=w/2;if(inn)inT+=dt;
+    Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)';
+    rot+=dt*(inn?.7:.25);wh.style.transform='rotate('+rot+'deg)';
+    if(inn&&t-lastSp>220){lastSp=t;var p=centerOf(wh);sparks(.08,'#fbbf24',p[0],p[1]+40)}
+  });
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% on the edge'])});
+ },
+ // Draw and release: hold to build tension, let go in the band.
+ draw:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:center;margin:4px 0"><svg viewBox="0 0 120 140" width="110" height="128"><path d="M30 10 Q 92 70 30 130" stroke="#a16207" stroke-width="7" fill="none" stroke-linecap="round"/><path class="dstr" d="M30 10 L30 130" stroke="#e4e4e7" stroke-width="2" fill="none"/></svg></div><div class="dbar" style="position:relative;height:30px;border-radius:8px;background:#18181b;border:1px solid #3f3f46;overflow:hidden"><div class="dz" style="position:absolute;top:0;bottom:0;background:rgba(251,191,36,.3);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="df" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#16a34a,#fbbf24,#ef4444);opacity:.85"></div></div><div class="rbeats"></div><button class="belb" style="width:130px;height:130px">Hold to draw</button>';
+  var Z=A.querySelector('.dz'),F=A.querySelector('.df'),S2=A.querySelector('.dstr'),B=A.querySelector('.rbeats'),btn=A.querySelector('.belb');
+  var N=4,w=[14,10,7][M.h],lo=0,v=0,on=false,wait=false,hits=[],sc=0,acc=(1+M.h*.2)*(M.hot?1.15:1);
+  function next(){lo=48+Math.random()*(40-w);Z.style.left=lo+'%';Z.style.width=w+'%';v=0;wait=false;draw()}
+  function draw(){F.style.width=v+'%';S2.setAttribute('d','M30 10 L'+(30+v*.55).toFixed(1)+' 70 L30 130')}
+  function release(snap){if(!on&&!snap)return;on=false;btn.classList.remove('on');if(wait)return;wait=true;
+    var mid=lo+w/2,q=snap?'miss':Math.abs(v-mid)<=w*.2?'perfect':(v>=lo&&v<=lo+w)?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Z);mgHit(q,p[0],p[1]-14,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(next,520);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  function press(){if(wait||M.done)return;on=true;btn.classList.add('on')}
+  btn.onpointerdown=function(e){e.preventDefault();press()};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){release(false)};
+  M.key=function(t){if(t==='keydown')press();else release(false)};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!on||wait)return;v+=(.02+v*.0011)*dt*acc;if(v>=100){v=100;draw();release(true);return}draw()});
+ },
+ // Skim the slag: tap the dark bubbles before they sink; spare the flux.
+ slag:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div class="mgcombo"></div><div class="slp" style="position:relative;height:210px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#fde047,#f97316 45%,#9a3412 92%);overflow:hidden;touch-action:manipulation;cursor:crosshair"></div><div class="sls" style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:6px">Skimmed 0</div>';
+  var P=A.querySelector('.slp'),L=A.querySelector('.sls'),T=8000/(M.hot?1.15:1),every=[650,520,420][M.h]/(M.hot?1.15:1),life=[1500,1200,950][M.h]/(M.hot?1.15:1),live=[],spawned=0,got=0,bad=0;
+  function pop(b,ok){if(b.gone)return;b.gone=true;live=live.filter(function(x){return x!==b});var p=centerOf(b.el);
+    if(b.slag&&ok){got++;mgHit(performance.now()-b.t0<life*.45?'perfect':'good',p[0],p[1]-10,'#fde68a');sfx('chime',.4)}
+    else if(!b.slag&&ok){bad++;mgHit('miss',p[0],p[1]-10);sfx('fail',.5)}
+    b.el.style.transform='scale(0)';setTimeout(function(){b.el.remove()},160);L.textContent='Skimmed '+got+(bad?' · flux lost '+bad:'')}
+  function spawn(){if(M.done)return;var slag=Math.random()<.75,el=document.createElement('div'),sz=slag?36:30;
+    el.style.cssText='position:absolute;left:'+(6+Math.random()*82)+'%;top:'+(8+Math.random()*74)+'%;width:'+sz+'px;height:'+sz+'px;border-radius:50%;transition:transform .15s;cursor:pointer;'+(slag?'background:radial-gradient(circle at 35% 35%,#52525b,#18181b);box-shadow:0 0 0 2px #0008':'background:radial-gradient(circle at 35% 35%,#fff,#fef08a);box-shadow:0 0 14px #fff');
+    var b={el:el,slag:slag,t0:performance.now()};if(slag)spawned++;live.push(b);P.appendChild(el);
+    el.onpointerdown=function(e){e.preventDefault();e.stopPropagation();pop(b,true)};
+    mgLater(function(){if(!b.gone){b.gone=true;live=live.filter(function(x){return x!==b});el.style.opacity='0';setTimeout(function(){el.remove()},200)}},life);
+    mgLater(spawn,every*(.7+Math.random()*.6))}
+  M.key=function(t){if(t==='keydown'&&live.length)pop(live[0],true)};
+  spawn();
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.max(0,got-bad),Math.max(1,spawned),[got+' of '+spawned+' skimmed'+(bad?', '+bad+' flux lost':'')])});
+ },
+ // Balance beam: keep the rolling work in the gold middle.
+ balance:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="position:relative;height:150px;display:flex;align-items:center;justify-content:center"><div class="blb" style="position:relative;width:86%;height:10px;border-radius:5px;background:#a8a29e"><div class="blz" style="position:absolute;top:-8px;height:26px;background:rgba(251,191,36,.25);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="blo" style="position:absolute;top:-24px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#94a3b8 60%,#334155)"></div></div><div style="position:absolute;bottom:22px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:30px solid #57534e"></div></div><div style="display:flex;gap:10px"><button class="b blL" style="flex:1;min-height:56px">◀ Tilt left</button><button class="b blR" style="flex:1;min-height:56px">Tilt right ▶</button></div>';
+  var beam=A.querySelector('.blb'),Z=A.querySelector('.blz'),O=A.querySelector('.blo');
+  var w=[32,24,17][M.h],T=8000/(M.hot?1.15:1),need=T*.55,x=50,v=0,tilt=0,inT=0,g=(1+M.h*.25)*(M.hot?1.15:1);
+  Z.style.left=(50-w/2)+'%';Z.style.width=w+'%';
+  function push(d){tilt=clamp(tilt+d*5,-16,16);sfx('tick',.4)}
+  A.querySelector('.blL').onpointerdown=function(e){e.preventDefault();push(-1)};A.querySelector('.blR').onpointerdown=function(e){e.preventDefault();push(1)};
+  M.key=function(t){if(t==='keydown')push(x>50?-1:1)};
+  function gust(){v+=(Math.random()<.5?-1:1)*(.007+M.h*.004)*g;var p=centerOf(beam);mgFloat('GUST!',p[0],p[1]-40,'#93c5fd');mgLater(gust,900+Math.random()*1300)}
+  mgLater(gust,1000);
+  mgLoop(function(dt){tilt*=Math.pow(.9975,dt);v+=tilt*.00007*dt*g;v*=Math.pow(.9985,dt);x+=v*dt;
+    if(x<2){x=2;v=Math.abs(v)*.4}if(x>98){x=98;v=-Math.abs(v)*.4}
+    beam.style.transform='rotate('+tilt.toFixed(1)+'deg)';O.style.left=x+'%';
+    var inn=Math.abs(x-50)<=w/2;if(inn)inT+=dt;Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)'});
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in the middle'])});
+ },
+ // Fletch: a spinning wheel with a gap; tap when the gap is at the top.
+ fletch:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:center"><svg class="fw" viewBox="0 0 200 200" width="190" height="190" style="cursor:pointer;touch-action:manipulation"><circle cx="100" cy="100" r="78" fill="none" stroke="#3f3f46" stroke-width="18"/><path class="fg" fill="none" stroke="#84cc16" stroke-width="18"/><line x1="100" y1="100" x2="100" y2="40" stroke="#a16207" stroke-width="6" stroke-linecap="round"/><polygon points="92,6 108,6 100,20" fill="#fbbf24"/></svg></div><div class="rbeats"></div>';
+  var svg=A.querySelector('.fw'),G=A.querySelector('.fg'),B=A.querySelector('.rbeats');
+  var N=4,gw=[46,34,24][M.h],ang=0,spd=0,hits=[],sc=0,wait=false;
+  function arc(a0,a1){var r=78,p=function(a){var t=(a-90)*Math.PI/180;return[100+r*Math.cos(t),100+r*Math.sin(t)]};var s=p(a0),e=p(a1);return'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A78 78 0 1 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
+  function draw(){G.setAttribute('d',arc(ang+gw/2,ang+360-gw/2))}
+  function next(){ang=Math.random()*360;spd=(Math.random()<.5?-1:1)*(.12+M.h*.05)*(M.hot?1.2:1)*(1+hits.length*.1);wait=false;draw()}
+  function tap(){if(wait||M.done)return;var d=Math.abs(((ang%360)+540)%360-180),q=d<=gw*.22?'perfect':d<=gw/2?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(svg);mgHit(q,p[0],p[1]-80,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);wait=true;
+    if(hits.length<N)mgLater(next,450);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  svg.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(t){if(t==='keydown')tap()};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(wait)return;ang=(ang+spd*dt+360)%360;draw()});
+ },
+ // Fit the plates: a sliding plate must be set down over its outline.
+ plate:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="pb" style="position:relative;height:120px;border-radius:12px;background:#1c1917;border:1px solid #3f3f46;margin:10px 0;cursor:pointer;touch-action:manipulation;overflow:hidden"><div class="po" style="position:absolute;top:30px;height:60px;border:2px dashed #fbbf24;border-radius:6px"></div><div class="pp" style="position:absolute;top:30px;height:60px;border-radius:6px;background:linear-gradient(135deg,#e4e4e7,#93939c);box-shadow:0 4px 14px #000a"></div></div><div class="rbeats"></div>';
+  var bx=A.querySelector('.pb'),O=A.querySelector('.po'),P=A.querySelector('.pp'),B=A.querySelector('.rbeats');
+  var N=4,pw=22,tol=[9,6,4][M.h],tx=0,x=0,dir=1,spd=0,hits=[],sc=0,wait=false;
+  function next(){tx=4+Math.random()*(92-pw);O.style.left=tx+'%';O.style.width=pw+'%';P.style.width=pw+'%';x=Math.random()<.5?0:100-pw;dir=x?-1:1;spd=(.05+M.h*.02)*(M.hot?1.2:1)*(1+hits.length*.12);P.style.top='30px';wait=false}
+  function tap(){if(wait||M.done)return;var d=Math.abs(x-tx),q=d<=tol*.4?'perfect':d<=tol?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(P);mgHit(q,p[0],p[1]-30,'#e4e4e7');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.6);mgBeats(B,hits,N);wait=true;
+    if(q!=='miss')P.style.left=tx+'%';
+    if(hits.length<N)mgLater(next,520);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  bx.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(t){if(t==='keydown')tap()};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(wait)return;x+=dir*spd*dt;if(x>=100-pw){x=100-pw;dir=-1}if(x<=0){x=0;dir=1}P.style.left=x+'%'});
+ },
+ // Orbit: hold to widen the orbit, release to tighten; stay in the ring.
+ orbit:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="display:flex;justify-content:center"><svg viewBox="0 0 200 200" width="200" height="200"><circle class="ob" cx="100" cy="100" r="60" fill="none" stroke="rgba(251,191,36,.3)" stroke-width="16"/><circle cx="100" cy="100" r="12" fill="#a78bfa" opacity=".8"/><circle class="om" cx="100" cy="40" r="7" fill="#fff" style="filter:drop-shadow(0 0 6px #c4b5fd)"/></svg></div><button class="belb" style="width:120px;height:120px">Hold to widen</button>';
+  var Bd=A.querySelector('.ob'),Mo=A.querySelector('.om'),btn=A.querySelector('.belb');
+  var T=8000/(M.hot?1.15:1),need=T*.6,bw=[18,14,10][M.h],bc=60,bv=0,r=40,on=false,ang=0,inT=0,g=(1+M.h*.25)*(M.hot?1.15:1);
+  Bd.setAttribute('stroke-width',bw);
+  function set(x){if(on===x)return;on=x;btn.classList.toggle('on',x)}
+  btn.onpointerdown=function(e){e.preventDefault();set(true)};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){set(false)};
+  M.key=function(t){set(t==='keydown')};
+  mgLoop(function(dt){bv+=(Math.random()-.5)*.0016*dt*g;bv=clamp(bv,-.03*g,.03*g);bc+=bv*dt;if(bc<34){bc=34;bv=Math.abs(bv)}if(bc>82){bc=82;bv=-Math.abs(bv)}Bd.setAttribute('r',bc.toFixed(1));
+    r+=(on?.045:-.04)*dt*g;r=clamp(r,16,92);ang+=dt*.004;
+    Mo.setAttribute('cx',(100+r*Math.cos(ang)).toFixed(1));Mo.setAttribute('cy',(100+r*Math.sin(ang)).toFixed(1));
+    var inn=Math.abs(r-bc)<=bw/2;if(inn)inT+=dt;Bd.setAttribute('stroke',inn?'rgba(251,191,36,.6)':'rgba(251,191,36,.25)')});
+  mgTimer(A.querySelector('.mgt'),T,function(){set(false);mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in orbit'])});
+ },
+ // Mana pour: fill three vials to their lines.
+ mana:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="mv" style="display:flex;justify-content:center;gap:22px;margin:10px 0"></div><div class="rbeats"></div><button class="belb" style="width:120px;height:120px">Hold to pour</button>';
+  var V=A.querySelector('.mv'),B=A.querySelector('.rbeats'),btn=A.querySelector('.belb');
+  var N=3,perf=[4,3,2][M.h],good=[10,8,6][M.h],tg=[],lv=[],cur=0,on=false,hits=[],sc=0,spd=(.022+M.h*.006)*(M.hot?1.2:1);
+  for(var i=0;i<N;i++){tg.push(40+Math.random()*45);lv.push(0);V.innerHTML+='<div style="position:relative;width:46px;height:150px;border:2px solid #64748b;border-top:none;border-radius:0 0 14px 14px;overflow:hidden;background:#0f172a"><div class="mf" style="position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#0284c7,#7dd3fc)"></div><div style="position:absolute;left:-2px;right:-2px;height:2px;background:#fbbf24;bottom:'+tg[i].toFixed(1)+'%"></div></div>'}
+  var F=A.querySelectorAll('.mf');
+  function stop(){if(!on)return;on=false;btn.classList.remove('on');if(M.done||cur>=N)return;
+    var d=Math.abs(lv[cur]-tg[cur]),q=lv[cur]>=100?'miss':d<=perf?'perfect':d<=good?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;
+    var p=centerOf(F[cur].parentNode);mgHit(q,p[0],p[1]-80,'#7dd3fc');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);cur++;
+    if(cur>=N)mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  function start(){if(M.done||cur>=N)return;on=true;btn.classList.add('on')}
+  btn.onpointerdown=function(e){e.preventDefault();start()};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){stop()};
+  M.key=function(t){if(t==='keydown')start();else stop()};
+  mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!on||cur>=N)return;lv[cur]=Math.min(100,lv[cur]+spd*dt*(1+lv[cur]/150));F[cur].style.height=lv[cur]+'%';if(lv[cur]>=100)stop()});
+ }
+};
+var rolling=false;
+var tT;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function d(n){return 1+Math.floor(Math.random()*n)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function str(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').slice(0,n||40)}
+function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
+function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function cleanRoll(r){
+  if(!r||typeof r!=='object')return null;
+  var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help','chorus'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
+}
+function feedRows(n){
+  if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
+  return NET.feed.slice(0,n).map(function(r){
+    if(r.kind==='buy'||r.kind==='use'||r.kind==='star'||r.kind==='help')return'';
+    if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
+    if(r.kind==='chorus')return'<div class="fr"><span class="tot" style="color:#f0abfc">🎶</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">sings in the Awakening Chorus:</span> <b>+'+r.bonus+'</b></div></div>';
+    if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose</span> <b>'+esc(r.label)+'</b></div></div>';
+    if(r.kind==='claim')return'<div class="fr"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label)+'</span></div></div>';
+    if(r.kind==='ask'){var ak=ASKS[r.sku];return'<div class="fr"><span class="tot" style="color:#fde68a">'+(ak?ak.i:'?')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">asks:</span> <b>'+esc(r.label)+'</b></div></div>'}
+    if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
+    if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
+    var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
+    var dd=r.hits.length&&r.kind==='check'?'d20 ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:'')+' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' '+r.hits.join(', ')+' +'+r.rb+(r.ap&&r.ap!=='standard'?' · '+r.ap:'')+(r.qs?' · quicksilver':''):r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
+    return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
+  }).join('');
+}
+function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st&&(NET.mode!=='p2p'||p.host)});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
+function resTier(n){return n>=14?5:n>=11?4:n>=8?3:n>=5?2:n>=3?1:0}
+function sigil(c,size){
+  var cx=50,cy=50,pts=[],dom=null,max=0,glyphs='',rays='';
+  ESS_ORDER.forEach(function(e){if(c[e]>max){max=c[e];dom=e}});
+  var col=dom?ESS[dom].c:'#52525b';
+  ESS_ORDER.forEach(function(e,i){
+    var a=(i*360/ESS_ORDER.length-90)*Math.PI/180,v=c[e]||0,r=12+26*Math.min(v,8)/8;
+    pts.push((cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1));
+    var gx=cx+Math.cos(a)*44,gy=cy+Math.sin(a)*44,on=v>0;
+    glyphs+='<text x="'+gx.toFixed(1)+'" y="'+(gy+2.6).toFixed(1)+'" text-anchor="middle" font-size="7" fill="'+(on?ESS[e].c:'#2f2f36')+'">'+ESS[e].g+'</text>';
+    if(resTier(v))rays+='<line x1="50" y1="50" x2="'+(cx+Math.cos(a)*38).toFixed(1)+'" y2="'+(cy+Math.sin(a)*38).toFixed(1)+'" stroke="'+ESS[e].c+'" stroke-opacity=".4" stroke-width="'+(resTier(v)*.7)+'"/>';
+  });
+  var id='sg'+(++SGN);
+  var tick='';for(var t=0;t<40;t++){var a2=t*9*Math.PI/180,r1=t%4?37.5:36;tick+='<line x1="'+(cx+Math.cos(a2)*r1).toFixed(1)+'" y1="'+(cy+Math.sin(a2)*r1).toFixed(1)+'" x2="'+(cx+Math.cos(a2)*39).toFixed(1)+'" y2="'+(cy+Math.sin(a2)*39).toFixed(1)+'" stroke="'+col+'" stroke-opacity=".5" stroke-width=".5"/>'}
+  return'<svg class="sigil sg" width="'+size+'" height="'+size+'" viewBox="0 0 100 100"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="'+col+'" stop-opacity=".9"/><stop offset="1" stop-color="'+col+'" stop-opacity=".15"/></radialGradient></defs>'+
+    '<circle cx="50" cy="50" r="48" fill="#000" fill-opacity=".35" stroke="'+col+'" stroke-opacity=".35"/>'+
+    '<g class="spin">'+tick+'</g><g class="spin2"><circle cx="50" cy="50" r="31" fill="none" stroke="'+col+'" stroke-opacity=".3" stroke-dasharray="1.5 3"/></g>'+rays+
+    '<polygon points="'+pts.join(' ')+'" fill="url(#'+id+')" stroke="'+col+'" stroke-width="1"/>'+
+    '<circle cx="50" cy="50" r="3" fill="'+col+'"/>'+glyphs+'</svg>';
+}
+function chip(e){var x=ESS[e];return'<span class="chip" style="color:'+x.c+';border-color:'+x.c+'55;background:'+x.c+'14">'+x.g+' '+x.n+'</span>'}
+function tierStyle(fr,shattered){
+  if(shattered||fr<0.12)return{bg:'linear-gradient(135deg,#450a0a,#1c1917)',c:'#ef4444',b:'#7f1d1d'};
+  var pal=[[0.25,'#3f3f46','#18181b','#e4e4e7','#93939c'],[0.4,'#064e3b','#0b1215','#34d399','#059669'],[0.55,'#1e3a5f','#0b1020','#60a5fa','#2563eb'],[0.7,'#4c1d95','#140828','#c4b5fd','#7c3aed'],[0.85,'#78350f','#1c1208','#fbbf24','#d97706'],[2,'#b45309','#4c1d95','#fff7d6','#fbbf24']];
+  for(var i=0;i<pal.length;i++)if(fr<=pal[i][0])return{bg:'linear-gradient(135deg,'+pal[i][1]+','+pal[i][2]+')',c:pal[i][3],b:pal[i][4]};
+}
+function fxSize(){var c=FX.c;c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio}
+function sparks(power,color,x,y){
+  if(RM)return;var n=Math.floor(40+power*90);if(x==null){x=innerWidth/2;y=innerHeight/2}
+  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=(2+Math.random()*9)*(0.6+power*.5);FX.p.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,d:.008+Math.random()*.02,s:1+Math.random()*2.5,c:Math.random()<.35?'#fff7d6':color})}
+  if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop)}
+}
+function fxLoop(){
+  var c=FX.c,g=c.getContext('2d'),r=devicePixelRatio;g.clearRect(0,0,c.width,c.height);g.globalCompositeOperation='lighter';
+  FX.p=FX.p.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.985;p.l-=p.d;if(p.l<=0)return false;g.globalAlpha=p.l;g.strokeStyle=p.c;g.lineWidth=p.s*r;g.beginPath();g.moveTo(p.x*r,p.y*r);g.lineTo((p.x-p.vx*2)*r,(p.y-p.vy*2)*r);g.stroke();return true});
+  if(FX.p.length)requestAnimationFrame(fxLoop);else{FX.run=false;g.clearRect(0,0,c.width,c.height)}
+}
+function splash(t,col,sub){
+  if(RM)return;
+  var s=document.getElementById('splash'),T=document.getElementById('spT'),U=document.getElementById('spS');
+  T.textContent=t;T.style.color=col;T.style.textShadow='0 0 40px '+col+', 0 4px 20px #000';U.textContent=sub||'';U.style.color=col;
+  s.classList.remove('go');void s.offsetWidth;s.classList.add('go');
+}
+function shake(n){if(RM)return;var m=document.getElementById('main')||document.querySelector('.wrap')||document.body;if(!m)return;m.classList.remove('shake','shake2');void m.offsetWidth;m.classList.add(n>1?'shake2':'shake')}
+function showDice(sides,cb){
+  if(rolling)return;var final=d(sides);
+  if(RM){cb(final);return}
+  rolling=true;var el=document.getElementById('dice'),n=document.getElementById('diceN'),k=0;
+  n.style.color='#fff';el.classList.remove('vi');void el.offsetWidth;el.classList.add('vi');sfx('roll');
+  var iv=setInterval(function(){n.textContent=d(sides);if(++k>11){clearInterval(iv);n.textContent=final;n.style.color=final===sides?'#fbbf24':final===1?'#ef4444':'#fff';setTimeout(function(){el.classList.remove('vi');rolling=false;cb(final)},380)}},55);
+}
+function ac(){if(!SND.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A()}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
+function tone(f,t0,dur,type,vol){var a=SND.ctx,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
+function noise(t0,dur,vol,freq){var a=SND.ctx,b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),dd=b.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq||3000;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t0)}
+function sfx(k,x){
+  if(!SND.on)return;var a;try{a=ac()}catch(e){return}if(!a)return;var t=a.currentTime;x=x==null?1:x;
+  try{
+  if(k==='clang'){[1,2.76,5.4,8.93].forEach(function(m,i){tone(220*m,t,1.4/(i+1),'sine',.12*x/(i+1))});noise(t,.08,.25*x,4000)}
+  else if(k==='fail'){tone(110,t,.6,'sawtooth',.07);tone(104,t,.6,'sawtooth',.07);noise(t,.25,.3,800)}
+  else if(k==='myth'){[523,659,784,1047,1319].forEach(function(f,i){tone(f,t+i*.06,1.6,'triangle',.07)});[1,2.76,5.4].forEach(function(m,i){tone(330*m,t,1.8/(i+1),'sine',.1/(i+1))})}
+  else if(k==='chime'){tone(880,t,.6,'sine',.06);tone(1320,t+.07,.5,'sine',.04)}
+  else if(k==='tick'){tone(1200,t,.06,'square',.02)}
+  else if(k==='roll'){for(var i=0;i<8;i++)noise(t+i*.07,.04,.15,2500+Math.random()*2000)}
+  else if(k==='hiss'){noise(t,.5*x+.15,.18*x,6000)}
+  else if(k==='whoosh'){noise(t,.18,.2,2200)}
+  else if(k==='awaken'){var base=196*(1+x*.5);[1,1.25,1.5,2,2.5].forEach(function(m,i){tone(base*m,t+i*.12,2.4,'triangle',.06)});noise(t,.6,.15,1500)}
+  }catch(e){}
+}
+function closeO(id){var o=document.getElementById(id);if(o)o.classList.remove('vi')}
+function toast(m,bad){var t=document.getElementById('toast');t.textContent=m;t.style.background=bad?'#ef4444':'#10b981';t.style.color=bad?'#fff':'#000';t.classList.add('vi');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('vi')},1800)}
+
+var VIEW='player';
+function stateFor(i){return STATES.find(function(x){return i<=x.max})||STATES[3]}
+var SND={on:true,ctx:null};
+try{SND.on=localStorage.getItem('grandforge.sound')!=='off'}catch(e){}
+function toggleSound(){SND.on=!SND.on;try{localStorage.setItem('grandforge.sound',SND.on?'on':'off')}catch(e){}document.getElementById('sndB').textContent=SND.on?'♫ Sound on':'♫ Sound off';if(SND.on)sfx('chime')}
+addEventListener('resize',fxSize);
+/* Hammer Rhythm, played here and sent to the forge. */
+/* Connection to the forge. */
+var NET={room:null,on:false,conn:false,peers:[],feed:[],seen:{},boot:Date.now(),mode:''};
+
+/* =====================================================================
+   NO-LOGIN TABLE. Away from Claude's hosting (a website or a file on your
+   computer), players connect straight to the DM's browser over WebRTC,
+   introduced by the free PeerJS service. No accounts. The DM's forge is the
+   hub: it keeps everyone's presence and relays it, and it alone may speak as
+   the DM (whatever a player sends is relayed as role "player").
+   This object offers the same calls the page uses on Claude's hosting.
+   ===================================================================== */
+var PEER_PREFIX='dndforge-table-';
+var PEER_OPTS=window.FORGE_PEER_OPTS||{config:{iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'}};
+var CODE_RE=/^[A-HJ-NP-Z2-9]{6}$/;
+function checkHtml(room){if(!room||!room.check)return'';return room.check().map(function(x){return'<div class="st" style="display:flex;align-items:flex-start;gap:7px;font-size:.78rem;margin:3px 0;line-height:1.4"><i style="margin-top:4px;flex-shrink:0" class="dot'+(x[0]===true?' on':x[0]===null?' wait':'')+'"'+(x[0]===false?' style="background:#ef4444;box-shadow:0 0 8px #ef4444"':'')+'></i>'+esc(x[1])+'</div>'}).join('')}
+
+function peerRoom(code,host){
+  var R={code:code,host:host,err:'',server:false,missing:0,tryAt:0,since:Date.now(),failed:0,pending:0},pres={},mine={},ph=[],ch=[],conns=[],conn=null,live=false,peer=null,dead=false,timer=null;
+  var hostId=PEER_PREFIX+code,me=host?hostId:'me';
+  function snap(){return Object.keys(pres).map(function(k){return{peer:k,by:null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,host:k===hostId,presence:pres[k].p,updatedAt:pres[k].t}})}
+  function fire(){var ps=snap();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})}
+  function setLive(v){if(live===v)return;live=v;ch.forEach(function(h){try{h(v)}catch(e){}})}
+  function ok(m){try{return m&&typeof m==='object'&&!Array.isArray(m)&&JSON.stringify(m).length<12000}catch(e){return false}}
+  function send(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
+  function bcast(m,skip){conns.forEach(function(c){if(c!==skip)send(c,m)})}
+  function later(fn,ms){clearTimeout(timer);timer=setTimeout(function(){if(!dead)fn()},ms)}
+  function join(){
+    if(dead||!peer||peer.destroyed)return;
+    try{if(conn)conn.close()}catch(e){}
+    conn=peer.connect(hostId,{reliable:true});R.tryAt=Date.now();
+    var c=conn;
+    c.on('open',function(){if(c!==conn)return;R.err='';R.missing=0;setLive(true);send(c,{t:'p',p:mine})});
+    c.on('data',function(m){if(c!==conn||!ok(m))return;
+      if(m.t==='ev'&&typeof m.topic==='string'){(evh[m.topic]||[]).forEach(function(h){try{h({data:m.data})}catch(e){}});return}
+      if(m.t==='all'&&m.pres&&typeof m.pres==='object'){var keep=pres[me];pres={};Object.keys(m.pres).slice(0,64).forEach(function(k){if(m.pres[k]&&typeof m.pres[k]==='object')pres[k]={p:m.pres[k],t:Date.now()}});if(keep)pres[me]=keep}
+      else if(m.t==='p'&&typeof m.k==='string'&&m.p&&typeof m.p==='object'){if(m.k!==me)pres[m.k]={p:m.p,t:Date.now()}}
+      else if(m.t==='left'&&typeof m.k==='string'&&m.k!==me)delete pres[m.k];
+      fire()});
+    c.on('close',function(){if(c!==conn)return;setLive(false);Object.keys(pres).forEach(function(k){if(k!==me)delete pres[k]});fire();later(join,3000)});
+    c.on('error',function(){});
+    setTimeout(function(){if(c===conn&&!live&&!dead){R.err=R.err||'no-host';fire();setLive(false);later(join,4000)}},8000);
+  }
+  function start(){
+    if(typeof Peer!=='function'){R.err='nolib';return}
+    try{peer=host?new Peer(hostId,PEER_OPTS):new Peer(PEER_OPTS)}catch(e){R.err='nolib';return}
+    peer.on('open',function(id){R.err='';R.server=true;if(host){setLive(true);fire()}else{if(pres[me]){pres[id]=pres[me];delete pres[me]}me=id;join()}});
+    peer.on('error',function(e){var t=e&&e.type||'error';R.err=t;
+      if(!host&&t==='peer-unavailable'){R.missing=Date.now();setLive(false);fire();later(join,4000);return}
+      if(t==='unavailable-id'||t==='invalid-id'){setLive(false);fire();return}
+      setLive(false);fire();
+      if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')later(function(){try{peer.reconnect()}catch(x){}},4000)});
+    peer.on('disconnected',function(){R.server=false;if(dead)return;later(function(){try{peer.reconnect()}catch(x){}},3000)});
+    if(host)peer.on('connection',function(c){
+      R.pending++;var opened=false;setTimeout(function(){if(!opened){R.pending=Math.max(0,R.pending-1);R.failed++;fire()}},15000);
+      c.on('open',function(){opened=true;R.pending=Math.max(0,R.pending-1);if(conns.length>=24){c.close();return}conns.push(c);var all={};Object.keys(pres).forEach(function(k){all[k]=pres[k].p});send(c,{t:'all',pres:all})});
+      c.on('data',function(m){if(!ok(m)||m.t!=='p'||!m.p||typeof m.p!=='object')return;var p=Object.assign({},m.p,{role:'player'});pres[c.peer]={p:p,t:Date.now()};bcast({t:'p',k:c.peer,p:p});fire()});
+      c.on('close',function(){conns=conns.filter(function(x){return x!==c});delete pres[c.peer];bcast({t:'left',k:c.peer});fire()});
+      c.on('error',function(){});
+    });
+  }
+  // Where the connection stands, in plain words: [ok, text] for each step.
+  R.check=function(){
+    var now=Date.now(),out=[];
+    if(R.err==='nolib')return[[false,'The connection library did not load.']];
+    out.push(R.server?[true,'Connection service reached']:[now-R.since>9000?false:null,now-R.since>9000?'Cannot reach the connection service (0.peerjs.com): check the internet, or try another network or browser.':'Reaching the connection service…']);
+    if(host){
+      if(R.err==='unavailable-id')out.push([false,'This table is already open in another tab or window. Close it there, or make a new code.']);
+      else if(R.server)out.push([true,'Table '+code+' is open']);
+      if(R.failed)out.push([false,R.failed+' player'+(R.failed>1?'s':'')+' found the table but could not link. Their network or yours may block direct links: try a phone hotspot.']);
+      return out;
+    }
+    if(!R.server)return out;
+    if(live){out.push([true,'Linked to the DM\'s forge']);return out}
+    if(R.missing&&now-R.missing<12000)out.push([false,'No table '+code+' is open. Check the code, and that the DM\'s forge is open with the same code.']);
+    else if(R.tryAt&&now-R.tryAt>9000)out.push([false,'Found table '+code+' but could not link to it. One of the networks may block direct links: try a phone hotspot or another Wi-Fi.']);
+    else out.push([null,'Looking for table '+code+'…']);
+    return out;
+  };
+  var evh={};
+  R.emit=function(topic,data){if(host)bcast({t:'ev',topic:topic,data:data});return Promise.resolve()};
+  R.on=function(topic,h){(evh[topic]=evh[topic]||[]).push(h);return function(){}};
+  R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};if(host)bcast({t:'p',k:me,p:mine});else send(conn,{t:'p',p:mine});fire();return Promise.resolve()};
+  R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
+  R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
+  R.connected=function(){return live};
+  R.leave=function(){dead=true;clearTimeout(timer);try{peer&&peer.destroy()}catch(e){}};
+  start();return R;
+}
+
+/* ---------------------------------------------------------------------
+   RELAY ROUTE. Direct browser-to-browser links are often blocked between
+   two homes' routers, so the table also travels through free public MQTT
+   relay servers (over secure WebSockets), which work on almost any network.
+   Everything is sealed with the table code: the relay sees only a topic
+   derived from the code (PBKDF2) and AES-GCM ciphertext, so it can neither
+   read the table nor speak for anyone at it.
+   --------------------------------------------------------------------- */
+var MQTT_BROKERS=window.FORGE_MQTT_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+// A small MQTT 3.1.1 client: QoS 0, retained messages, a last will. Nothing more is needed here.
+function mqttConn(url,o){
+  var M={live:false,url:url},ws,buf=new Uint8Array(0),pid=1,ping=null,te=new TextEncoder(),td=new TextDecoder();
+  function vlen(n){var a=[];do{var b=n%128;n=Math.floor(n/128);if(n>0)b|=128;a.push(b)}while(n>0);return a}
+  function u8s(s){var b=te.encode(s);return[b.length>>8,b.length&255].concat(Array.from(b))}
+  function u8b(b){return[b.length>>8,b.length&255].concat(Array.from(b))}
+  function pkt(h,body){return new Uint8Array([h].concat(vlen(body.length),body))}
+  function raw(u){try{if(ws&&ws.readyState===1)ws.send(u)}catch(e){}}
+  M.publish=function(topic,bytes,retain){raw(pkt(0x30|(retain?1:0),u8s(topic).concat(Array.from(bytes))))};
+  M.subscribe=function(f){var id=pid++;raw(pkt(0x82,[id>>8,id&255].concat(u8s(f),[0])))};
+  M.close=function(){M.dead=true;clearInterval(ping);raw(new Uint8Array([0xE0,0]));try{ws.close()}catch(e){}};
+  try{ws=new WebSocket(url,'mqtt')}catch(e){setTimeout(function(){o.onclose&&o.onclose(false)},0);return M}
+  ws.binaryType='arraybuffer';
+  ws.onopen=function(){
+    var flags=0x02,pay=u8s(o.id);
+    if(o.will){flags|=0x04|0x20;pay=pay.concat(u8s(o.will.topic),u8b(o.will.payload))}
+    raw(pkt(0x10,u8s('MQTT').concat([4,flags,0,40]).concat(pay)));
+  };
+  ws.onmessage=function(ev){
+    var d=new Uint8Array(ev.data),n=new Uint8Array(buf.length+d.length);n.set(buf);n.set(d,buf.length);buf=n;
+    for(;;){
+      if(buf.length<2)return;
+      var mul=1,len=0,i=1,b;
+      do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*mul;mul*=128}while((b&128)&&i<5);
+      if(buf.length<i+len)return;
+      var type=buf[0]>>4,fl=buf[0]&15,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+      if(type===2){if(body[1]===0){M.live=true;ping=setInterval(function(){raw(new Uint8Array([0xC0,0]))},25000);o.onopen&&o.onopen()}else try{ws.close()}catch(e){}}
+      else if(type===3&&body.length>=2){var tl=(body[0]<<8)|body[1],off=2+tl;if((fl>>1)&3)off+=2;if(off<=body.length)o.onmessage&&o.onmessage(td.decode(body.subarray(2,2+tl)),body.slice(off))}
+    }
+  };
+  ws.onclose=function(){var was=M.live;M.live=false;clearInterval(ping);o.onclose&&o.onclose(was)};
+  ws.onerror=function(){};
+  return M;
+}
+var TABLE_KEYS={};
+function tableKeys(code){
+  if(TABLE_KEYS[code])return TABLE_KEYS[code];
+  return TABLE_KEYS[code]=(async function(){
+    var te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits','deriveKey']);
+    var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('dndforge-topic-v1'),iterations:60000,hash:'SHA-256'},base,128);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('dndforge-key-v1'),iterations:60000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    return{topic:'dndforge/v1/'+Array.from(new Uint8Array(bits)).map(function(x){return(x<16?'0':'')+x.toString(16)}).join(''),key:key};
+  })();
+}
+async function seal(K,obj){var iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K.key,new TextEncoder().encode(JSON.stringify(obj)))),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out}
+async function unseal(K,b){if(b.length<29||b.length>16000)return null;try{var o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},K.key,b.subarray(12))));return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}}
+function myPid(){var p='';try{p=localStorage.getItem('grandforge.pid')||''}catch(e){}if(!/^[a-z0-9]{10}$/.test(p)){p=Array.from(crypto.getRandomValues(new Uint8Array(10))).map(function(x){return'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]}).join('');try{localStorage.setItem('grandforge.pid',p)}catch(e){}}return p}
+function relayRoom(code,host){
+  var R={code:code,host:host,err:'',server:false,since:Date.now(),kind:'relay'},pres={},mine={},ph=[],ch=[],live=false,dead=false,conns=[],K=null,seq=0,sess=Math.random().toString(36).slice(2,8),last={},bi=0;
+  var me=host?'dm':'p-'+myPid();
+  function snap(){return Object.keys(pres).map(function(k){return{peer:k,by:null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,host:k==='dm',presence:pres[k].p,updatedAt:pres[k].t}})}
+  function fire(){var ps=snap();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})}
+  function setLive(v){if(live===v)return;live=v;ch.forEach(function(h){try{h(v)}catch(e){}})}
+  function recalc(){R.server=conns.some(function(c){return c.live});setLive(R.server);fire()}
+  function myTopic(){return K.topic+'/'+(host?'dm':'p/'+me.slice(2))}
+  var evh={};
+  R.emit=function(topic,data){if(!K||!host)return Promise.resolve();seal(K,{ev:topic,d:data}).then(function(b){conns.forEach(function(c){if(c.live)c.publish(K.topic+'/ev',b,false)})});return Promise.resolve()};
+  R.on=function(topic,h){(evh[topic]=evh[topic]||[]).push(h);return function(){}};
+  function onmsg(topic,bytes){
+    if(!K||topic.indexOf(K.topic+'/')!==0)return;
+    if(topic===K.topic+'/ev'){if(!host&&bytes.length)unseal(K,bytes).then(function(o){if(o&&typeof o.ev==='string')(evh[o.ev]||[]).forEach(function(h){try{h({data:o.d})}catch(e){}})});return}
+    var tail=topic.slice(K.topic.length+1),k=tail==='dm'?'dm':/^p\/[a-z0-9]{10}$/.test(tail)?'p-'+tail.slice(2):null;
+    if(!k||k===me)return;
+    if(!bytes.length){if(pres[k]){delete pres[k];fire()}return}
+    unseal(K,bytes).then(function(o){
+      if(!o||!o.p||typeof o.p!=='object'||Array.isArray(o.p))return;
+      var L=last[k];if(L&&L.s===o.s&&+o.n<=L.n)return;last[k]={s:o.s,n:+o.n||0};
+      pres[k]={p:Object.assign({},o.p,{role:k==='dm'?'dm':'player'}),t:Date.now()};fire();
+    });
+  }
+  function publishMine(){
+    if(!K)return;var msg={s:sess,n:++seq,p:mine};
+    seal(K,msg).then(function(b){conns.forEach(function(c){if(c.live)c.publish(myTopic(),b,true)})});
+  }
+  function open(url,onFail){
+    var c=mqttConn(url,{id:'df'+Math.random().toString(36).slice(2,12),will:{topic:myTopic(),payload:new Uint8Array(0)},
+      onopen:function(){c.subscribe(K.topic+'/#');publishMine();recalc()},
+      onmessage:onmsg,
+      onclose:function(was){conns=conns.filter(function(x){return x!==c});recalc();if(!dead)onFail(was)}});
+    conns.push(c);
+    setTimeout(function(){if(!c.live&&!c.dead&&conns.indexOf(c)>=0){c.close();}},9000);
+  }
+  function brokers(){var o=SITE.relayUrl(K.topic);return o?[o].concat(MQTT_BROKERS):MQTT_BROKERS}
+  function startHost(){brokers().forEach(function(u){(function go(){open(u,function(){setTimeout(function(){if(!dead)go()},4000)})})()})}
+  function startPlayer(){var L=brokers();open(L[bi%L.length],function(was){if(!was)bi++;setTimeout(function(){if(!dead)startPlayer()},was?2000:500)})}
+  if(!window.crypto||!crypto.subtle||typeof WebSocket!=='function'){R.err='nocrypto'}
+  else tableKeys(code).then(function(k){K=k;if(dead)return;SITE.ready.then(function(){if(dead)return;if(host)startHost();else startPlayer()})},function(){R.err='nocrypto'});
+  R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};publishMine();fire();return Promise.resolve()};
+  R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
+  R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
+  R.connected=function(){return live};
+  R.check=function(){
+    var now=Date.now(),out=[],n=conns.filter(function(c){return c.live}).length;
+    if(R.err==='nocrypto')return[[false,'This browser cannot use the relay (no secure crypto or WebSocket).']];
+    if(host){out.push(n?[true,'Relay: connected to '+n+' of '+(K?brokers().length:MQTT_BROKERS.length)+' relay servers'+(K&&SITE.relayUrl(K.topic)?' (including the forge\'s own)':'')]:[now-R.since>10000?false:null,now-R.since>10000?'Relay: cannot reach any relay server (check the internet, or a firewall).':'Relay: connecting…']);return out}
+    out.push(n?[true,'Relay server reached']:[now-R.since>12000?false:null,now-R.since>12000?'Cannot reach a relay server: check the internet, or try another network.':'Reaching a relay server…']);
+    if(n)out.push(pres.dm?[true,'Linked to the DM\'s forge']:[now-R.since>14000?false:null,now-R.since>14000?'No forge is open with this code. Check the code, and that the DM\'s forge is open.':'Looking for the DM\'s forge…']);
+    return out;
+  };
+  R.leave=function(){dead=true;if(K){conns.forEach(function(c){if(c.live)c.publish(myTopic(),new Uint8Array(0),true);c.close()})}};
+  addEventListener('pagehide',function(){if(!dead)R.leave()});
+  return R;
+}
+// Both routes at once: the relay, and the direct link as a backup. Everyone is merged into one table.
+function bothRoutes(list){
+  var R={code:list[0].code,host:list[0].host,parts:list,err:''},ph=[],ch=[];
+  function merged(){var seen={},out=[];list.forEach(function(r){(r._peers||[]).forEach(function(p){var key=p.isMe?'(me)':p.peer;if(seen[key])return;seen[key]=1;out.push(p)})});return out}
+  list.forEach(function(r){
+    r.onPeers(function(c){r._peers=c.peers;var ps=merged();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})});
+    r.onConnection(function(){var v=list.some(function(x){return x.connected()});ch.forEach(function(h){try{h(v)}catch(e){}})});
+  });
+  R.emit=function(t,d){list.forEach(function(r){r.emit&&r.emit(t,d)});return Promise.resolve()};
+  R.on=function(t,h){list.forEach(function(r){r.on&&r.on(t,h)});return function(){}};
+  R.presence=function(p){list.forEach(function(r){r.presence(p)});return Promise.resolve()};
+  R.onPeers=function(h){ph.push(h);return function(){}};
+  R.onConnection=function(h){ch.push(h);setTimeout(function(){h(R.connected())},0);return function(){}};
+  R.connected=function(){return list.some(function(r){return r.connected()})};
+  R.leave=function(){list.forEach(function(r){r.leave()})};
+  R.check=function(){
+    var a=list[0].check(),b=list[1]?list[1].check():[];
+    if(R.host)return a.concat(b.map(function(x){return[x[0],'Direct link: '+x[1]]}));
+    var ok=a.some(function(x){return x[0]===true&&/Linked/.test(x[1])})||b.some(function(x){return x[0]===true&&/Linked/.test(x[1])});
+    if(ok)return[[true,'Linked to the DM\'s forge']];
+    return a;
+  };
+  return R;
+}
+
+function wireRoom(room){
+  if(room.on){room.on('item',gotItem);room.on('wallet',gotWallet);room.on('insight',gotInsight);room.on('bench',gotBench);room.on('rest',gotRest);room.on('recap',gotRecap);room.on('map',gotMap)}
+  room.onConnection(function(c){NET.conn=c;plRender()},function(){NET.conn=false;plRender()});
+  room.onPeers(function(ch){NET.peers=ch.peers;netPeers()},function(){NET.conn=false;plRender()});
+  plPresence();plRender();
+}
+async function netInit(){
+  if(!window.claude||typeof claude.use!=='function'){
+    NET.mode='p2p';
+    var h=(location.hash||'').replace('#','').toUpperCase(),c='';
+    try{c=localStorage.getItem('grandforge.join')||''}catch(e){}
+    joinTable(CODE_RE.test(h)?h:c,true);return;
+  }
+  NET.mode='claude';
+  var room=null;try{room=await claude.use('room')}catch(e){}
+  NET.room=room;if(!room){plRender();return}
+  NET.on=true;wireRoom(room);
+}
+// Join a no-login table by its code.
+function joinTable(code,quiet){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!CODE_RE.test(code)){if(!quiet)toast('Table codes are 6 letters and numbers',true);NET.on=false;plRender();return}
+  try{localStorage.setItem('grandforge.join',code)}catch(e){}
+  if(NET.room&&NET.room.leave)NET.room.leave();
+  NET.peers=[];NET.feed=[];NET.seen={};NET.conn=false;
+  NET.room=bothRoutes([relayRoom(code,false),peerRoom(code,false)]);NET.on=true;wireRoom(NET.room);
+  if(!joinTable.tick)joinTable.tick=setInterval(function(){if(NET.mode==='p2p'&&!NET.conn&&!document.hidden)plRender()},2000);
+}
+function netPeers(){
+  NET.peers.forEach(function(p){
+    var pr=p.presence;if(!pr||pr.role!=='player'||!Array.isArray(pr.rolls))return;
+    var name=str(pr.name,32)||'A player';
+    pr.rolls.forEach(function(raw){
+      var r=cleanRoll(raw);if(!r||!r.id)return;
+      var key=(str(pr.pid,16)||p.peer)+':'+r.id;if(NET.seen[key])return;NET.seen[key]=1;
+      r.who=name;r.mine=!!p.sameTab;r.got=Date.now();
+      NET.feed.unshift(r);
+      if(r.ts>NET.boot-4000&&!p.sameTab)sfx('tick');
+    });
+  });
+  NET.feed.sort(function(a,b){return b.got-a.got||b.ts-a.ts});NET.feed=NET.feed.slice(0,40);
+  plRender();
+}
+
+/* ---------- Player side ---------- */
+var PL={choice:{},cmod:null,hammer:{},die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:'',mac:[],hist:[],myTurn:''};
+try{PL.name=localStorage.getItem('grandforge.pname')||'';PL.mod=+localStorage.getItem('grandforge.pmod')||0;PL.mac=JSON.parse(localStorage.getItem('grandforge.pmac')||'[]').slice(0,16)}catch(e){}
+// Dice expressions: "1d8+3", "2d6+1d4+2", "d20-1".
+function parseExpr(t){
+  t=String(t||'').toLowerCase().replace(/\s+/g,'');if(!t||t.length>24)return null;
+  var terms=t.match(/[+-]?[^+-]+/g),out=[],k=0;if(!terms)return null;
+  for(var i=0;i<terms.length;i++){
+    var x=terms[i],sg=x[0]==='-'?-1:1;x=x.replace(/^[+-]/,'');
+    var m=x.match(/^(\d*)d(\d+)$/);
+    if(m){var n=m[1]?+m[1]:1,dd=+m[2];if(n<1||n>20||dd<2||dd>100)return null;out.push({n:n,d:dd,s:sg})}
+    else if(/^\d+$/.test(x)){k+=sg*+x}else return null;
+  }
+  if(!out.length)return null;return{dice:out,k:clamp(k,-50,50)};
+}
+function macSave(){try{localStorage.setItem('grandforge.pmac',JSON.stringify(PL.mac))}catch(e){}}
+function macAdd(){
+  var n=str(document.getElementById('mName').value,24),e=str(document.getElementById('mExpr').value,24);
+  if(!parseExpr(e)){toast('Use dice like 1d8+3 or 2d6+1d4',true);return}
+  PL.mac=PL.mac.filter(function(x){return x.n!==(n||e)});PL.mac.push({n:n||e,e:e});PL.mac=PL.mac.slice(-16);macSave();
+  document.getElementById('mName').value='';document.getElementById('mExpr').value='';plRender();
+}
+function macDel(i){PL.mac.splice(i,1);macSave();plRender()}
+function macRoll(i){
+  var m=PL.mac[i],P=m&&parseExpr(m.e);if(!P)return;
+  showDice(P.dice[0].d,function(first){
+    var res=[],sum=0,firstUsed=false;
+    P.dice.forEach(function(t){for(var j=0;j<t.n;j++){var v=!firstUsed?first:d(t.d);firstUsed=true;res.push(v);sum+=t.s*v}});
+    var nat=res[0];plFx(P.dice[0].d,nat);
+    plSend({kind:'free',label:m.n,e:m.e,die:P.dice[0].d,res:res.slice(0,10),nat:nat,mod:P.k,total:sum+P.k});
+  });
+}
+var DIE_SVG={4:'<polygon points="12,2 22,21 2,21"/>',6:'<rect x="3" y="3" width="18" height="18" rx="3"/>',8:'<polygon points="12,1 23,12 12,23 1,12"/>',10:'<polygon points="12,1 22,9 18,22 6,22 2,9"/>',12:'<polygon points="12,1 21,6 23,15 17,23 7,23 1,15 3,6"/>',20:'<polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5"/><polygon points="12,6 18,16 6,16" fill="none"/>',100:'<circle cx="8" cy="12" r="6"/><circle cx="17" cy="12" r="6"/>'};
+function plInit(){
+  document.getElementById('sndB').textContent=SND.on?'♫ Sound on':'♫ Sound off';
+  document.body.classList.add('player');
+  document.title='DnD Forge: Player';
+  var n=document.getElementById('pName');n.value=PL.name;
+  n.addEventListener('input',function(){PL.name=str(n.value,32);try{localStorage.setItem('grandforge.pname',PL.name)}catch(e){}plPresence();plRender()});
+  document.getElementById('pMod').value=PL.mod;
+  plRender();
+}
+// Items the DM has given this character. Kept in this browser so they show even offline.
+var MYI={};try{MYI=JSON.parse(localStorage.getItem('grandforge.myitems')||'{}')||{}}catch(e){MYI={}}
+function saveMyI(){try{localStorage.setItem('grandforge.myitems',JSON.stringify(MYI))}catch(e){}}
+function sameName(a,b){return str(a,32).trim().toLowerCase()===str(b,32).trim().toLowerCase()&&!!str(a,32).trim()}
+function gotItem(msg){
+  var o=msg&&msg.data;if(!o||typeof o!=='object')return;var id=str(o.id,40);if(!id)return;
+  if(o.offer){if(o.removed){if(OFFERS[id]){delete OFFERS[id];plRender()}return}if(MYI[id])return;var of=parseItem(o,id);of.to=str(o.to,32);var po=OFFERS[id];if(po&&po.v>=of.v)return;OFFERS[id]=of;if(!po&&(!of.to||sameName(of.to,PL.name))){splash(of.name.split(',')[0],'#fde68a','Fresh from the forge');sfx('chime')}plRender();return}
+  var had=!!MYI[id];
+  var mine=sameName(o.to,PL.name)||(Array.isArray(o.pty)&&o.pty.some(function(n){return sameName(n,PL.name)}));
+  if(o.removed||!mine){if(had){delete MYI[id];saveMyI();plRender()}return}
+  var it=parseItem(o,id);
+  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];if(prev){it.nick=prev.nick;it.note=prev.note;['ddbHb','ddbAt','ddbSig','ddbWant','ddbUpd'].forEach(function(k){if(prev[k]!=null)it[k]=prev[k]});if(it.ddbHb&&ddbSig(it)!==it.ddbSig){it.ddbWant=1;it.ddbUpd=1;ddbLog(it.name.split(',')[0]+' changed at the forge: updating it on the sheet');setTimeout(ddbAutoAdd,1500)}}
+  var lvUp=prev&&it.lv>prev.lv,echUp=prev&&it.ech.filter(function(e){return e[3]}).length>prev.ech.filter(function(e){return e[3]}).length;
+  MYI[id]=it;saveMyI();if(prev&&PL.asked)Object.keys(PL.asked).forEach(function(k){if(k.indexOf(id+':')===0)delete PL.asked[k]});
+  if(!prev){it.ddbWant=1;saveMyI();setTimeout(ddbAutoAdd,1500);splash(it.name.split(',')[0],'#fde68a','Is now yours');sparks(1,'#fbbf24');sfx('awaken',.6)}
+  else if(lvUp){splash(it.name.split(',')[0],'#c4b5fd','Level '+it.lv);sfx('myth')}
+  else if(echUp){splash('Echo awakened','#fde68a',it.name.split(',')[0]);sfx('myth')}
+  plRender();
+}
+var OFFERS={};
+function parseItem(o,id){
+  var rows=function(a,n){return Array.isArray(a)?a.slice(0,n):[]};
+  var it={id:id,wt:str(o.wt||'',30),mt:str(o.mt||'',60),tx:Array.isArray(o.tx)?o.tx.slice(0,24).map(function(t){return str(t,70)}):[],name:str(o.name,90),tier:str(o.tier,30),forge:str(o.forge,20),work:str(o.work,30),lv:num(o.lv,1,5),xp:num(o.xp,0,9999),next:o.next==null?null:num(o.next,0,9999),c:null,
+    pw:rows(o.pw,40).map(function(r){return[str(r&&r[0],60),str(r&&r[1],260),r&&r[2]?1:0]}),gr:rows(o.gr,4).map(function(t){return str(t,160)}),
+    ech:rows(o.ech,3).map(function(r){return[str(r&&r[0],40),str(r&&r[1],160),str(r&&r[2],160),r&&r[3]?1:0]}),
+    rar:['common','uncommon','rare','very-rare','legendary','artifact','unknown'].indexOf(o.rar)>=0?o.rar:'unknown',att:!!o.att,
+    kin:Array.isArray(o.kin)?[str(o.kin[0],20),num(o.kin[1],0,20),str(o.kin[2],300),str(o.kin[3],300)]:null,
+    curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,ti:str(o.ti,40),sb:Array.isArray(o.sb)?o.sb.slice(0,6).map(function(l){return str(l,200)}):null,ev:num(o.ev,0,9),evr:o.evr?1:0,set:Array.isArray(o.set)?[str(o.set[0],20),num(o.set[1],0,9),str(o.set[2],300),str(o.set[3],200)]:null,de:/^[a-z]{2,10}$/.test(String(o.de))?o.de:'',tm:str(o.tm,200),say:str(o.say,200),mk:str(o.mk,80),pty:Array.isArray(o.pty)?o.pty.slice(0,8).map(function(n){return str(n,32)}):null,au:Array.isArray(o.au)?o.au.slice(0,3).map(function(a){return[str(a&&a[0],40),num(a&&a[1],0,99999)]}):null,mn:num(o.mn,0,999),mem:rows(o.mem,3).map(function(t){return str(t,80)}),jn:rows(o.jn,3).map(function(t){return str(t,110)}),jnn:num(o.jnn,0,999),v:num(o.v,0,9e15)};
+  it.rv=Array.isArray(o.rv)?[str(o.rv[0],20),str(o.rv[1],300)]:null;
+  if(o.c&&typeof o.c==='object'){it.c={};ESS_ORDER.forEach(function(e){it.c[e]=num(o.c[e],0,30)})}
+  return it;
+}
+
+
+// ---- My recipe book: fusions, paradoxes and flaws I have made -----------------
+var BOOK=[];try{BOOK=JSON.parse(localStorage.getItem('grandforge.book')||'[]')||[];if(!Array.isArray(BOOK))BOOK=[]}catch(e){BOOK=[]}
+function bookMerge(a){if(!Array.isArray(a))return;var ch=false;a.slice(0,40).forEach(function(r){if(!Array.isArray(r))return;var k=['fus','par','flaw'].indexOf(r[0])>=0?r[0]:null;if(!k)return;var n=str(r[1],60);if(!n||BOOK.some(function(x){return x[0]===k&&x[1]===n}))return;BOOK.push([k,n,str(r[2],160),str(r[3],40)]);ch=true});if(ch){if(BOOK.length>200)BOOK=BOOK.slice(-200);try{localStorage.setItem('grandforge.book',JSON.stringify(BOOK))}catch(e){}}}
+function styleHtml(){var s=WAL.sty;return'<div class="fl" style="margin-top:12px">✒ Your smithing style</div>'+(s&&s[0]?'<div style="font-size:.9rem"><b style="color:#fde68a">'+esc(s[0])+(s[1]?' '+['','I','II','III','IV','V'][s[1]]:'')+'</b> <span style="color:var(--muted)">('+s[2]+' '+esc(s[4])+' techniques chosen)</span></div><div class="hint" style="margin:2px 0 0">'+(s[1]?'Items forged for you whose strongest essence is '+esc(s[4])+' get +'+s[1]+' at the Awakening and carry your maker\'s mark.':'Choose '+esc(s[4])+' techniques to grow your style.')+(s[3]?' Next level at '+s[3]+'.':' Your style is at its peak.')+'</div>':'<div class="hint">The techniques used on items forged for you shape your style (Stormwright, Frostwright...). A style gives a bonus to items of that essence.</div>')}
+function bookHtml(){var sec=[['fus','✦ Fusions','#67e8f9'],['par','☯ Paradoxes','#c4b5fd'],['flaw','⚠ Flaws','#fca5a5']];
+  return'<div class="fl" style="margin-top:14px">📖 My recipe book</div>'+(BOOK.length?sec.map(function(s){var L=BOOK.filter(function(x){return x[0]===s[0]});if(!L.length)return'';
+    return'<details style="margin:4px 0"><summary style="cursor:pointer;color:'+s[2]+';font-weight:700">'+s[1]+' ('+L.length+')</summary><ul class="myl">'+L.map(function(x){return'<li><b>'+esc(x[1])+'.</b> '+esc(x[2])+(x[3]?' <small style="color:var(--muted)">('+esc(x[3])+')</small>':'')+'</li>'}).join('')+'</ul></details>'}).join(''):'<div class="hint">Nothing yet. Fusions, Paradoxes and flaws on items forged for you are written here, so you can aim for (or avoid) them next time.</div>')}
+
+// ---- Living items: every item with a dominant essence has a temperament and a voice
+var ESS_VERB={flame:'flares',frost:'frosts over',radiant:'glows',shadow:'darkens',life:'blooms warm',void:'goes deep and quiet',storm:'crackles',stone:'rumbles',aether:'shimmers',iron:'rings',mind:'whispers in your head',beast:'growls',order:'clicks into place',chaos:'giggles',song:'sings',silence:'goes utterly still',luck:'jingles',doom:'tolls',spirit:'sighs',flesh:'pulses',time:'ticks',rot:'creaks',dream:'murmurs sleepily',truth:'rings true',tide:'surges',sand:'hisses softly',venom:'hisses',balm:'warms',crown:'gleams proudly',chain:'clanks'};
+var SPEAK={deed:['{I} {v}. "That one will be remembered."','{I} {v}: "Tell them it was me."','{I} {v}. "Good. More of that."','{I} {v}: "I was made for days like this."','{I} {v}. "They will sing of it. Badly, but they will."'],
+ n20:['{I} {v}: "Yes. Exactly like that."','{I} {v} with fierce joy.','{I} {v}: "Did you feel that? We did that."','{I} {v}: "Again!"'],
+ n1:['{I} {v} in dismay.','{I} {v}: "...We will not speak of this."','{I} {v}: "Steady. Breathe. Again."','{I} {v}, and pointedly says nothing.']};
+function itemSay(kind,name,e){var L=SPEAK[kind]||SPEAK.deed,t=L[Math.floor(Math.random()*L.length)];return t.replace('{I}',String(name||'It').split(',')[0]).replace('{v}',ESS_VERB[e]||'hums')}
+
+function itemVoice(nat){var ids=Object.keys(MYI).filter(function(k){return MYI[k].de});if(!ids.length)return;var it=MYI[ids[Math.floor(Math.random()*ids.length)]],line=itemSay(nat===20?'n20':'n1',it.nick||it.ti||it.name,it.de);it.say=line;saveMyI();toast('🗣 '+line);try{SITE.speak(line,it.de||'',it.name)}catch(e){}plRender()}
+function plAccept(id,k){var it=MYI[id];if(!it||!it.au||!it.au[k]||!dmPeer())return;plSend({kind:'ask',sku:'accept',item:id,sc:k,label:'accepts '+it.au[k][0]+' ('+it.au[k][1]+' coin)',die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':accept']=1;toast('Asked the DM to sell it to '+it.au[k][0]);plRender()}
+
+// ---- Display options: text size and color-blind friendly marks --------------
+function dispGet(){try{return JSON.parse(localStorage.getItem('grandforge.display')||'{}')||{}}catch(e){return{}}}
+var CB_MX={de:'1 0 0 0 0 .1628 .725 .1122 0 0 .4547 -.6454 1.1907 0 0 0 0 0 1 0',pr:'1 0 0 0 0 .4789 .4769 .0442 0 0 .5973 -.6887 1.0914 0 0 0 0 0 1 0',tr:'1 0 0 0 0 -.1005 1.1229 -.0225 0 0 -.1836 -.6376 1.8212 0 0 0 0 0 1 0'};
+var CB_PAL={de:{nat1:'#ff7a1a',fail:'#ffb347',basic:'#8ecbff',great:'#3d9bff',legendary:'#e48ad0',nat20:'#f5e663'},tr:{nat1:'#ff4d4d',fail:'#ff9a9a',basic:'#99f6e4',great:'#14b8a6',legendary:'#ff7ad9',nat20:'#ffffff'},mono:{nat1:'#8a8a8a',fail:'#b0b0b0',basic:'#e5e5e5',great:'#ffffff',legendary:'#ffffff',nat20:'#ffffff'}};CB_PAL.pr=CB_PAL.de;
+var CB_SYM={nat1:'✖✖',fail:'✖',basic:'✔',great:'✔✔',legendary:'★',nat20:'✦'},CB_OUT0=null;
+function cbMode(){var c=dispGet().cb;return c===true?'de':(c||'')}
+function dispApply(){var d=dispGet(),m=cbMode(),b=document.body;document.documentElement.style.fontSize=d.size==='xl'?'130%':d.size==='l'?'115%':'';
+ b.classList.toggle('cbm',!!m);['de','pr','tr','mono'].forEach(function(k){b.classList.toggle('cb-'+k,m===k)});
+ if(CB_MX[m]&&!document.getElementById('cbSvg')){var s=document.createElement('div');s.id='cbSvg';s.style.cssText='position:absolute;width:0;height:0;overflow:hidden';s.innerHTML='<svg width="0" height="0">'+Object.keys(CB_MX).map(function(k){return'<filter id="cbf-'+k+'"><feColorMatrix type="matrix" values="'+CB_MX[k]+'"/></filter>'}).join('')+'</svg>';b.appendChild(s)}
+ document.documentElement.style.filter=CB_MX[m]&&d.cbfix!==false?'url(#cbf-'+m+')':'';
+ if(typeof OUT!=='undefined'){if(!CB_OUT0){CB_OUT0={};Object.keys(OUT).forEach(function(k){CB_OUT0[k]={l:OUT[k].l,col:OUT[k].col}})}
+  Object.keys(OUT).forEach(function(k){var o=CB_OUT0[k];if(!o)return;OUT[k].l=m&&CB_SYM[k]?CB_SYM[k]+' '+o.l:o.l;OUT[k].col=m&&CB_PAL[m]&&CB_PAL[m][k]||o.col})}}
+function dispSet(k,v){var d=dispGet();d[k]=v;try{localStorage.setItem('grandforge.display',JSON.stringify(d))}catch(e){}dispApply();if(typeof openDisplay==='function'&&document.getElementById('dispO')&&document.getElementById('dispO').classList.contains('vi'))openDisplay()}
+function dispHtml(){var d=dispGet();return'<div class="fl" style="margin-top:0">Text size</div><div class="seg">'+[['','Normal'],['l','Large'],['xl','Larger']].map(function(o){return'<button class="'+((d.size||'')===o[0]?'on s':'')+'" onclick="dispSet(\'size\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'+
+  '<div class="fl" style="margin-top:12px">Color-blind mode</div><div class="seg" style="flex-wrap:wrap">'+[['','Off'],['de','Green-weak'],['pr','Red-weak'],['tr','Blue-yellow'],['mono','No color']].map(function(o){return'<button class="'+(cbMode()===o[0]?'on s':'')+'" onclick="dispSet(\'cb\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'+
+  '<small style="display:block;color:var(--muted);margin-top:6px;line-height:1.45">Green-weak (deuteranopia) is the most common kind; red-weak is protanopia; blue-yellow is tritanopia. Any mode puts symbols on every roll result (✖✖ natural 1, ✖ failure, ✔ success, ✔✔ great, ★ legendary, ✦ natural 20), switches results to colors you can tell apart (orange for bad, blue for good), and marks essences with their symbol. The color modes also shift the colors of the whole page, item pictures and minigames included, so reds and greens stay different.</small>'+
+  (CB_MX[cbMode()]?'<label class="tg" style="margin-top:8px"><input type="checkbox" '+(dispGet().cbfix!==false?'checked':'')+' onchange="dispSet(\'cbfix\',this.checked)"> Shift the colors of the whole page</label>':'')+
+  '<div class="fl" style="margin-top:12px">Guided tour</div><button class="b sm" onclick="closeO(\'dispO\');tourStart(true)">Show me around again</button>'}
+// ---- Guided tour: points at each part of the page the first time -------------
+var TOUR=null;
+function tourStart(force){if(!force){if(navigator.webdriver)return;try{if(localStorage.getItem(TOUR_KEY))return}catch(e){}}var steps=TOUR_STEPS.filter(function(s){return document.querySelector(s[0])&&document.querySelector(s[0]).offsetParent!==null});if(!steps.length)return;TOUR={i:0,s:steps};tourShow()}
+function tourEnd(){TOUR=null;var t=document.getElementById('tourB');if(t)t.remove();var h=document.getElementById('tourH');if(h)h.remove();try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}}
+function tourShow(){if(!TOUR)return;var st=TOUR.s[TOUR.i],el=document.querySelector(st[0]);if(!el){tourNext();return}try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){el.scrollIntoView()}
+  var r=el.getBoundingClientRect(),h=document.getElementById('tourH')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourH'})),b=document.getElementById('tourB')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourB'}));
+  h.style.cssText='position:fixed;z-index:9998;pointer-events:none;border:3px solid #fbbf24;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);left:'+(r.left-6)+'px;top:'+(r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px';
+  var below=r.bottom+180<innerHeight,top=below?Math.min(innerHeight-170,r.bottom+14):Math.max(8,r.top-174);
+  b.style.cssText='position:fixed;z-index:9999;left:'+Math.max(8,Math.min(innerWidth-330,r.left))+'px;top:'+top+'px;width:min(320px,calc(100vw - 16px));background:#18181b;border:1px solid #fbbf24;border-radius:12px;padding:12px 14px;color:#f4f4f5;font-size:.9rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+  b.innerHTML='<b style="color:#fde68a">'+st[1]+'</b><div style="margin:6px 0 10px">'+st[2]+'</div><div style="display:flex;gap:8px;align-items:center"><span style="color:#a1a1aa;font-size:.78rem;flex:1">'+(TOUR.i+1)+' of '+TOUR.s.length+'</span><button class="nb" onclick="tourEnd()">Skip</button><button class="b gd sm" onclick="tourNext()">'+(TOUR.i+1<TOUR.s.length?'Next':'Done')+'</button></div>'}
+function tourNext(){if(!TOUR)return;TOUR.i++;if(TOUR.i>=TOUR.s.length)tourEnd();else tourShow()}
+window.addEventListener('resize',function(){if(TOUR)tourShow()});
+
+var TOUR_KEY='grandforge.tour.player';
+var TOUR_STEPS=[
+ ['#pName','Your name','Type your character\'s name exactly as the DM knows it. Your items, coin and renown follow this name.'],
+ ['#pCall','Roll calls','When the DM calls for a roll, it appears here with your bonuses. Roll it right here.'],
+ ['#pAnvil','The anvil','What is being forged right now: the choices at this step and what the item is turning into.'],
+ ['#pTabs','Your tabs','On a phone, switch between your items, renown, the Star Altar and the shop here.'],
+ ['#pItems','Your items','Everything you own, with its powers, voice and deeds. Ask the forge to reforge, evolve or sell it from here.'],
+ ['#pRen','Renown','Your rank and perks, your smithing style, commissions you can take, and your recipe book.'],
+ ['#dispBtnP','Display','Text size, color-blind mode, and this tour again.']];
+function openDisplay(){var o=document.getElementById('dispO');o.querySelector('.mb').innerHTML=dispHtml();o.classList.add('vi')}
+
+// A picture of the item, as a card to print or keep with a character sheet.
+function plCard(id){var it=MYI[id];if(!it)return;var PIC=cardPic(it),W=600,c=document.createElement('canvas'),x=c.getContext('2d'),lines=[];
+  function wrap(t,font,max){x.font=font;var w=String(t).split(' '),L=[],cur='';w.forEach(function(s){var tt=cur?cur+' '+s:s;if(x.measureText(tt).width>max&&cur){L.push(cur);cur=s}else cur=tt});if(cur)L.push(cur);return L}
+  var body=[];if(it.ti)body.push(['i','Known as “'+it.ti+'”']);it.pw.forEach(function(p){body.push(['b',p[0]+'.'],['t',p[1]])});it.gr.forEach(function(g,k){body.push(['b','Level '+(k+2)+'.'],['t',g])});it.ech.forEach(function(e){body.push(['b','Echo: '+e[0]+(e[3]?'':' (dormant)')+'.'],['t',e[1]])});if(it.curse)body.push(['b','Curse: '+it.curse[0]+'.'],['t',it.curse[1]]);if(it.say)body.push(['i',it.say]);
+  var fonts={b:'bold 17px Georgia',t:'16px Georgia',i:'italic 16px Georgia'},rows=[];body.forEach(function(r){wrap(r[1],fonts[r[0]],W-70).forEach(function(l){rows.push([r[0],l])})});
+  var H=Math.min(2400,170+rows.length*22+60+(PIC?70:0));c.width=W*2;c.height=H*2;x.scale(2,2);
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1d12');g.addColorStop(1,'#120c07');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='#c9a96e';x.lineWidth=3;x.strokeRect(10,10,W-20,H-20);x.lineWidth=1;x.strokeRect(17,17,W-34,H-34);
+  x.fillStyle='#fde68a';var tl=wrap(it.nick||it.name,'bold 26px Georgia',PIC?W-210:W-70);x.font='bold 26px Georgia';tl.slice(0,2).forEach(function(l,k){x.fillText(l,35,58+k*30)});
+  var y=58+Math.min(2,tl.length)*30;if(PIC){x.font='italic 15px Georgia'}x.fillStyle='#d6c4a0';x.font='italic 15px Georgia';x.fillText((it.tier+' · '+it.forge+' · '+it.work+' · level '+it.lv).slice(0,PIC?52:80),35,y);y+=14;if(PIC)y=Math.max(y,168);x.strokeStyle='#c9a96e';x.beginPath();x.moveTo(35,y);x.lineTo(W-35,y);x.stroke();y+=26;
+  rows.forEach(function(r){x.font=fonts[r[0]];x.fillStyle=r[0]==='b'?'#fde68a':r[0]==='i'?'#c9b38a':'#f1e7d0';if(y<H-40)x.fillText(r[1],35,y);y+=22});
+  x.font='12px Georgia';x.fillStyle='#8a7350';x.fillText('Forged at the Grand Forge'+(it.mk?' · '+it.mk:''),35,H-26);
+  var name=((it.nick||it.name).split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'item')+'-card.png';
+  cardDraw(c,PIC,W,function(){c.toBlob(function(b){cardOut(b,name,str(it.nick||it.name,60).split(',')[0])},'image/png')})}
+
+// ---- Shared lists for the campaign features --------------------------------
+var ACH=[['firstleg','First Legendary','Roll a Legendary success on a check.'],['nat20','Touched by Fate','Roll a natural 20 on a called check.'],['perfect','Perfect Hands','Score a Perfect on a minigame.'],['critical','Fire Walker','Have an item survive a Critical forge.'],['mythic','Mythic Finder','Find a mythic material on an expedition.'],['harvest','Monster Hunter','Harvest a prime part from a monster.'],['evolve','It Grew With Me','Evolve one of your items.'],['legend','Living Legend','Give an item nine deeds.'],['sold','Merchant','Sell an item at the auction house.'],['commission','For Hire','Deliver a commission.'],['party','Fellowship','Be part of a party relic.'],['brewer','Brewer','Brew five consumables.'],['duelist','Duelist','Win a forge duel.']];
+var RECIPES=[{id:'heal',n:'Potion of Healing',i:'🧪',p:3,g:'arcane',d:'Regain 2d4+2 HP.',fine:'Regain 3d4+3 HP.'},{id:'greater',n:'Potion of Greater Healing',i:'⚗',p:8,g:'arcane',d:'Regain 4d4+4 HP.',fine:'Regain 5d4+5 HP.'},{id:'antitoxin',n:'Antitoxin',i:'💧',p:3,g:'arcane',d:'Advantage on saves against poison for 1 hour.',fine:'Also ends one poison on you.'},{id:'firebreath',n:'Potion of Fire Breath',i:'🔥',p:8,g:'arcane',d:'Breathe fire 3 times: 4d6 fire, 30 ft line (DC 13).',fine:'DC 15, 5d6.'},{id:'sharpoil',n:'Whetting Oil',i:'🛢',p:5,g:'weapon',d:'For 1 minute, a weapon deals +1d4 damage.',fine:'+1d6 instead.'},{id:'silveroil',n:'Silvering Oil',i:'🥈',p:5,g:'weapon',d:'For 1 hour, a weapon counts as silvered.',fine:'And +1 to its attack rolls.'},{id:'firearrows',n:'Fire Arrows (5)',i:'🏹',p:4,g:'ranged',d:'Five arrows that deal +1d4 fire.',fine:'Seven arrows.'},{id:'netarrows',n:'Snare Bolts (3)',i:'🕸',p:5,g:'ranged',d:'Three bolts that restrain on a hit (DC 12 Str).',fine:'DC 14.'},{id:'rivetkit',n:'Field Repair Kit',i:'🧰',p:4,g:'armor',d:'Restore 1d8+2 temporary HP to an armored ally.',fine:'2d8+2.'},{id:'wardpaste',n:'Warding Paste',i:'🛡',p:6,g:'armor',d:'For 1 hour, +1 AC against the first hit each round.',fine:'+2 instead.'}];
+
+function achHtml(){var got=WAL.ach||[];return'<div class="fl" style="margin-top:14px">🏅 Achievements ('+got.length+' of '+ACH.length+')</div><div class="mkt">'+ACH.map(function(a){var on=got.indexOf(a[0])>=0;return'<div style="'+(on?'border-color:#fbbf24':'opacity:.55')+'"><b>'+(on?'🏅 ':'')+esc(a[1])+'</b><small>'+esc(a[2])+(on?' Earned: +5 renown.':'')+'</small></div>'}).join('')+'</div>'}
+var BREW=null;
+function brewHtml(){var live=!!dmPeer(),cons=WAL.cons||[];
+  var h='<h3>🧪 Brew and fletch</h3><div class="hint" style="margin:0 0 6px">Make potions, oils and special arrows from your own purse: pay, play one crafting game, and the result goes to your pack. A Perfect makes two; nothing landed spoils the batch.</div><div class="mkt">'+RECIPES.map(function(R){return'<div><b>'+R.i+' '+esc(R.n)+' · '+R.p+' coin</b><small>'+esc(R.d)+' <i>Fine or Perfect: '+esc(R.fine)+'</i></small><button class="b sm" '+(live&&WAL.coin>=R.p&&!BREW?'':'disabled')+' onclick="plBrew(\''+R.id+'\')">Brew</button></div>'}).join('')+'</div>';
+  h+=(cons.length?'<div class="hint" style="margin-top:8px">🎒 Your brews are in your Inventory.</div>':'');return h}
+function plBrew(id){var R=RECIPES.find(function(x){return x.id===id});if(!R||!dmPeer()||BREW)return;if(WAL.coin<R.p){toast('Not enough coin',true);return}var gs={weapon:['hammer','quench','polish','grind'],ranged:['aim','draw','fletch','wind'],armor:['rivets','plate','weave','strap'],arcane:['runes','essence','mana','mix']}[R.g],g=gs[Math.floor(Math.random()*gs.length)];BREW=id;plRender();
+  openMG({g:g,h:0,cb:function(b){BREW=null;plSend({kind:'brew',sku:id,label:'brews '+R.n,die:2,res:[],nat:0,mod:0,total:b,bonus:b});toast(b?'Brewed: '+R.n:'The batch spoiled');plRender()}})}
+function plConsume(k){if(!dmPeer())return;var c=(WAL.cons||[])[k];if(!c)return;plSend({kind:'consume',sc:k,label:'uses a consumable',die:2,res:[],nat:0,mod:0,total:0});toast('Used it')}
+
+var DUELDONE={};
+function duelHtml(st){var D=st&&st.du;if(!D||typeof D!=='object')return'';var a=Array.isArray(D.a)?D.a:['',0],b=Array.isArray(D.b)?D.b:['',0],mine=sameName(a[0],PL.name)||sameName(b[0],PL.name),need=Array.isArray(D.need)?D.need:[],id=str(D.id,30),G=MINIGAMES[str(D.g,12)]||MINIGAMES.hammer,my=need.some(function(n){return sameName(n,PL.name)})&&!DUELDONE[id];
+  var h='<h3>⚔ Forge duel</h3><div style="font-size:1.05rem;margin:4px 0"><b>'+esc(str(a[0],32))+'</b> '+num(a[1],0,9)+' – '+num(b[1],0,9)+' <b>'+esc(str(b[0],32))+'</b></div><div class="hint" style="margin:0 0 8px">Round '+num(D.r,0,9)+(num(D.pot,0,9999)?' · pot '+num(D.pot,0,9999)+' coin':'')+(D.pz?' · prize: '+esc(str(D.pz,40)):'')+'</div>';
+  if(D.done)h+='<div style="color:#fde68a;font-weight:800">'+esc(str(D.done,32))+' wins the duel!</div>';
+  else if(my)h+='<div class="sub">Your turn: '+esc(G.how)+'</div><div class="callrow"><button class="b gd" onclick="plDuel()">'+G.i+' Play '+esc(G.n)+'</button></div>';
+  else if(mine)h+='<div class="hint">Waiting for '+esc(need.join(', ')||'the next round')+'…</div>';
+  else h+='<div class="hint">You are watching.</div>';return h}
+function plDuel(){var dm=dmPeer(),D=dm&&dm.presence.st&&dm.presence.st.du;if(!D)return;var id=str(D.id,30);if(DUELDONE[id])return;DUELDONE[id]=1;var g=MINIGAMES[str(D.g,12)]?str(D.g,12):'hammer';
+  openMG({g:g,h:num(D.h,0,2),cb:function(b,det,fl,sc,f){plSend({kind:'duel',item:id,sc:Math.round((f||0)*100),bonus:b,label:'duel round',die:2,res:[],nat:0,mod:0,total:b});toast('Score sent: '+Math.round((f||0)*100)+'%');plRender()}});plRender()}
+function tradeHtml(st){var L=st&&Array.isArray(st.tr)?st.tr.filter(function(t){return Array.isArray(t)&&sameName(t[3],PL.name)}):[];if(!L.length)return'';
+  return'<div class="fl" style="color:#67e8f9">⇄ Offered to you</div>'+L.map(function(t){var id=String(t[0]).replace(/[^\w]/g,'').slice(0,30);return'<div class="inc" style="margin:4px 0"><b>'+esc(str(t[2],32))+'</b> offers you <b>'+esc(str(t[1],40))+'</b><div class="callrow" style="margin:6px 0 0"><button class="b gd sm" onclick="plTrade(\''+id+'\',1)">Accept</button><button class="b sm" onclick="plTrade(\''+id+'\',0)">Decline</button></div></div>'}).join('')}
+function plTrade(id,ok){if(!dmPeer())return;plSend({kind:'ask',sku:ok?'tradeok':'tradeno',item:id,label:ok?'accepts a trade':'declines a trade',die:2,res:[],nat:0,mod:0,total:0});toast(ok?'Accepted: the DM will approve it':'Declined')}
+function plOffer(id){var el=document.getElementById('to_'+id),n=el&&el.value.trim();if(!n){toast('Type the player\'s character name',true);return}if(!dmPeer())return;plSend({kind:'ask',sku:'trade',item:id,label:n.slice(0,32),die:2,res:[],nat:0,mod:0,total:0});el.value='';toast('Offered to '+n)}
+var NPCS=[
+ {id:'brannoc',n:'Brannoc Ironhand',t:'dwarf master smith',g:'⚒',c:'#94a3b8',spec:'hammer',sk:5,e:'iron',say:'"Wrist loose, eyes on the steel. Again."',fail:'Brannoc\'s old shoulder catches mid-swing.'},
+ {id:'pip',n:'Pip Quickfingers',t:'halfling apprentice',g:'✋',c:'#fbbf24',spec:null,sk:3,e:'life',say:'"I\'ll hold it steady, promise! Mostly steady."',fail:'Pip knocks the quench bucket over.'},
+ {id:'ketter',n:'Old Ketter',t:'bellows-keeper of forty winters',g:'♨',c:'#f97316',spec:'bellows',sk:4,e:'flame',say:'"Breathe with the fire, not against it."',fail:'Ketter falls into a coughing fit.'},
+ {id:'yarrow',n:'Yarrow',t:'gnome alchemist',g:'⚗',c:'#38bdf8',spec:'quench',sk:4,e:'frost',say:'"A pinch of salt-of-moon in the water. Trust me."',fail:'Yarrow\'s mixture fizzes the wrong color.'},
+ {id:'zephyrine',n:'Zephyrine',t:'elven fletcher',g:'➶',c:'#4ade80',spec:'aim',sk:5,e:'storm',say:'"Feel the wind first. Then let go."',fail:'Zephyrine\'s attention drifts to a bird outside.'},
+ {id:'oddvar',n:'Master Oddvar',t:'runecarver of the old tongue',g:'ᚱ',c:'#a78bfa',spec:'runes',sk:5,e:'aether',say:'"This rune, then this one. They are cousins."',fail:'Oddvar mutters the wrong rune-name.'},
+ {id:'thessa',n:'Thessa Rivetwright',t:'gnome tinker',g:'⬢',c:'#eab308',spec:'rivets',sk:4,e:'stone',say:'"Clockwise, then the corners. Always the corners."',fail:'Thessa drops a fistful of rivets.'},
+ {id:'monk',n:'The Hollow Monk',t:'a wanderer who does not speak',g:'◉',c:'#818cf8',spec:'essence',sk:4,e:'void',say:'(He lays one hand on the metal and closes his eyes.)',fail:'The monk opens his eyes and simply shakes his head.'},
+ {id:'varra',n:'Lady Varra',t:'retired royal armorer',g:'◇',c:'#e2e8f0',spec:'polish',sk:5,e:'radiant',say:'"Long strokes. The metal remembers impatience."',fail:'Lady Varra is called away by a messenger.'},
+ {id:'mags',n:'Mags the Scrapper',t:'scavenger with a good eye',g:'✂',c:'#fb7185',spec:null,sk:2,e:'shadow',say:'"Found you a better bit of metal. Don\'t ask where."',fail:'Mags pockets something and wanders off.'},
+ {id:'whetta',n:'Whetta Greystone',t:'dwarf grinder',g:'◎',c:'#a8a29e',spec:'grind',sk:5,e:'order',say:'"Same angle, every pass. The stone forgives nothing."',fail:'Whetta\'s wheel throws a spark into her beard.'},
+ {id:'kael',n:'Kael Longdraw',t:'half-orc bowyer',g:'➹',c:'#65a30d',spec:'draw',sk:5,e:'beast',say:'"Feel the weight. Breathe out. Now."',fail:'Kael\'s string snaps back across his knuckles.'},
+ {id:'sal',n:'Cinder Sal',t:'goblin slag-skimmer',g:'♨',c:'#f43f5e',spec:'slag',sk:4,e:'chaos',say:'"Ooh, a big ugly one! Mine!"',fail:'Sal skims off the good metal by mistake.'},
+ {id:'aurel',n:'Aurel the Steady',t:'tiefling tightrope walker',g:'≡',c:'#fde68a',spec:'balance',sk:4,e:'luck',say:'"Lean into it. Trust your feet."',fail:'Aurel wobbles, laughs, and drops the beam.'},
+ {id:'lirien',n:'Lirien Silverthroat',t:'elven bard',g:'♪',c:'#fb7185',spec:'runes',sk:4,e:'song',say:'"Hum the rune. The metal remembers music."',fail:'Lirien hits a sour note and the rune smudges.'},
+ {id:'vess',n:'Sister Vess',t:'silent monastic',g:'∅',c:'#64748b',spec:'polish',sk:5,e:'silence',say:'(She nods once, and the room goes still.)',fail:'Vess breaks her vow with a sneeze.'},
+ {id:'orrin',n:'Orrin Graves',t:'gravedigger and bone-setter',g:'✠',c:'#be123c',spec:'quench',sk:3,e:'doom',say:'"Everything cools in the end. Let it."',fail:'Orrin stares too long into the water.'},
+ {id:'mirelle',n:'Mirelle of the Veil',t:'half-elf medium',g:'❃',c:'#a5f3fc',spec:'essence',sk:4,e:'spirit',say:'"Your grandmother says to hold it higher."',fail:'A spirit tugs Mirelle\'s sleeve at the wrong moment.'},
+ {id:'grunk',n:'Grunk',t:'ogre striker',g:'▲',c:'#fca5a5',spec:'hammer',sk:3,e:'flesh',say:'"GRUNK HIT. YOU HOLD."',fail:'Grunk hits the anvil instead. Everyone flinches.'},
+ {id:'thalia',n:'Professor Thalia Vex',t:'gnome thaumaturge',g:'◈',c:'#f472b6',spec:'bellows',sk:5,e:'mind',say:'"Air to fuel, darling. It is all numbers."',fail:'Thalia is distracted by an equation.'},
+ {id:'chronos',n:'Old Pell the Clockmaker',t:'gnome horologist',g:'◷',c:'#d8b4fe',spec:'plate',sk:5,e:'time',say:'"Tick. Tick. Now."',fail:'Pell loses count and starts again.'},
+ {id:'moss2',n:'Grimtooth the Mould-Keeper',t:'myconid elder',g:'❧',c:'#6b8e23',spec:'slag',sk:4,e:'rot',say:'(Spores drift gently toward the anvil.)',fail:'Grimtooth releases a cloud of sneezing spores.'},
+ {id:'yawn',n:'Yawna Lightfoot',t:'drowsy halfling illusionist',g:'◐',c:'#f0abfc',spec:'orbit',sk:4,e:'dream',say:'"Shh. I am working. Probably."',fail:'Yawna dozes off mid-rune.'},
+ {id:'tess',n:'Tess Mariner',t:'human sailor',g:'≈',c:'#0ea5e9',spec:'fletch',sk:4,e:'tide',say:'"Steady as she goes."',fail:'Tess spills the bucket on the deck. On the floor.'},
+ {id:'kesh',n:'Kesh of the Dunes',t:'dragonborn glassmaker',g:'⁂',c:'#e6c27a',spec:'mana',sk:5,e:'sand',say:'"Hotter. Sand wants to be glass."',fail:'Kesh coughs up a cloud of grit.'}
+];
+function handCost(id){var N=NPCS.find(function(x){return x.id===id});return N?2+(N.sk||3):5}
+function handsHtml(st){var hr=st&&Array.isArray(st.hr)?st.hr:null,open=hr&&hr[0]&&(!hr[1]||sameName(hr[1],PL.name)),hired=hr&&Array.isArray(hr[2])?hr[2]:[];
+  var h='<h3>✋ Forge hands</h3><div class="hint" style="margin:0 0 6px">Hire up to two hands for your own forging, from your purse, before it begins. A hand can help with a check: on a good roll you roll with advantage.</div>';
+  if(!open)return h+'<div class="hint">You can hire hands when a forging for you is at its first step (choosing the material).</div>';
+  var off=Array.isArray(hr[3])?hr[3].slice(0,3).map(function(x){return str(x,24)}):[];var L=NPCS.filter(function(N){return off.indexOf(N.id)>=0||hired.indexOf(N.id)>=0});h+='<div class="hint" style="margin:0 0 6px">Three hands are looking for work right now; a new three turn up each time the forge asks what you are making.</div>';
+  return h+'<div class="mkt">'+L.map(function(N){var on=hired.indexOf(N.id)>=0,c=handCost(N.id);return'<div style="'+(on?'border-color:#fbbf24':'')+'"><b style="color:'+N.c+'">'+N.g+' '+esc(N.n)+'</b><small>'+esc(N.t)+' · skill '+N.sk+(N.spec&&MINIGAMES[N.spec]?' · '+esc(MINIGAMES[N.spec].n)+' specialist':'')+'<br><i>'+esc(N.say)+'</i></small>'+(on?'<span style="color:#fde68a;font-weight:800">Hired</span>':'<button class="b sm" '+(dmPeer()&&WAL.coin>=c&&hired.length<2?'':'disabled')+' onclick="plHire(\''+N.id+'\')">Hire · '+c+' coin</button>')+'</div>'}).join('')+'</div>'}
+function plHire(id){if(!dmPeer())return;var c=handCost(id);if(WAL.coin<c){toast('Not enough coin',true);return}plSend({kind:'hire',sku:id,label:'hires a forge hand',die:2,res:[],nat:0,mod:0,total:0});toast('Hiring…')}
+
+function myForge(){var dm=dmPeer(),st=dm&&dm.presence.st;if(!st)return false;var bo=Array.isArray(st.bench)?str(st.bench[2],32):'';return!st.lk||!bo||sameName(bo,PL.name)}
+function invHtml(){var live=!!dmPeer(),cons=WAL.cons||[],own=MARKET.filter(function(m){return WAL.inv[m.id]>0&&plMktOk(m)}),h='<h3>🎒 Inventory</h3>';
+  var tro=WAL.tro||[],deb=WAL.deb||[];if(tro.length)h+='<div class="fl">🏆 Your finds (only you can forge with these)</div><div class="mkt">'+tro.map(function(t){return'<div><b>'+(t[2]?'✦ ':'★ ')+esc(t[0])+(t[1]>1?' ×'+t[1]:'')+'</b><small>'+esc(t[3])+(t[4]?'<br>From '+esc(t[4]):'')+'</small></div>'}).join('')+'</div><div class="hint" style="margin:0 0 8px">They show up at the material step of a forging made for you.</div>';
+  if(deb.length)h+='<div class="inc" style="border-color:#f87171;margin-bottom:8px">⚠ Waiting for your next forging: '+deb.map(esc).join('; ')+'</div>';
+  if(!own.length&&!cons.length)return h+'<div class="hint">Empty. Supplies you buy in the Workshop and potions and arrows you brew show up here.</div>'+stashPHtml();
+  h+='<div class="hint" style="margin:0 0 6px">Supplies marked "on a called check" are offered when the forge calls on you; the others you use here, during your own forging.'+(myForge()?'':' <b>🔒 The forge is working on someone else\'s item: supplies wait for yours.</b>')+'</div>';
+  if(own.length){h+='<div class="fl">🧰 Supplies from the Workshop</div><div class="mkt">'+own.map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+' ×'+WAL.inv[m.id]+'</b><small>'+esc(m.d)+'</small>'+(m.when==='any'?(m.id==='vial'?'<select id="pVial">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" '+(live?'':'disabled')+' onclick="plUseSupply(\''+m.id+'\')">Use now</button>':'<small style="color:#a5f3fc">Offered on your next called check</small>')+'</div>'}).join('')+'</div>'}
+  if(cons.length){var _h=h;h='';  h+='<div class="fl" style="margin-top:10px">🧪 Potions, oils and arrows</div>'+(cons.length?'<div class="mkt">'+cons.map(function(c,k){var R=RECIPES.find(function(x){return x.id===c[0]});if(!R)return'';return'<div><b>'+R.i+' '+esc(R.n)+(c[2]>1?' ×'+c[2]:'')+'</b><small>'+esc(c[1])+': '+esc(c[1]==='Plain'?R.d:R.fine)+'</small><button class="b sm" '+(live?'':'disabled')+' onclick="plConsume('+k+')">Use one</button></div>'}).join('')+'</div>':'<div class="hint">Empty.</div>');h=_h+h}
+  h+=stashPHtml();
+  return h}
+function cmHtml(){var dm=dmPeer(),st=dm&&dm.presence.st,L=st&&Array.isArray(st.cm)?st.cm.slice(0,8):[];if(!L.length)return'';
+  return'<div class="fl" style="margin-top:12px">📜 Commission board</div><div class="mkt">'+L.map(function(c){var id=String(c[0]||'').replace(/[^\w]/g,'').slice(0,16),by=str(c[5],32),mine=by&&sameName(by,PL.name);
+    return'<div><b>'+esc(str(c[1],40))+'</b><small>Wants: '+esc(str(c[2],120))+'<br>Reward: '+num(c[3],0,9999)+' coin, '+num(c[4],0,999)+' renown'+(by?'<br>'+(mine?'You took this.':'Taken by '+esc(by)):'')+'</small><button class="b sm" '+(!by&&PL.name?'':'disabled')+' onclick="plCm(\''+id+'\')">'+(mine?'Yours ✓':by?'Taken':'Take it')+'</button></div>'}).join('')+'</div><div class="hint">Take one, forge something that fits, and the DM delivers it: the coin and renown are yours.</div>'}
+function plCm(id){if(!dmPeer()){toast('Not connected to the forge',true);return}if(!PL.name){toast('Type your character name first',true);return}plSend({kind:'cm',item:id,label:'takes a commission',die:2,res:[],nat:0,mod:0,total:0});toast('Told the DM you take it')}
+function plDeed(id){var el=document.getElementById('dd_'+id),t=el&&el.value.trim();if(!t){toast('Write what it did first',true);return}if(!dmPeer()){toast('Not connected to the forge',true);return}plSend({kind:'ask',sku:'deed',item:id,label:t.slice(0,70),die:2,res:[],nat:0,mod:0,total:0});el.value='';toast('Told the DM: '+t.slice(0,40))}
+function plTrial(id,k){var it=MYI[id],e=it&&it.ech[k];if(!e||!dmPeer())return;plSend({kind:'ask',sku:'trial',item:id,sc:k,label:'met the trial of '+e[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':trial'+k]=1;toast('Told the DM: '+e[0]);plRender()}
+function plAsk(id,sku){var it=MYI[id],ak=ASKS[sku];if(!it||!ak||!dmPeer())return;plSend({kind:'ask',sku:sku,item:id,label:ak.n+': '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':'+sku]=1;toast('Asked the DM: '+ak.n);plRender()}
+function askRow(id,it){
+  var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper','salvage'];if(!it.au)ks.push('sell');if(it.evr)ks.unshift('evolve');if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
+  var tr=it.ech.map(function(e,k){return e[3]?'':'<div><b>✓ '+esc(e[0])+'</b><small>Trial: '+esc(e[2])+'</small><button class="b sm" '+(live&&!asked[id+':trial'+k]?'':'disabled')+' onclick="plTrial(\''+id+'\','+k+')">'+(asked[id+':trial'+k]?'Reported ✓':'I met this trial')+'</button></div>'}).join('');
+  var gv='<div class="fl">Give it to another player</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="to_'+id+'" maxlength="32" placeholder="Their character name" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plOffer(\''+id+'\')">Offer it</button></div><div class="hint" style="margin:0 0 6px">They accept on their page, then the DM approves.</div>';
+  var dd=gv+'<div class="fl">Report a deed</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="dd_'+id+'" maxlength="70" placeholder="What did it do? e.g. Slew the troll king" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plDeed(\''+id+'\')">Tell the DM</button></div><div class="hint" style="margin:0 0 6px">3 deeds earn it a title, 6 wake an Echo, 9 make it a Legend.</div>';
+  return dd+(tr?'<div class="fl">Echo trials</div><div class="mkt">'+tr+'</div>':'')+'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
+}
+function plClaim(id){var it=OFFERS[id];if(!it||!dmPeer())return;if(!PL.name){toast('Type your character name first',true);return}plSend({kind:'claim',item:id,label:'keeps '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.claimed=PL.claimed||{};PL.claimed[id]=1;toast('Asked to keep '+it.name.split(',')[0]+'…');plRender()}
+function itemText(it){var L=[it.name,it.tier+' · '+it.forge+' · '+it.work+' · level '+it.lv,''];if(it.pw.length){L.push('What it does:');it.pw.forEach(function(p){L.push('- '+p[0]+'. '+p[1]+(p[2]?' (drawback)':''))})}if(it.gr.length){L.push('','Grown powers:');it.gr.forEach(function(g,k){L.push('- Level '+(k+2)+'. '+g)})}if(it.ech.length){L.push('','Echoes:');it.ech.forEach(function(e){L.push('- '+e[0]+(e[3]?' (awakened)':' (dormant)')+'. '+e[1]+' Trial: '+e[2])})}if(it.curse)L.push('','Curse: '+it.curse[0]+(it.curse[3]?' (lifted)':'')+'. '+it.curse[1]+' To lift it: '+it.curse[2]);L.push('','Forged at the Grand Forge.');return L.join('\n')}
+function plNick(id,v){if(!MYI[id])return;MYI[id].nick=str(v,40).trim();saveMyI();plRender()}
+function plNote(id,v){if(!MYI[id])return;MYI[id].note=String(v||'').slice(0,400);saveMyI()}
+
+// ---- LootStash export: one JSON item per forged item (D&D 5.5e inventory format) ----
+var LS_VALUE={'common':{gp:100},'uncommon':{gp:400},'rare':{gp:4000},'very-rare':{gp:40000},'legendary':{gp:200000}};
+function lsType(forge){var f=String(forge||'').toLowerCase();return/armor/.test(f)?'Armor':/arcane/.test(f)?'Wondrous Item':'Weapon'}
+function lsItem(o,nick){
+  var L=[],rar=o.rar||'unknown';
+  L.push('*'+o.tier+' '+(o.forge||'')+' item, '+(o.work||'')+'. Forged at the Grand Forge.*');
+  if((o.pw||[]).length){L.push('','**What it does**');o.pw.forEach(function(p){L.push('- **'+p[0]+'.** '+p[1]+(p[2]?' *(drawback)*':''))})}
+  if((o.gr||[]).length){L.push('','**Grown powers**');o.gr.forEach(function(g,k){L.push('- **Level '+(k+2)+'.** '+g)})}
+  if((o.ech||[]).length){L.push('','**Echoes** (dormant powers that wake through deeds)');o.ech.forEach(function(e){L.push('- **'+e[0]+(e[3]?' (awakened)':' (dormant)')+'.** '+e[1]+' *Trial: '+e[2]+'*')})}
+  if(o.curse)L.push('','**Curse: '+o.curse[0]+(o.curse[3]?' (lifted)':'')+'.** '+o.curse[1]+' *To lift it: '+o.curse[2]+'*');
+  if(o.kin)L.push('','**Kindred '+o.kin[0]+'.** '+o.kin[3]);
+  var it={name:String(nick||o.name||'Forged item').slice(0,80),type:lsType(o.forge),rarity:rar,magic:true,edition:'5.5e',description:L.join('\n')};
+  if(LS_VALUE[rar])it.value=LS_VALUE[rar];
+  if(o.att)it.stats={attunement:true};
+  return it;
+}
+function plLS(id){var L=(id?[id]:Object.keys(MYI)).map(function(k){var it=MYI[k];return it&&lsItem(it,it.nick)}).filter(Boolean);if(!L.length){toast('No items yet',true);return}var txt=JSON.stringify(L,null,2),fn=(id?(MYI[id].nick||MYI[id].name).split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-'):'my-items')+'-lootstash.json';
+  var plain=function(){try{var u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Saved '+fn)}catch(e){toast('Could not save here',true)}};
+  if(window.claude&&typeof claude.use==='function'){claude.use('downloads').then(function(d){if(!d)throw 0;return d.save({filename:fn,data:txt})}).then(function(){toast('Saved '+fn)},function(e){if(!(e&&e.code==='declined'))plain()})}else plain()}
+function plSaveCopy(id){var it=MYI[id];if(!it)return;var txt=itemText(it),fn=it.name.split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.txt';
+  var plain=function(){try{var u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Saved '+fn)}catch(e){toast('Could not save here',true)}};
+  if(window.claude&&typeof claude.use==='function'){claude.use('downloads').then(function(d){return d.save({filename:fn,data:new TextEncoder().encode(txt)})}).then(function(){toast('Saved '+fn)},function(e){if(!(e&&e.code==='declined'))plain()})}else plain()}
+function zipStr(t,un){return SITE.zip(t,un)}function ub64u(t){return SITE.ub64u(t)}
+
+// ---- The TV: a big tumbling d20 for every roll at the forge ----
+var TVD={k:null,t:null};
+function tvDice(st){var ro=Array.isArray(st.ro)?st.ro:null;if(!ro)return;var k=str(ro[1],120);if(TVD.k===null){TVD.k=k;return}if(k===TVD.k)return;TVD.k=k;
+  var p=k.split(':'),nat=num(p[1],1,20),tot=num(p[2],-99,99),who=str(p[4],32),out=str(ro[0],20),stg=str(p[0],30);
+  var C={nat1:'#ef4444',fail:'#f87171',basic:'#34d399',great:'#10b981',legendary:'#a78bfa',nat20:'#fbbf24'},col=nat===20?'#fde047':nat===1?'#ef4444':(C[out.toLowerCase()]||'#e5e7eb');
+  var o=document.getElementById('tvDice');if(!o){o=document.createElement('div');o.id='tvDice';o.style.cssText='position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#000a,#0000 70%)';document.body.appendChild(o)}
+  o.innerHTML='<div style="text-align:center"><svg id="tvdS" viewBox="-60 -60 120 120" width="300" height="300" style="filter:drop-shadow(0 0 24px '+col+'88)"><polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#1c1917" stroke="'+col+'" stroke-width="3"/><polygon points="0,-52 45,26 -45,26" fill="none" stroke="'+col+'66" stroke-width="1.5"/><polygon points="0,52 45,-26 -45,-26" fill="none" stroke="'+col+'33" stroke-width="1"/><text id="tvdN" x="0" y="13" text-anchor="middle" font-size="40" font-weight="800" fill="#fafaf9" font-family="Georgia,serif">?</text></svg><div id="tvdT" style="font-size:2.2rem;font-weight:800;color:'+col+';opacity:0;transition:opacity .3s;text-shadow:0 2px 12px #000">&nbsp;</div><div style="color:#d6d3d1;font-size:1.2rem">'+esc(who||'The forge')+(stg?' · '+esc(stg):'')+'</div></div>';
+  o.style.display='flex';var S2=document.getElementById('tvdS'),N=document.getElementById('tvdN'),T=document.getElementById('tvdT'),t0=performance.now(),dur=RMv()?0:1300;
+  function f(now){var e=Math.min(1,(now-t0)/(dur||1));if(e<1){var q=1-Math.pow(1-e,3),bo=Math.abs(Math.sin(e*Math.PI*3))*(1-e)*140;S2.style.transform='translateY('+(-bo)+'px) rotateX('+q*900+'deg) rotateY('+q*720+'deg) rotateZ('+q*360+'deg) scale('+(0.5+0.6*e)+')';S2.parentNode.style.perspective='900px';if(Math.random()<.5)N.textContent=1+Math.floor(Math.random()*20);requestAnimationFrame(f)}
+    else{S2.style.transition='transform .35s cubic-bezier(.3,1.8,.5,1)';S2.style.transform='scale(1.25)';setTimeout(function(){S2.style.transform='scale(1.1)'},350);N.textContent=nat;N.setAttribute('fill',col);T.innerHTML=(nat===20?'Natural 20! ':nat===1?'Natural 1… ':'')+'Total '+tot+(out?' · '+esc({nat1:'Natural 1',fail:'Failure',basic:'Basic Success',great:'Great Success',legendary:'Legendary',nat20:'Natural 20'}[out]||out):'');T.style.opacity=1;try{sfx(nat===20?'myth':nat===1?'fail':'chime')}catch(x){}}}
+  requestAnimationFrame(f);clearTimeout(TVD.t);TVD.t=setTimeout(function(){o.style.display='none'},dur+2600)}
+// ======== Batch C (player): item paths, enchantment slots, co-DM view ========
+ASKS.path={n:'Choose a path',i:'⑂',d:'Pick one of the two paths the item can grow into.'};ASKS.enc={n:'Add an enchantment',i:'✦',d:'Pay coin to fill a free enchantment slot.'};
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{
+  it.pth=Array.isArray(o.pth)?o.pth.slice(0,2).map(function(p){return[num(p&&p[0],3,5),str(p&&p[1],60),str(p&&p[2],200),str(p&&p[3],60),str(p&&p[4],200)]}).filter(function(p){return p[0]===3||p[0]===5}):[];
+  it.ens=num(o.ens,0,3);it.enh=Array.isArray(o.enh)?o.enh.slice(0,3).map(function(x){return str(x,20)}):[];it.enf=str(o.enf,20)}catch(e){}return it}})();
+function plPath(id,L,k){var it=MYI[id];if(!it||!dmPeer())return;var P=(it.pth||[]).find(function(p){return p[0]===L});if(!P)return;plSend({kind:'ask',sku:'path',item:id,sc:(L===5?2:0)+k,label:'Path: '+(k?P[3]:P[1]),die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':path'+L]=1;toast('Asked the DM: '+(k?P[3]:P[1]));plRender()}
+function plEnc(id){var it=MYI[id],sel=document.getElementById('pe_'+id);if(!it||!sel||!dmPeer())return;var k=+sel.value,E=SITE.ENCH[k];if(!E)return;if((WAL.coin||0)<E.c){toast('You need '+E.c+' coin',true);return}
+  plSend({kind:'ask',sku:'enc',item:id,sc:k,label:'Enchant: '+E.n,die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':enc']=1;toast('Asked the DM: '+E.n+' ('+E.c+' coin)');plRender()}
+(function(){var ar=askRow;askRow=function(id,it){var h=ar.apply(this,arguments),x='',asked=PL.asked||{},live=!!dmPeer();
+  (it.pth||[]).forEach(function(P){var done=asked[id+':path'+P[0]];x+='<div class="fl">⑂ Level '+P[0]+': choose its path</div><div class="mkt">'+[0,1].map(function(k){return'<div><b>'+esc(k?P[3]:P[1])+'</b><small>'+esc(k?P[4]:P[2])+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plPath(\''+id+'\','+P[0]+','+k+')">'+(done?'Asked ✓':'Take this path')+'</button></div>'}).join('')+'</div>'});
+  if(it.ens>(it.enh||[]).length){var L=SITE.ENCH.map(function(E,k){return[E,k]}).filter(function(q){return(!q[0].f||q[0].f.indexOf(it.enf)>=0)&&(it.enh||[]).indexOf(q[0].id)<0});
+    x+='<div class="fl">✦ Enchantment slot free ('+(it.enh||[]).length+'/'+it.ens+')</div><div class="callrow" style="margin:0 0 6px"><select id="pe_'+id+'" style="flex:1">'+L.map(function(q){return'<option value="'+q[1]+'">'+q[0].i+' '+esc(q[0].n)+' · '+q[0].c+' coin: '+esc(q[0].e)+'</option>'}).join('')+'</select><button class="b sm" '+(live&&!asked[id+':enc']?'':'disabled')+' onclick="plEnc(\''+id+'\')">'+(asked[id+':enc']?'Asked ✓':'Ask the DM')+'</button></div><div class="hint" style="margin:0 0 6px">You pay from your coin ('+(WAL.coin||0)+') when the DM adds it.</div>'}
+  return x+h}})();
+
+// Co-DM: a second DM types the DM's co-DM code here and follows the forge
+var CODM={code:(function(){try{return localStorage.getItem('grandforge.codm')||''}catch(e){return''}})(),d:null};
+function codmSend(sku,extra){if(!CODM.code)return;var r={kind:'codm',sku:sku,g:CODM.code,die:2,res:[],nat:0,mod:0,total:0};for(var k in extra)r[k]=extra[k];plSend(r)}
+function codmJoin(){var v=str((document.getElementById('cdCode')||{}).value,10).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==6){toast('The code has 6 letters and numbers',true);return}if(!PL.name){toast('Type your name first',true);return}
+  CODM.code=v;try{localStorage.setItem('grandforge.codm',v)}catch(e){}codmSend('hello',{});toast('Asking the forge…');setTimeout(openCodmP,1500)}
+function codmLeave(){CODM.code='';CODM.d=null;try{localStorage.removeItem('grandforge.codm')}catch(e){}openCodmP()}
+setInterval(function(){if(CODM.code&&!document.body.classList.contains('tv')&&(!CODM.d||Date.now()-CODM.at>20000))try{codmSend('hello',{})}catch(e){}},15000);
+function gotCodm(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name)||!CODM.code)return;CODM.d=o;CODM.at=Date.now();var v=document.getElementById('codmO');if(v&&v.classList.contains('vi'))openCodmP()}
+(function(){var w=wireRoom;wireRoom=function(room){w.apply(this,arguments);try{if(room.on)room.on('codm',gotCodm)}catch(e){}}})();
+function openCodmP(){var o=document.getElementById('codmO');if(!o){o=document.createElement('div');o.className='ov';o.id='codmO';o.innerHTML='<div class="mo" style="max-width:900px"><div class="mh"><h3>👥 Co-DM</h3><button class="mx" onclick="closeO(\'codmO\')">Close</button></div><div class="mb" id="codmB"></div></div>';document.body.appendChild(o)}
+  var d=CODM.d,h='';
+  if(!CODM.code||!d){h='<p class="hint" style="margin-top:0">For a second DM. Ask the DM for the co-DM code (Forge → 👥 Co-DM on their page) and type it here. You will see every item, the bench, the log and the requests, and can give coin, give item xp and post notes.</p><div class="callrow"><input id="cdCode" maxlength="8" placeholder="ABC123" style="flex:1;text-transform:uppercase;letter-spacing:.2em" value="'+esc(CODM.code)+'"><button class="b sm" onclick="codmJoin()">Join as co-DM</button></div>'+(CODM.code?'<div class="hint">Waiting for the forge… (is the DM page open, and co-DM turned on?) <a href="#" onclick="codmLeave();return false">Stop</a></div>':'')}
+  else{var e=esc;h+='<div class="hint" style="margin:0 0 8px">Signed in as co-DM · updated '+new Date(d.v).toLocaleTimeString()+' · <a href="#" onclick="codmLeave();return false">Sign out</a></div>';
+    if(d.bench)h+='<div class="inc"><b>⚒ Bench:</b> '+e(str(d.bench[0],30))+(d.bench[1]?' for '+e(str(d.bench[1],32)):'')+' · step '+num(d.bench[2],0,20)+' · Instability '+num(d.bench[3],0,99)+(d.bench[4]?' · <b>'+e(str(d.bench[4],80))+'</b>':'')+'</div>';
+    var W=Array.isArray(d.wallets)?d.wallets.slice(0,20):[];h+='<div class="fl">Players</div><div class="mkt">'+W.map(function(w){var n=str(w[0],32);return'<div><b>'+e(n)+'</b><small>'+num(w[1],0,1e6)+' coin</small><div class="row" style="gap:4px;margin:0">'+[1,5].map(function(a){return'<button class="nb" onclick="codmSend(\'coin\',{label:'+e(JSON.stringify(n)).replace(/"/g,'&quot;')+',nat:'+a+'});toast(\'Sent\')">+'+a+' coin</button>'}).join('')+'</div></div>'}).join('')+'</div>';
+    var I=Array.isArray(d.items)?d.items.slice(-80):[];h+='<div class="fl">Items</div><div style="max-height:260px;overflow:auto">'+I.slice().reverse().map(function(x){return'<div class="inc" style="margin:4px 0;display:flex;gap:6px;align-items:center"><span style="flex:1"><b>'+e(str(x[0],50))+'</b> <small>'+e(str(x[1],20))+' · level '+num(x[3],1,5)+(x[2]?' · '+e(str(x[2],32)):'')+(x[5]?' · ☠ cursed':'')+'</small></span><button class="nb" onclick="codmSend(\'ixp\',{item:'+e(JSON.stringify(str(x[4],40))).replace(/"/g,'&quot;')+',nat:1});toast(\'Sent\')">+1 xp</button></div>'}).join('')+'</div>';
+    var A=Array.isArray(d.asks)?d.asks:[];if(A.length)h+='<div class="fl">Waiting requests</div>'+A.map(function(t){return'<div class="hint" style="margin:2px 0">• '+e(str(t,90))+'</div>'}).join('');
+    var Wi=Array.isArray(d.wishes)?d.wishes:[];if(Wi.length)h+='<div class="fl">Wishes</div>'+Wi.map(function(w){return'<div class="hint" style="margin:2px 0">📝 '+e(str(w[0],32))+': “'+e(str(w[1],48))+'”</div>'}).join('');
+    h+='<div class="fl">Note to the DM</div><div class="callrow"><input id="cdNote" maxlength="48" placeholder="e.g. Bram\'s blade should glow here" style="flex:1"><button class="b sm" onclick="var v=document.getElementById(\'cdNote\').value.trim();if(v){codmSend(\'note\',{label:v});document.getElementById(\'cdNote\').value=\'\';toast(\'Sent\')}">Send</button></div>';
+    var L=Array.isArray(d.log)?d.log:[];h+='<div class="fl">Forge log</div><div style="max-height:200px;overflow:auto;font-family:ui-monospace,monospace;font-size:.78rem">'+L.map(function(t){return'<div>'+e(str(t,140))+'</div>'}).join('')+'</div>'}
+  document.getElementById('codmB').innerHTML=h;o.classList.add('vi')}
+(function(){var dh=dispHtml;dispHtml=function(){return dh.apply(this,arguments)+'<div class="fl">Co-DM</div><button class="b sm" style="width:auto" onclick="closeO(\'dispO\');openCodmP()">👥 I am a co-DM</button>'}})();
+// ======== Batch D (player): gathering, haggling, the party's title, item chronicle ========
+(function(){var gw=gotWallet;gotWallet=function(msg){var o=msg&&msg.data,before=WAL.gr;gw.apply(this,arguments);try{if(o&&sameName(o.to,PL.name)){WAL.gt=num(o.gt,0,2);var g=str(o.gr,160);if(g&&g!==before&&GA.wait){GA.wait=false;splash('⛏ Gathering','#86efac',g);sfx('chime')}WAL.gr=g;plRender()}}catch(e){}}})();
+var GA={wait:false,place:'mine'},GPL={mine:['⛏ Mine','#a8a29e'],forest:['🌲 Forest','#4ade80'],shore:['🌊 Shore','#60a5fa'],ruins:['🏛 Ruins','#c4b5fd']};
+function gatherHtml(){var g=WAL.gt|0;if(!g)return'';if(g===2)return'<div class="fl" style="margin-top:12px">⛏ Gathering</div><div class="hint">'+(WAL.gr?esc(WAL.gr)+'<br>':'')+'You have gathered today. Come back tomorrow.</div>';
+  return'<div class="fl" style="margin-top:12px">⛏ Gathering (once a day)</div><div class="mkt">'+Object.keys(GPL).map(function(k){return'<div><b>'+GPL[k][0]+'</b><button class="b sm" '+(dmPeer()?'':'disabled')+' onclick="gatherStart(\''+k+'\')">Go</button></div>'}).join('')+'</div><div class="hint">Strike three times when the marker is in the bright vein. The better your aim, the more you carry home.</div>'}
+(function(){var mh=mmHtml;mmHtml=function(){return mh.apply(this,arguments)+gatherHtml()}})();
+function gatherStart(k){GA.place=k;GA.hits=[];var o=document.getElementById('gaO');if(!o){o=document.createElement('div');o.className='ov';o.id='gaO';document.body.appendChild(o)}
+  o.innerHTML='<div class="mo" style="max-width:520px"><div class="mh"><h3>'+GPL[k][0]+'</h3><button class="mx" onclick="GA.stop=1;closeO(\'gaO\')">Close</button></div><div class="mb"><div id="gaBar" style="position:relative;height:46px;background:#1c1917;border-radius:10px;overflow:hidden;border:1px solid #44403c"><div id="gaZ" style="position:absolute;top:0;bottom:0;background:'+GPL[k][1]+';opacity:.55"></div><div id="gaM" style="position:absolute;top:-4px;bottom:-4px;width:4px;background:#fde68a;box-shadow:0 0 8px #fde68a"></div></div><div id="gaS" class="hint" style="text-align:center;margin-top:8px">Strike 1 of 3</div><button class="b pr" id="gaB" style="margin-top:8px">⚒ Strike!</button></div></div>';
+  o.classList.add('vi');GA.stop=0;var z=document.getElementById('gaZ'),m=document.getElementById('gaM'),t0=performance.now(),spd=RMv()?.35:.9;function zone(){GA.z=[10+Math.random()*60];GA.z[1]=GA.z[0]+Math.max(8,22-GA.hits.length*5);z.style.left=GA.z[0]+'%';z.style.width=(GA.z[1]-GA.z[0])+'%'}zone();
+  function f(now){if(GA.stop)return;var ph=((now-t0)/1000*spd*(1+GA.hits.length*.35))%2;GA.x=(ph<1?ph:2-ph)*100;m.style.left='calc('+GA.x+'% - 2px)';requestAnimationFrame(f)}requestAnimationFrame(f);
+  document.getElementById('gaB').onclick=function(){var c=(GA.z[0]+GA.z[1])/2,w=(GA.z[1]-GA.z[0])/2,d=Math.abs(GA.x-c),sc=d<=w?Math.round(100-60*d/w):Math.max(0,Math.round(40-(d-w)*2));GA.hits.push(sc);sfx(sc>=70?'clang':'tick');
+    if(GA.hits.length<3){document.getElementById('gaS').textContent='Strike '+(GA.hits.length+1)+' of 3 · last: '+sc;zone();return}
+    GA.stop=1;var tot=Math.round(GA.hits.reduce(function(a,b){return a+b},0)/3);document.getElementById('gaS').textContent='Your aim: '+tot+'/99. Carrying it home…';document.getElementById('gaB').disabled=true;
+    GA.wait=true;plSend({kind:'gather',sku:GA.place,sc:Math.min(99,tot),label:'goes gathering',die:2,res:[],nat:0,mod:0,total:0});setTimeout(function(){closeO('gaO')},1600)}}
+
+// Haggling the forge fee: push your luck against the smith's patience
+var HG={on:false};
+function plHaggleBtn(st){try{if(!Array.isArray(st.fee)||st.fee[2]||st.fee[3]||!(num(st.fee[0],0,1e6)>0))return'';var bo=Array.isArray(st.bench)?str(st.bench[2],32):'';if(!bo||!PL.name||!sameName(bo,PL.name)||document.body.classList.contains('tv'))return'';
+  return'<div style="margin-top:6px"><button class="nb" onclick="haggleStart('+num(st.fee[0],0,1e6)+')">🤝 Haggle the price</button></div>'}catch(e){return''}}
+function haggleStart(gp){HG={on:true,gp:gp,off:0,round:0,dc:[10,13,16,19],done:false};haggleDraw('The smith folds their arms. “'+gp+' gold. That is the price.”')}
+function haggleDraw(msg){var o=document.getElementById('hgO');if(!o){o=document.createElement('div');o.className='ov';o.id='hgO';document.body.appendChild(o)}var now=Math.max(1,Math.round(HG.gp*(100+HG.off)/100)),dc=HG.dc[HG.round];
+  o.innerHTML='<div class="mo" style="max-width:480px"><div class="mh"><h3>🤝 Haggling</h3><button class="mx" onclick="closeO(\'hgO\')">Close</button></div><div class="mb"><p style="font-style:italic">'+esc(msg)+'</p><div style="font-size:1.8rem;text-align:center;margin:8px 0"><b>'+now+' gp</b> '+(HG.off?'<small style="color:'+(HG.off<0?'#86efac':'#f87171')+'">('+(HG.off>0?'+':'')+HG.off+'%)</small>':'')+'</div>'+
+  (HG.done?'<button class="b pr" onclick="closeO(\'hgO\')">Done</button>':'<p class="hint">Each push: d20 + your bonus ('+(PL.mod>=0?'+':'')+PL.mod+') against DC '+dc+'. Win: 10% off. Lose: the smith is offended, the price goes back up 10% and the haggling ends.</p><div class="row" style="gap:6px"><button class="b pr" onclick="hagglePush()">Push for a better price</button><button class="b" onclick="haggleEnd(\'Deal.\')">Shake hands</button></div>')+'</div></div>';o.classList.add('vi')}
+function hagglePush(){if(HG.done)return;var d=1+Math.floor(Math.random()*20),t=d+(PL.mod|0),dc=HG.dc[HG.round];sfx('roll');
+  if(d===20||(d!==1&&t>=dc)){HG.off-=10;HG.round++;if(HG.round>=HG.dc.length){haggleEnd('“Fine! FINE. You\'ll ruin me.” (rolled '+d+', total '+t+')');return}haggleDraw('“Hmph… very well.” (rolled '+d+', total '+t+' vs DC '+dc+')')}
+  else{HG.off=Math.min(10,HG.off+10);haggleEnd('“Out! The price just went up.” (rolled '+d+', total '+t+' vs DC '+dc+')')}}
+function haggleEnd(msg){HG.done=true;plSend({kind:'haggle',sc:50+Math.max(-40,Math.min(10,HG.off)),label:'haggles the fee',die:2,res:[],nat:0,mod:0,total:0});haggleDraw(msg)}
+
+// The party's title, and each item's chronicle
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{it.lor=Array.isArray(o.lor)?o.lor.slice(-8).map(function(l){return[num(l&&l[0],0,9e15),str(l&&l[1],160)]}):[]}catch(e){}return it}})();
+(function(){var ar=askRow;askRow=function(id,it){var h=ar.apply(this,arguments);try{if((it.lor||[]).length)h='<div class="fl">📜 Its chronicle</div><div style="font-size:.85rem;margin-bottom:6px">'+it.lor.map(function(l){return'<div><span style="color:var(--muted)">'+esc(new Date(l[0]).toLocaleDateString())+'</span> '+esc(l[1])+'</div>'}).join('')+'</div>'+h}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var dm=dmPeer&&dmPeer(),t=dm&&dm.presence&&dm.presence.st?str(dm.presence.st.ttl,40):'',b=document.getElementById('ptTitle');if(t&&!b){b=document.createElement('div');b.id='ptTitle';b.style.cssText='text-align:center;font-family:Georgia,serif;letter-spacing:.08em;color:#fde68a;margin:4px 0;font-size:.95rem';var a=document.getElementById('pAnvil');if(a&&a.parentNode)a.parentNode.insertBefore(b,a)}if(b){b.textContent=t?'🏅 '+t:'';b.style.display=t?'':'none'}}catch(e){}return r}})();
+function RMv(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function plShare(id){var it=MYI[id];if(it)SITE.share(it,toast)}
+async function shareView(){var m=/[#&]see=z([A-Za-z0-9_-]+)/.exec(location.hash||'');if(!m)return;var it;
+  try{it=JSON.parse(new TextDecoder().decode(await zipStr(ub64u(m[1]),1)))}catch(e){toast('That item link is broken',true);return}
+  it.pw=Array.isArray(it.pw)?it.pw:[];it.gr=Array.isArray(it.gr)?it.gr:[];it.ech=Array.isArray(it.ech)?it.ech:[];it.c=it.c||{};
+  var e=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};
+  var h='<div style="max-width:560px;margin:0 auto;padding:18px"><div style="text-align:center">'+itArt(it,'min(300px,80vw)')+'</div>';
+  h+='<h2 style="margin:10px 0 2px;text-align:center">'+e(it.name)+'</h2>'+(it.ti?'<div style="text-align:center;font-style:italic;opacity:.8">Known as “'+e(it.ti)+'”</div>':'');
+  h+='<div style="text-align:center;opacity:.75;margin:4px 0 12px">'+e([it.tier,it.forge,it.work,it.lv?'level '+it.lv:''].filter(Boolean).join(' · '))+(it.who?' · forged for '+e(it.who):'')+'</div>';
+  it.pw.forEach(function(p){h+='<p><b>'+e(p[0])+'.</b> '+e(p[1])+(p[2]?' <i>(drawback)</i>':'')+'</p>'});
+  it.gr.forEach(function(g,k){h+='<p><b>Level '+(k+2)+'.</b> '+e(g)+'</p>'});
+  it.ech.forEach(function(x){h+='<p><b>Echo: '+e(x[0])+(x[3]?'':' (dormant)')+'.</b> '+e(x[1])+'</p>'});
+  if(it.curse)h+='<p><b>Curse: '+e(it.curse[0])+'.</b> '+e(it.curse[1])+'</p>';if(it.say)h+='<p style="font-style:italic">'+e(it.say)+'</p>';
+  h+='<div style="text-align:center;margin:16px 0"><button class="b" id="seeClose">Open the forge</button></div><div style="text-align:center;opacity:.6;font-size:.85em">Forged at the Grand Forge</div></div>';
+  var d=document.createElement('div');d.id='seeView';d.style.cssText='position:fixed;inset:0;z-index:9999;overflow:auto;background:#141110;color:#f5e9d4';d.innerHTML=h;document.body.appendChild(d);
+  document.getElementById('seeClose').onclick=function(){d.remove();history.replaceState(null,'',location.pathname+location.search)}}
+addEventListener('DOMContentLoaded',function(){shareView()});
+function plCopyItem(id){var it=MYI[id];if(!it)return;var t=itemText(it);if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){toast('Could not copy',true)})}
+function itemBody(it){
+    var h='';
+    if(it.ti)h+='<div style="color:#fde68a;font-style:italic;margin:2px 0 6px">Known as “'+esc(it.ti)+'”</div>';
+    h+=attHtml(it)+chargeHtml(it);
+    try{h+=chrLine(it)}catch(e){}
+    if(it.sb&&it.sb.length)h+='<div class="inc" style="margin:6px 0;border-color:#fbbf24"><b style="color:#fde68a">⚔ In play</b>'+it.sb.map(function(l){return'<div style="font-size:.86rem">'+esc(l)+'</div>'}).join('')+'</div>';
+    if(it.rv)h+='<div class="fl" style="color:#f87171">⇄ Rivalry with '+esc(it.rv[0])+'</div><div style="font-size:.84rem;margin-bottom:6px">Opposed to '+esc(it.rv[1])+'. Striking the same target in one round: each adds +1d4 of its own kind. Used against each other: both at disadvantage.</div>';
+    if(it.set)h+='<div class="fl" style="color:#fbbf24">⚔🛡 '+esc(it.set[0])+' set ('+it.set[1]+' pieces)</div><div style="font-size:.86rem;margin-bottom:6px">With '+esc(it.set[3])+'. '+esc(it.set[2])+'</div>';
+    if(it.ev)h+='<div style="font-size:.82rem;color:#fde68a;margin:0 0 4px">⟳ '+['','Ascended','Mythic'][it.ev]+' form</div>';
+    if(it.mk)h+='<div style="font-size:.8rem;color:var(--muted);margin:0 0 4px">✒ Maker\'s mark: '+esc(it.mk)+'</div>';
+    if(it.pty&&it.pty.length)h+='<div style="font-size:.82rem;color:#a5f3fc;margin:0 0 4px">👥 Party relic of '+esc(it.pty.join(', '))+'</div>';
+    if(it.tm||it.say)h+='<div class="fl">🗣 Its voice</div>'+(it.tm?'<div style="font-size:.86rem;margin-bottom:3px">'+esc(it.tm)+'</div>':'')+(it.say?'<div style="font-style:italic;color:#fde68a;font-size:.88rem;margin-bottom:6px">'+esc(it.say)+' <button class="nb" style="padding:1px 6px" title="Hear it" data-t="'+esc(it.say)+'" data-e="'+esc(it.de||'')+'" data-n="'+esc(it.name||'')+'" onclick="if(!SITE.speak(this.dataset.t,this.dataset.e,this.dataset.n,true))toast(\'This browser cannot speak aloud\',true)">🔊</button></div>':'')+'<label style="display:flex;gap:6px;align-items:center;font-size:.8rem;cursor:pointer;margin:0 0 6px"><input type="checkbox" style="width:auto" '+(SITE.voiceOn()?'checked':'')+' onchange="SITE.voiceSet(this.checked)"> Items speak aloud at big moments</label>';
+    if(it.au&&it.au.length)h+='<div class="fl">🏛 At auction: offers</div><div class="callrow" style="flex-wrap:wrap;margin:0 0 6px">'+it.au.map(function(a,k){return'<button class="b sm" '+(dmPeer()&&!(PL.asked||{})[it.id+':accept']?'':'disabled')+' onclick="plAccept(\''+it.id+'\','+k+')">'+esc(a[0])+': '+a[1]+' coin</button>'}).join('')+'</div>';
+    try{h+=ijnHtml(it)}catch(e){}
+    if(it.mn)h+='<div class="fl">📜 Deeds ('+it.mn+')</div><ul class="myl">'+it.mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul><div class="hint" style="margin:0 0 6px">'+(it.mn<3?(3-it.mn)+' more for a title':it.mn<6?(6-it.mn)+' more to wake an Echo':it.mn<9?(9-it.mn)+' more to become a Legend':'A Legend of the table')+'.</div>';
+    if(it.kin)h+='<div class="fl" style="color:#67e8f9">🔗 Kindred '+esc(it.kin[0])+' · '+it.kin[1]+' bearers</div><div style="font-size:.88rem;line-height:1.45;margin-bottom:6px">Resonates with '+esc(it.kin[2])+'. '+esc(it.kin[3])+'</div>';
+    if(it.pw.length)h+='<div class="fl">What it does</div><ul class="myl">'+it.pw.map(function(p){return'<li class="'+(p[2]?'bad':'')+'"><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
+    if(it.fame&&it.fame[0])h+='<div class="fl" style="color:#fbbf24">📣 '+esc(it.fame[0])+'</div><div style="font-size:.88rem;line-height:1.45;margin-bottom:6px">'+esc(it.fame[1])+'</div>';if(it.fsp&&it.fsp.length)h+='<div class="fl">✦ Forge spells</div><ul class="myl">'+it.fsp.map(function(p){return'<li><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
+    if(it.gr.length)h+='<div class="fl">Grown powers</div><ul class="myl">'+it.gr.map(function(g,k){return'<li><b>Level '+(k+2)+'.</b> '+esc(g)+'</li>'}).join('')+'</ul>';
+    h+='<div class="sub" style="font-size:.8rem;margin:6px 0">'+(it.next!=null?it.xp+' / '+it.next+' xp to level '+(it.lv+1)+'. The DM awards xp when it does great things.':'Fully grown.')+'</div>';
+    if(it.ech.length)h+='<div class="fl">Echoes</div><ul class="myl">'+it.ech.map(function(e){return'<li class="'+(e[3]?'':'dim')+'"><b>'+esc(e[0])+(e[3]?' (awakened)':' (dormant)')+'.</b> '+esc(e[1])+'<br><small>Trial: '+esc(e[2])+'</small></li>'}).join('')+'</ul>';
+    if(it.curse)h+='<div class="fl" style="color:#fca5a5">Curse</div><ul class="myl"><li class="'+(it.curse[3]?'dim':'bad')+'"><b>'+esc(it.curse[0])+(it.curse[3]?' (lifted)':'')+'.</b> '+esc(it.curse[1])+'<br><small>To lift it: '+esc(it.curse[2])+'</small></li></ul>';
+    return h;
+}
+function offersHtml(){
+  var live=!!dmPeer(),cl=PL.claimed||{};
+  return Object.keys(OFFERS).filter(function(id){var it=OFFERS[id];return!it.to||sameName(it.to,PL.name)}).map(function(id){var it=OFFERS[id],mine=!it.to||sameName(it.to,PL.name);
+    var btn=cl[id]?'<button class="b sm" disabled>Asked to keep it…</button>':mine?'<button class="b gd sm" '+(live?'':'disabled')+' onclick="plClaim(\''+id+'\')">★ Keep it</button>':'<div class="hint" style="margin:0">Forged for '+esc(it.to)+'.</div>';
+    return'<div class="offer"><div class="fl" style="color:#fde68a;margin-top:0">Fresh from the forge'+(it.to?' · for '+esc(it.to):'')+'</div><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.name)+'</b><br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+'</small></span></div>'+itemBody(it).replace(/<div class="sub"[^>]*>[^<]*<\/div>/,'')+'<div class="callrow" style="margin-top:8px">'+btn+'</div></div>'}).join('');
+}
+
+// ---- Combat view: only what matters mid-fight ----
+var CV=false;try{CV=localStorage.getItem('grandforge.cv')==='1'}catch(e){}
+function cvToggle(){CV=!CV;try{localStorage.setItem('grandforge.cv',CV?'1':'0')}catch(e){}plRender()}
+function cvHtml(ids){return ids.map(function(id){var it=MYI[id],h='<div class="inc" style="margin:6px 0;border-color:#fbbf24"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:1.02rem">'+esc(it.nick||it.name)+'</b><small style="color:var(--muted)">'+esc(it.tier)+'</small></div>';
+  if(it.sb&&it.sb.length)h+=it.sb.map(function(l){return'<div style="font-size:.9rem">'+esc(l)+'</div>'}).join('');
+  try{h+=chargeHtml(it)}catch(e){}
+  var act=(it.pw||[]).filter(function(p){return/action|reaction|once per|per day|per long rest|per short rest|charge|when you hit|on a hit/i.test(p[1])});
+  if(act.length)h+='<div class="fl" style="margin-top:6px">In a fight</div>'+act.slice(0,6).map(function(p){return'<div style="font-size:.86rem;margin:2px 0"><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</div>'}).join('');
+  if(it.rv)h+='<div style="font-size:.82rem;color:#f87171;margin-top:4px">⇄ Rival of '+esc(it.rv[1])+'</div>';
+  if(it.curse&&!it.curse[3])h+='<div style="font-size:.82rem;color:#f87171;margin-top:4px">🜏 '+esc(it.curse[0])+'</div>';
+  return h+'</div>'}).join('')}
+function itemsHtml(){
+  var dmT=dmPeer(),ids=Object.keys(MYI),h='<h3>Your items'+(ids.length?' <span style="font-size:.85rem;color:var(--muted)">('+ids.length+')</span>':'')+'</h3>'+tradeHtml(dmT&&dmT.presence.st)+lvHtml(dmT&&dmT.presence.st)+aucHtml(dmT&&dmT.presence.st)+offersHtml();
+  if(!ids.length&&Object.keys(OFFERS).length)return h;
+  if(!ids.length)return h+wishHtml()+'<div class="hint">Nothing yet. When an item is finished at the forge, you can keep it here (or the DM gives it to '+esc(PL.name||'your character')+'). It shows everything it does, and you can save a copy or ask to reforge or temper it.</div>';
+  h+=pcHtml()+partyHtml()+chrHtml();
+  h+='<div class="callrow" style="margin:0 0 8px"><button class="b sm" onclick="cvToggle()">'+(CV?'📜 Full view':'⚔ Combat view')+'</button><button class="b sm" onclick="plLS()">📦 All my items as LootStash JSON</button></div>';
+  if(CV)return h+cvHtml(ids);
+  return h+ids.map(function(id){var it=MYI[id];
+    var h='<details class="myi" data-id="'+esc(id)+'"'+(ids.length===1||PL.focusItem===id?' open':'')+'><summary><span style="display:flex;gap:10px;align-items:center">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.nick||it.name)+'</b>'+(it.nick?'<br><small style="color:var(--muted)">'+esc(it.name)+'</small>':'')+'<br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+' · level '+it.lv+'</small></span></span></summary>';
+    h+='<div style="float:right;width:min(200px,38%);margin:4px 0 6px 10px">'+itArt(Object.assign({id:id},it))+'</div>'+itemBody(it);
+    h+='<div class="fl">Your name for it, and notes</div><input type="text" id="nk_'+id+'" maxlength="40" placeholder="Give it a name" value="'+esc(it.nick||'')+'" onchange="plNick(\''+id+'\',this.value)" style="text-align:left"><textarea id="nt_'+id+'" rows="2" maxlength="400" placeholder="Notes: where you found it, what it did..." onchange="plNote(\''+id+'\',this.value)" style="width:100%;margin-top:6px;background:#0b0b0d;color:inherit;border:1px solid var(--bdr);border-radius:8px;padding:8px;font:inherit;font-size:.85rem">'+esc(it.note||'')+'</textarea>';
+    h+='<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="plSaveCopy(\''+id+'\')">⤓ Save a copy</button><button class="b sm" onclick="plLS(\''+id+'\')">📦 LootStash JSON</button><button class="b sm" onclick="plCard(\''+id+'\')">🖼 Card picture</button><button class="b sm" onclick="plCopyItem(\''+id+'\')">Copy text</button><button class="b sm" onclick="plShare(\''+id+'\')">🔗 Share link</button></div>';
+    h+=askRow(id,it);h+=aucRow(id);
+    return h+'</details>'}).join('');
+}
+// The player's purse and supplies, as the forge's ledger reports them.
+var WAL={coin:0,inv:{},v:0},INS=null;try{var w0=JSON.parse(localStorage.getItem('grandforge.wallet')||'null');if(w0&&sameName(w0.to,PL.name))WAL=w0}catch(e){}
+function gotWallet(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;var v=num(o.v,0,9e15);if(v<WAL.v)return;var inv={};MARKET.forEach(function(m){var n=o.inv&&num(o.inv[m.id],0,99);if(n)inv[m.id]=n});PL.pf=Array.isArray(o.pf)?o.pf.slice(0,4).map(function(p){return[str(p&&p[0],20),num(p&&p[1],1,5),num(p&&p[2],0,9999),p&&p[3]!=null?num(p[3],0,9999):null,str(p&&p[4],20),str(p&&p[5],140)]}):[];var before=WAL.coin;var sh0=WAL.shards||0;var rk0=prankOf(WAL.ren||0),had=WAL.ren!=null;bookMerge(o.bk);var ACHL=Array.isArray(o.ach)?o.ach.slice(0,40).map(function(x){return str(x,20)}):[],CONS=Array.isArray(o.cons)?o.cons.slice(0,20).map(function(c){return[str(c&&c[0],20),str(c&&c[1],10),num(c&&c[2],0,99)]}):[];var STY=Array.isArray(o.sty)?[str(o.sty[0],30),num(o.sty[1],0,3),num(o.sty[2],0,99999),o.sty[3]==null?null:num(o.sty[3],0,99999),str(o.sty[4],20)]:null;var STH=o.stash&&typeof o.stash==='object'?{coin:num(o.stash.coin,0,99999),tro:Array.isArray(o.stash.tro)?o.stash.tro.slice(0,30).map(function(t){return[str(t&&t[0],60),str(t&&t[1],60),num(t&&t[2],0,99)]}):[],cons:Array.isArray(o.stash.cons)?o.stash.cons.slice(0,20).map(function(c){return[str(c&&c[0],20),str(c&&c[1],10),num(c&&c[2],0,99),str(c&&c[3],40)]}):[],it:Array.isArray(o.stash.it)?o.stash.it.slice(0,20).map(function(t){return[str(t&&t[0],20),str(t&&t[1],60),str(t&&t[2],20)]}):[]}:{coin:0,tro:[],cons:[],it:[]};var SP=num(o.sp,0,999),PK=Array.isArray(o.perks)?o.perks.slice(0,20).map(function(x){return str(x,20)}):[],PS=Array.isArray(o.ps)?o.ps.slice(0,4).map(function(x){return str(x,160)}):[],WS=Array.isArray(o.wish)?o.wish.slice(0,5).map(function(w){return[str(w&&w[0],30),str(w&&w[1],48),w&&w[2]==='plan'?'plan':'',str(w&&w[3],90)]}):[];var MM=Array.isArray(o.mm)?o.mm.slice(0,12).map(function(t){return[str(t&&t[0],40),str(t&&t[1],60),num(t&&t[2],0,999),str(t&&t[3],120)]}):[],MS=Array.isArray(o.ms)?o.ms.slice(0,24).map(function(t){return[str(t&&t[0],40),num(t&&t[1],0,999)]}):[],CD=num(o.cd,0,3);var TRO=Array.isArray(o.tro)?o.tro.slice(0,24).map(function(t){return[str(t&&t[0],60),num(t&&t[1],0,99),t&&t[2]?1:0,str(t&&t[3],120),str(t&&t[4],60)]}):[],DEB=Array.isArray(o.deb)?o.deb.slice(0,6).map(function(x){return str(x,160)}):[];WAL={stash:STH,troIds:Array.isArray(o.troIds)?o.troIds.slice(0,24).map(function(x){return str(x,60)}):[],sp:SP,perks:PK,ps:PS,wish:WS,mm:MM,ms:MS,cd:CD,tro:TRO,deb:DEB,ach:ACHL,cons:CONS,sty:STY,to:str(o.to,32),coin:num(o.coin,0,99999),shards:num(o.shards,0,999),ren:num(o.ren,0,999999),inv:inv,v:v};if(had&&prankOf(WAL.ren)>rk0){var nk=prankOf(WAL.ren);setTimeout(function(){splash(PRANKS[nk][2]+' '+PRANKS[nk][1],'#fde68a','Your renown grows');sfx('myth')},0)}if(WAL.shards>sh0&&sh0!==undefined)setTimeout(function(){splash('✧ Star Shard','#c4b5fd','+'+(WAL.shards-sh0))},0);try{localStorage.setItem('grandforge.wallet',JSON.stringify(WAL))}catch(e){}if(WAL.coin>before&&before!==undefined&&WAL.v){sfx('chime')}plRender()}
+// The call for me: the open bench's call, or a call waiting for me on another bench.
+function myReq(dm){var q=dm&&dm.presence.req;if(q&&(!q.to||str(q.to,32)===PL.name)&&!PL.answered[str(q.id,24)]){try{charAuto(q)}catch(e){}return q}var RQ=dm&&Array.isArray(dm.presence.reqs)?dm.presence.reqs.slice(0,3):[],alt=RQ.find(function(x){return x&&x.to&&str(x.to,32)===PL.name&&!PL.answered[str(x.id,24)]});return alt||q}
+var FORGE_GAMES={weapon:['hammer','quench','polish','grind','stack','count','combo','edge','heatcol','fulcrum','riddle','odd'],ranged:['aim','draw','bellows','fletch','wind','gallery','nock','lead','arc','tune','stalk','rhythm'],armor:['rivets','balance','slag','plate','weave','block','strap','rotate','dents','load','wall','pairs'],arcane:['runes','essence','orbit','mana','sigil','stars','focus','anagram','mirror','circuit','mix','trace']};
+var PYP={h:0,last:''},FORGE_NAMES={weapon:'⚔ Weapon',ranged:'🏹 Ranged',armor:'🛡 Armor',arcane:'✦ Arcane Focus'};
+function openPY(){var h='<p class="hint" style="margin-top:0">Try any crafting game. Nothing you play here counts toward a forging.'+(PYP.last?' Last try: <b>'+esc(PYP.last)+'</b>.':'')+'</p><div class="seg" style="margin:0 0 10px">'+['Normal','Hard','Very hard'].map(function(n,i){return'<button class="'+(PYP.h===i?'on':'')+'" onclick="PYP.h='+i+';openPY()">'+n+'</button>'}).join('')+'</div>';
+  Object.keys(FORGE_GAMES).forEach(function(fk){h+='<div class="fl" style="margin-top:10px">'+FORGE_NAMES[fk]+' forge</div><div class="mkt">'+FORGE_GAMES[fk].filter(function(k){return MINIGAMES[k]}).map(function(k){var G=MINIGAMES[k];return'<div><b style="color:'+G.c+'">'+G.i+' '+esc(G.n)+'</b><small>'+esc(G.how)+'</small><button class="b sm" onclick="pyPlay(\''+k+'\')">Play</button></div>'}).join('')+'</div>'});
+  document.getElementById('pyB').innerHTML=h;document.getElementById('pyO').classList.add('vi')}
+function pyPlay(g){if(!MINIGAMES[g])return;closeO('pyO');openMG({g:g,h:PYP.h,hot:false,cb:function(b,det){PYP.last=MINIGAMES[g].n+': '+(b?'+'+b:'no bonus')+(det&&det.length?' ('+det.join(', ')+')':'');setTimeout(openPY,300)}})}
+function openMkt(){var dm=dmPeer();document.getElementById('mktB').innerHTML=shopHtml()+mmHtml();document.getElementById('mktO').classList.add('vi')}
+
+// ---- Attunement (3 slots) and item charges, kept on this device ----
+var ATT={},CHG={};try{ATT=JSON.parse(localStorage.getItem('grandforge.att')||'{}')||{};CHG=JSON.parse(localStorage.getItem('grandforge.chg')||'{}')||{}}catch(e){}
+function attSave(){try{localStorage.setItem('grandforge.att',JSON.stringify(ATT));localStorage.setItem('grandforge.chg',JSON.stringify(CHG))}catch(e){}}
+function attCount(){return Object.keys(ATT).filter(function(id){return ATT[id]&&MYI[id]}).length}
+function attToggle(id){if(ATT[id]){delete ATT[id]}else{if(attCount()>=3){toast('You can attune to 3 items at most: end one first',true);return}ATT[id]=1;sfx('chime')}attSave();plPresence();plRender()}
+// Powers that recharge: "per long rest", "1/long rest", "per day", "per short rest", "1/d".
+function chargesOf(it){var out=[];(it.pw||[]).concat((it.ech||[]).map(function(e){return[e[1]||'',e[2]||'']})).forEach(function(p,k){var t=(p[0]||'')+' '+(p[1]||'');var m=/(short rest)/i.test(t)?'short':/(long rest|per day|\/d\b|1\/rest|once per day|dawn)/i.test(t)?'long':null;if(!m)return;var n=/(\d)\s*\/\s*(long|short|d\b|rest|day)/i.exec(t),max=n?Math.min(5,+n[1]):1;out.push({k:k,n:str(p[0],50),rest:m,max:max})});return out.slice(0,8)}
+function chargeHtml(it){var L=chargesOf(it);if(!L.length)return'';var C=CHG[it.id]||{};return'<div class="fl" style="margin-top:8px">⚡ Charges <small style="color:var(--muted);text-transform:none;letter-spacing:0">tick one when you use it; rests refresh them</small></div>'+L.map(function(c){var used=+C[c.k]||0;return'<div style="display:flex;align-items:center;gap:6px;margin:3px 0;font-size:.85rem"><span style="flex:1">'+esc(c.n)+' <small style="color:var(--muted)">('+(c.rest==='short'?'short':'long')+' rest)</small></span>'+Array.from({length:c.max},function(_,j){var on=j<used;return'<button class="nb" style="min-width:30px;padding:2px 6px;'+(on?'opacity:.45;text-decoration:line-through':'border-color:#fbbf24;color:#fde68a')+'" onclick="chgTick(\''+it.id+'\','+c.k+','+(on?-1:1)+')">'+(on?'used':'⚡')+'</button>'}).join('')+'</div>'}).join('')}
+function chgTick(id,k,d){CHG[id]=CHG[id]||{};var L=chargesOf(MYI[id]||{}),c=L.find(function(x){return x.k===k});if(!c)return;CHG[id][k]=Math.max(0,Math.min(c.max,(+CHG[id][k]||0)+d));attSave();sfx('tick');plRender()}
+function restNow(kind){Object.keys(CHG).forEach(function(id){var it=MYI[id];if(!it){delete CHG[id];return}chargesOf(it).forEach(function(c){if(kind==='long'||c.rest==='short')delete CHG[id][c.k]})});attSave();plRender()}
+function gotRest(msg){var o=msg&&msg.data;if(!o)return;var k=o.kind==='long'?'long':'short';restNow(k);splash(k==='long'?'🌙 Long rest':'☕ Short rest','#93c5fd','Your item charges refresh');sfx('chime')}
+function attHtml(it){var on=!!ATT[it.id];return'<div class="row" style="gap:6px;align-items:center;margin:6px 0"><button class="b sm" style="width:auto;'+(on?'border-color:#a78bfa;color:#ddd6fe':'')+'" onclick="attToggle(\''+it.id+'\')">'+(on?'✦ Attuned (end it)':'Attune to it')+'</button><small style="color:var(--muted)">'+attCount()+' of 3 attunement slots used</small></div>'}
+// ---- Material market on the player's page ----
+function mmHtml(){var M=WAL.mm||[],S2=WAL.ms||[],live=!!dmPeer();if(!M.length&&!S2.length)return'';var tro=WAL.tro||[];
+  var h='<div class="fl" style="margin-top:12px">⚖ Material market</div><div class="mkt">'+M.map(function(o){return'<div><b>'+esc(o[1])+'</b><small>'+esc(o[3])+'</small><button class="b sm" '+(live&&WAL.coin>=o[2]?'':'disabled')+' onclick="plMM(\''+esc(o[0])+'\',1)">Buy · '+o[2]+' coin</button></div>'}).join('')+'</div>';
+  if(S2.length)h+='<div class="fl">Sell your finds</div><div class="mkt">'+S2.map(function(o,k){var t=tro[k];return'<div><b>'+esc(t?t[0]:o[0])+'</b><button class="b sm" '+(live?'':'disabled')+' onclick="plMM(\''+esc(o[0])+'\',2)">Sell · '+o[1]+' coin</button></div>'}).join('')+'</div>';return h}
+function plMM(id,mode){if(!dmPeer())return;id=String(id).replace(/[^\w-]/g,'').slice(0,40);plSend({kind:'mmkt',sku:id,label:mode===1?'buys a material':'sells a material',die:2,res:[],nat:mode,mod:0,total:0});toast(mode===1?'Buying…':'Selling…')}
+
+// ---- Duo forging, betting, the Forge Spirit and the Awakening ceremony on the player's page ----
+var DUOD={},BETD={},CER={last:null};
+function duoHtml(dm){var q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='check'||!q.duo||!sameName(str(q.duo,32),PL.name)||DUOD[str(q.id,24)])return'';var g=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';return'<div class="glowbar"></div><div class="fl" style="color:#fbcfe8">🤝 Duo forging</div><div class="big">'+esc(str(q.label,48))+'</div><div class="sub">Work this step alongside '+esc(str(q.to,32)||'the smith')+': play '+esc(MINIGAMES[g].n)+'. A good result adds +1 or +2 to their check.</div><div class="callrow"><button class="b pr" onclick="plDuo()">🤝 Work the step together</button></div>'}
+function plDuo(){var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||!q.duo)return;var id=str(q.id,24);if(DUOD[id])return;DUOD[id]=1;var g=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';openMG({g:g,h:num(q.h,0,2),hot:false,cb:function(b){plSend({kind:'duo',label:'works the step together',die:2,res:[],nat:0,mod:0,total:b,bonus:b,reqId:id});toast(b?'You helped: +'+(b>=2?2:1):'No help this time');plRender()}});plRender()}
+function betHtml(st,canBet){if(!st)return'';var bt=Array.isArray(st.bt)?st.bt.slice(0,6):[],N={low:'Rough',mid:'Solid',high:'Masterpiece'},O={low:2,mid:2,high:4};var h='';
+  if(bt.length)h+='<div class="fl" style="margin-top:10px">🎲 Bets on this forging</div>'+bt.map(function(b){return'<div style="font-size:.85rem">'+esc(str(b[0],20))+': '+num(b[2],0,10)+' coin on '+esc(N[b[1]]||'?')+'</div>'}).join('');
+  if(canBet&&!document.body.classList.contains('tv')&&dmPeer()&&st.kind!=='done'&&st.kind!=='awaken'&&num(st.step,0,40)>1&&!bt.some(function(b){return sameName(str(b[0],20),PL.name)})){var key=str(st.bench&&st.bench[2],32)+num(st.step,0,40);h+='<div class="fl" style="margin-top:10px">🎲 Place a bet</div><div class="hint" style="margin:0 0 4px">How will this item turn out? Rough or Solid pays 2×, Masterpiece pays 4×.</div><div class="row" style="gap:4px;flex-wrap:wrap;margin:0"><input id="betAmt" type="number" min="1" max="10" value="2" style="width:70px">'+['low','mid','high'].map(function(b,i){return'<button class="nb" '+(WAL.coin>=1?'':'disabled')+' onclick="plBet('+(i+1)+')">'+N[b]+' '+O[b]+'×</button>'}).join('')+'</div>'}
+  return h}
+function plBet(k){var a=Math.max(1,Math.min(10,parseInt((document.getElementById('betAmt')||{}).value,10)||1));if(WAL.coin<a){toast('Not enough coin',true);return}plSend({kind:'bet',label:'places a bet',die:3,res:[],nat:k,mod:0,total:a});toast('Bet placed: '+a+' coin')}
+function ceremony(it,st){var o=document.getElementById('cerO');if(!o)return;var c=st&&st.c||{},ks=Object.keys(c).filter(function(e){return ESS[e]&&c[e]>0}).slice(0,8);
+  o.innerHTML='<div class="cer"><div class="cerring">'+ks.map(function(e,i){return'<span style="--i:'+i+';--n:'+ks.length+';color:'+ESS[e].c+'">'+ESS[e].g+'</span>'}).join('')+'</div><div class="certier">'+esc(str(it.tier,30))+'</div><div class="cername" id="cerName"></div>'+(it.say?'<div class="cersay" id="cerSay" style="opacity:0">“'+esc(str(it.say,140))+'”</div>':'')+'</div>';o.classList.add('vi');sfx('myth');
+  var nm=str(it.name,90),k=0,el=document.getElementById('cerName');var iv=setInterval(function(){k++;el.textContent=nm.slice(0,k);if(k>=nm.length){clearInterval(iv);var sy=document.getElementById('cerSay');if(sy)sy.style.opacity=1}},70);
+  setTimeout(function(){o.classList.remove('vi')},14000);o.onclick=function(){o.classList.remove('vi')}}
+
+// ---- Character link: real attack and damage numbers from the player's own stats ----
+var CHR={str:10,dex:10,prof:2};try{var c0=JSON.parse(localStorage.getItem('grandforge.char')||'null');if(c0)CHR=c0}catch(e){}
+function chrMod(v){return Math.floor(((+v||10)-10)/2)}
+function chrSet(k,v){CHR[k]=Math.max(k==='prof'?2:1,Math.min(k==='prof'?6:30,parseInt(v,10)||0));try{localStorage.setItem('grandforge.char',JSON.stringify(CHR))}catch(e){}plRender()}
+function chrHtml(){return'<div class="inc" style="margin:0 0 10px"><b>🧮 Your stats</b> <small style="color:var(--muted)">so your items show your real numbers</small><div class="row" style="gap:8px;margin:6px 0 0;flex-wrap:wrap">'+[['str','Strength'],['dex','Dexterity'],['prof','Proficiency']].map(function(k){return'<label style="display:flex;gap:4px;align-items:center;font-size:.85rem">'+k[1]+' <input id="chr_'+k[0]+'" type="number" value="'+CHR[k[0]]+'" style="width:64px" onchange="chrSet(\''+k[0]+'\',this.value)"></label>'}).join('')+'</div></div>'}
+function chrLine(it){var L=it.sb||[];if(!L.length)return'';var at=L.find(function(l){return/^Attack: \+/.test(l)}),dm=L.find(function(l){return/^Damage: /.test(l)}),acl=L.find(function(l){return/^AC /.test(l)});
+  var s=chrMod(CHR.str),d=chrMod(CHR.dex),pf=+CHR.prof||2,pick=function(t){return/Str or Dex/.test(t)?Math.max(s,d):/Dex/.test(t)?d:s};
+  if(at&&dm){var n=parseInt(at.replace(/^Attack: \+/,''),10)||0,m=pick(at),hit=n+m+pf;var dd=dm.replace(/^Damage: /,'').replace(/ \+ your (Str or Dex|Str|Dex) modifier.*$/,''),mm=/^(\d+d\d+)(?: \+ (\d+))? (\w+)/.exec(dd);var dmg=mm?mm[1]+' + '+((+mm[2]||0)+m)+' '+mm[3]:dd;return'<div style="font-size:.9rem;color:#a7f3d0;margin-top:4px">⚔ With your stats: <b>'+(hit>=0?'+':'')+hit+' to hit</b>, <b>'+esc(dmg)+'</b></div>'}
+  if(acl){var base=parseInt(acl.replace(/^AC /,''),10);if(!isFinite(base))return'';var heavy=/Heavy Armor/.test(L[0]||''),med=/Medium Armor/.test(L[0]||''),shield=/Shield/.test(L[0]||'');var ac=shield?base:heavy?base:base+(med?Math.min(2,d):d);return'<div style="font-size:.9rem;color:#a7f3d0;margin-top:4px">🛡 With your stats: <b>AC '+ac+'</b>'+(shield?' (add to your armor)':'')+'</div>'}
+  return''}
+// ---- Item requests ----
+var WF={f:'weapon',e:'',t:''};
+function wishHtml(){var mine=WAL.wish||[];return'<details class="myi" style="margin-top:10px"><summary><b>📝 Ask the forge for an item</b></summary><div style="margin-top:8px"><div class="row" style="gap:6px;flex-wrap:wrap;margin:0"><select id="wfF" onchange="WF.f=this.value">'+[['weapon','Weapon'],['ranged','Ranged'],['armor','Armor'],['arcane','Arcane Focus'],['jewelry','Jewelry'],['instrument','Instrument'],['tattoo','Tattoo']].map(function(o){return'<option value="'+o[0]+'"'+(WF.f===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><select id="wfE" onchange="WF.e=this.value"><option value="">Any essence</option>'+ESS_ORDER.map(function(e){return'<option value="'+e+'"'+(WF.e===e?' selected':'')+'>'+ESS[e].g+' '+ESS[e].n+'</option>'}).join('')+'</select><select id="wfT" onchange="WF.t=this.value">'+[['','Any rarity'],['uncommon','Uncommon'],['rare','Rare'],['very-rare','Very rare'],['legendary','Legendary'],['artifact','Artifact']].map(function(o){return'<option value="'+o[0]+'"'+(WF.t===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div><input id="wfN" maxlength="48" placeholder="What do you want? e.g. a flame longsword" style="margin-top:6px"><button class="b sm" style="margin-top:6px;width:auto" onclick="plWish()" '+(dmPeer()?'':'disabled')+'>Send the request</button>'+(mine.length?'<div class="hint" style="margin-top:6px">Waiting at the forge: '+mine.map(function(w){return esc(str(w[0],20))+' (“'+esc(str(w[1],48))+'”)'+(w[2]==='plan'?' <span style="color:#fde68a">📌 the DM has it in mind</span>':'')+(w[3]?' <span style="color:#a3e635">🌠 '+esc(w[3])+'</span>':'')}).join('; ')+'</div>':'')+'</div></details>'}
+function plWish(){var n=str((document.getElementById('wfN')||{}).value,48).trim();if(!n){toast('Say what you want first',true);return}plSend({kind:'wish',sku:WF.f,e:WF.e,tier:WF.t,label:n,die:2,res:[],nat:0,mod:0,total:0});document.getElementById('wfN').value='';toast('Request sent to the forge')}
+// ---- Smith skills ----
+var PERKS=[{id:'steady',n:'Steady Hands',c:1,d:'+1 to your minigame results on your own checks.'},{id:'thrift',n:'Thrifty',c:1,d:'Your forgings start with one more reagent.'},{id:'cool',n:'Cool Head',c:1,d:'Your forgings start 1 Instability cooler.'},{id:'mark',n:'Maker\'s Mark',c:2,d:'+1 to your style\'s essence at the start of your forgings.'},{id:'lucky',n:'Lucky Strike',c:2,d:'Once per forging, a natural 1 on your check is only a failure.'},{id:'echo',n:'Echo-Sense',c:3,d:'Items forged for you awaken with one more Echo.'},{id:'master',n:'Master\'s Eye',c:3,d:'+2 at the Awakening of your forgings.'}];
+function skillHtml(){var sp=WAL.sp||0,have=WAL.perks||[];return'<div class="fl" style="margin-top:12px">🌳 Smith skills · <b style="color:#86efac">'+sp+' point'+(sp===1?'':'s')+'</b></div><div class="hint" style="margin:0 0 6px">You earn a point for each item forged for you (two for a strong one).</div><div class="mkt">'+PERKS.map(function(p){var on=have.indexOf(p.id)>=0;return'<div style="'+(on?'border-color:#86efac':'')+'"><b>'+esc(p.n)+'</b><small>'+esc(p.d)+'</small>'+(on?'<span style="color:#86efac;font-weight:800">Learned</span>':'<button class="b sm" '+(dmPeer()&&sp>=p.c?'':'disabled')+' onclick="plPerk(\''+p.id+'\')">Learn · '+p.c+' pt'+(p.c>1?'s':'')+'</button>')+'</div>'}).join('')+'</div>'}
+function plPerk(id){plSend({kind:'perk',sku:id,label:'learns a skill',die:2,res:[],nat:0,mod:0,total:0});toast('Learning…')}
+function partyHtml(){var L=WAL.ps||[];return L.length?'<div class="inc" style="border-color:#34d399;margin:0 0 10px"><b style="color:#6ee7b7">✶ Party Resonance</b>'+L.map(function(t){return'<div style="font-size:.86rem">'+esc(str(t,160))+'</div>'}).join('')+'</div>':''}
+var GUIDE_P=[
+['The forge in one minute','The DM runs a forging: a material, then several technique steps, a few random events, then the Awakening, where the item is born. When the forge calls on you, a card appears on your page: choose, roll or play a short crafting minigame. Your results decide how strong the item becomes.'],
+['Your roll card','When the forge calls you, the card at the top shows what to do. Roll the d20 (or let the page roll), pick an approach (Careful, Standard or Reckless), add supplies from your Bag, then send it. The DM sees it instantly.'],
+['Checks and DCs','Each technique has a check (for example Dex (Acrobatics)) and a DC. Beat the DC for a Basic success, beat it by 4 for a Great success, by 9 for a Legendary one. A natural 20 is always the best result; a natural 1 is a disaster unless something protects you.'],
+['Approaches','Careful: steadier, cools the forge. Standard: no change. Reckless: a bonus to the roll, but more Instability. Pick what the moment needs.'],
+['Minigames','Most checks come with a short crafting game. Normal: 90% or better is Perfect (+3), 80% +2, 55% +1. Hard and Very hard need 96% for Perfect, 90% for +2, 70% for +1. Practise any game in the ◎ Practice Yard.'],
+['Instability','Pushing the forge heats it: Serene, Tempered, Volatile, then Critical. Serene gives +2 at the Awakening. Critical gives −1 to checks, makes minigames harder and leaves a scar on the work. Careful work and some supplies cool it.'],
+['Essences','Every material and technique carries essences (Flame, Frost, Storm and 27 more). The more of one essence an item gathers, the stronger its powers: tiers I to V at 3, 5, 8, 11 and 14. Two essences together can form a Fusion; opposite essences clash into Discord or a Paradox.'],
+['Bonds','Some techniques work well together (synergy bonds, ★) and some fight (risk bonds, ⚠). The tables show which bonds a choice would form. Legendary and mythic materials only ever form bonds, never flaws.'],
+['The Awakening','At the end the forge adds up everything (points, essences, bonds, reagents and bonuses) and rolls a d20. The total picks the item\'s tier, from scrap to legend. A natural 20 can open a Masterwork moment: win one last hard game and the item rises a tier.'],
+['Your items','Items made for you appear on your Items tab with everything they do. Keep them, rename them, add notes, attune to up to 3, tick off charges as you use them (rests refresh them), and enter your stats so they show your real to-hit and damage. Save a copy or download them as LootStash or card pictures.'],
+['Coin, the shop and brewing','The DM gives you coin. Spend it in the Workshop (supplies for the forge), the Market (expedition materials), on forge hands for your own forging, or on brewing potions, oils and arrows in the Brew tab. Your Bag holds what you own.'],
+['Renown and skills','Every roll you make for the forge earns renown and ranks with small perks. Items forged for you earn skill points: learn Smith skills on your Renown tab, like Thrifty (+1 reagent) or Master\'s Eye (+2 at the Awakening).'],
+['Finds, expeditions and harvests','When the DM sends you on an expedition or to harvest a monster, you roll the d20. What you find is yours: it appears in your Bag, and only forgings made for you can use it. Some finds hide surprises.'],
+['Duels, bets, trades and the party','Challenge other players or NPC smiths to forge duels for coin. Bet on someone else\'s forging (Rough or Solid pays 2×, Masterpiece 4×). Offer items to other players; the DM approves trades. Share coin, materials and brews through the Party stash.'],
+['Requests and your own forging','Ask the forge for an item from your Items tab. When a forging is yours, only you roll for it, and the DM may let you keep forging on your own: each next step arrives as soon as you finish the last.'],
+['Saving your page','Your items and settings live in this browser. Use ⤓ Save a copy on any item, or ☁ Cloud save on the Claude page (if the DM shared the forge with you as a Contributor) to keep them safe and move to another device.'],
+];
+var GUIDE_DM=[
+['Running a forging','Pick a forge tab, choose a material (or let a player choose), then work through the steps. Call a player for each check from the call panel, or roll yourself. Benches let you forge several items at once; ▶ lets the bench\'s owner keep forging on their own.'],
+['Benches and players','"Forging for" locks a bench to one player: only they roll for it, and they see it in full on their page. Calls stay open when you switch benches; a roll from another bench waits there until you open it.'],
+['The Awakening and the cap','The base before the d20 is what the forging earned plus bonuses (Serene, patrons, the Forge Spirit, cities, rank, omens, mythic materials, the Chorus). Bonuses are capped (+10 by default; change it in DM tools).'],
+['Patrons','Pledge each forging to a patron (20 originals and the 13 dragonmarked houses). Each has a rule, a once-per-forging boon, favor that grows with every item, and a weekly challenge (📖 Info → Patron challenges).'],
+['The Forge Spirit','The 😐 button shows the forge\'s mood. Great work pleases it; failures, Critical heat and shatters anger it. Furious sabotages, Joyful blesses. You can nudge it by hand.'],
+['Events, storms and legends','Event steps roll a d10. Essence storms strike about one technique step in 14. 🌍 World → Legends calls down a legendary event, or a storm on demand.'],
+['Materials and finds','The material table has 100 materials, plus whatever is in the Vault: legendary trophies, expedition finds, monster parts and patron tokens. A player\'s finds only show for their own forgings; you can always use any of them. 🎁 Hand out gives any special material to the vault or a player.'],
+['Curses','Some finds carry a hidden curse only you can see (🜏 in the Vault). It wakes at the Awakening. Forging with a cursed artefact is a cleansing: survive without shattering or Critical heat and the curse becomes a strong power.'],
+['World: cities, travel and the market','🌍 World → City shows Khorvaire. Travel along routes (with travel events), earn reputation per city, and get city essences at the start of forgings. The Market sells expedition materials; prices change each market day.'],
+['Expeditions and harvests','Send a player to roll for an expedition (30 regions) or a monster harvest (93 monsters). Finds go to whoever rolled. A 1–3 brings a debuff for their next forging.'],
+['The Armory','Every finished item: save it, give it to a player, socket gems, record deeds, evolve, melt, salvage, feed lesser items into it, compare, replay its forging, export it to LootStash, Foundry or DndPlaybook.'],
+['Session mode','🛠 Forge → 🎬 Session: Start rolls the weather, opens a new market day, posts two commissions and clears the recap. End sends the recap to every player, saves a snapshot and (on the Claude page) saves to the cloud.'],
+['Saving and moving','Everything lives in this browser. Back up from the Armory, keep automatic snapshots, and on the Claude page use ☁ Cloud save to keep it in your Claude account and restore it on any device.'],
+['If it gets stuck','Use ⟲ Stuck? Reset (bottom right) or open the page with ?reset to clear only the forging in progress. ↶ Undo (or Ctrl+Z) takes back the last step.'],
+];
+function guideHtml(list,q,id){q=(q||'').trim().toLowerCase();var L=list.filter(function(g){return!q||(g[0]+' '+g[1]).toLowerCase().indexOf(q)>=0});return'<input id="'+id+'" placeholder="Search the guide" value="'+esc(q)+'" oninput="'+(id==='gdQ'?'GDQ':'GPQ')+'=this.value;'+(id==='gdQ'?'openGuide()':'openRules()')+';var e=document.getElementById(\''+id+'\');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="margin-bottom:10px">'+(L.length?L.map(function(g){return'<details class="myi" style="margin:6px 0"'+(q?' open':'')+'><summary><b>'+esc(g[0])+'</b></summary><div style="margin-top:6px;line-height:1.5">'+esc(g[1])+'</div></details>'}).join(''):'<div class="hint">Nothing matches.</div>')}
+
+var GPQ='';
+function openKw(){try{document.querySelector('#rulesO h3').textContent='📚 Keyword codex'}catch(e){}document.getElementById('rulesB').innerHTML=kwCodexHtml('kwQp','kwLp');document.getElementById('rulesO').classList.add('vi');try{document.getElementById('kwQp').focus()}catch(e){}}
+function openRules(){try{document.querySelector('#rulesO h3').textContent='📖 Rules of the forge'}catch(e){}document.getElementById('rulesB').innerHTML='<p class="hint" style="margin-top:0">How the forge works, for players. Search, or open any topic.</p>'+guideHtml(GUIDE_P,GPQ,'gpQ');document.getElementById('rulesO').classList.add('vi')}
+// ---- Player cloud save (Claude page, Contributor access) ----
+var PCL={db:null,uid:null,ready:false,last:+(localStorage.getItem('grandforge.pcloudAt')||0)};
+(function(){if(!(window.claude&&typeof claude.use==='function'))return;try{Promise.all([claude.use('db'),claude.use('user')]).then(function(r){PCL.db=r[0];if(!PCL.db||!r[1])return;return r[1].id().then(function(id){PCL.uid=id;PCL.ready=!!id;plRender()})}).catch(function(){})}catch(e){}})();
+function pcSiteUse(c){PCL.code=c;PCL.db=c?SITE.cloudDb(c):null;PCL.uid=c?'player':null;PCL.ready=!!c}
+(function(){if(window.claude&&typeof claude.use==='function')return;SITE.ready.then(function(a){if(!a||!a.cloud)return;PCL.site=true;pcSiteUse(SITE.cloudCode());plRender()})})();
+function pcErr(e){var c=e&&e.code||'error';return c==='wrong_code'?'this cloud code does not match that save':c==='space_full'?'your cloud space is full':c}
+function pcNotReady(){toast(PCL.site?'Create or enter your cloud code first':'Cloud save works on the Claude page while you are signed in',true)}
+function pcCreate(){var c=SITE.newCloudCode();SITE.setCloudCode(c);pcSiteUse(c);PCL.showCode=true;plRender();pcSave()}
+function pcEnter(){var c=SITE.cleanCode(prompt('Enter your cloud code (FORGE-XXXX-XXXX-XXXX-XXXX-XXXX):')||'');if(!c){toast('That is not a cloud code',true);return}SITE.setCloudCode(c);pcSiteUse(c);PCL.last=0;plRender();toast('☁ Cloud code saved. Tap Restore to load your items.')}
+function pcForget(){if(!confirm('Forget the cloud code on this device? Your cloud save stays safe; make sure the code is written down.'))return;SITE.setCloudCode('');pcSiteUse('');plRender()}
+var PKEYS=['grandforge.att','grandforge.book','grandforge.char','grandforge.chg','grandforge.display','grandforge.myitems','grandforge.pmac','grandforge.pmod','grandforge.pname','grandforge.wallet'];
+function pcCol(){return PCL.db.collection('data/users/'+PCL.uid)}
+function pcSave(){if(!PCL.ready){pcNotReady();return}var CH=60000,idx={at:Date.now(),keys:{}},jobs=[];PKEYS.forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;var n=Math.max(1,Math.ceil(v.length/CH)),id='pl_'+k;idx.keys[k]={n:n,id:id};for(var c=0;c<n;c++)jobs.push([id+'__'+c,{k:k,c:c,v:v.slice(c*CH,(c+1)*CH)}])});
+  var p=Promise.resolve();jobs.forEach(function(j){p=p.then(function(){return pcCol().doc(j[0]).set(j[1])})});
+  p.then(function(){return pcCol().doc('pl_index').set(idx)}).then(function(){PCL.last=idx.at;try{localStorage.setItem('grandforge.pcloudAt',String(idx.at))}catch(e){}toast(PCL.site?'☁ Your items are saved to the cloud':'☁ Your items are saved to your Claude account');plRender()},function(e){toast(e&&e.code==='invalid_argument'?'Cloud save needs the DM to share the forge with you as a Contributor':'Cloud save failed: '+pcErr(e),true)})}
+function pcLoad(){if(!PCL.ready){pcNotReady();return}pcCol().doc('pl_index').get().then(function(s){if(!s.exists){toast('Nothing saved in the cloud yet',true);return}var idx=s.data();if(!confirm('Restore your items and settings from the cloud save of '+new Date(idx.at).toLocaleString()+'?'))return;var ks=Object.keys(idx.keys||{}),out={},p=Promise.resolve();ks.forEach(function(k){var m=idx.keys[k];out[k]=[];for(var c=0;c<m.n;c++)(function(c){p=p.then(function(){return pcCol().doc(m.id+'__'+c).get().then(function(d){out[k][c]=d.exists?(d.data().v||''):''})})})(c)});return p.then(function(){ks.forEach(function(k){try{localStorage.setItem(k,out[k].join(''))}catch(e){}});toast('Restored: reloading');setTimeout(function(){location.reload()},700)})}).catch(function(e){toast('Cloud restore failed: '+pcErr(e),true)})}
+function pcHtml(){if(PCL.site){if(!PCL.code)return'<div class="row" style="gap:6px;align-items:center;margin:0 0 8px;flex-wrap:wrap"><button class="nb" onclick="pcCreate()">☁ Create my cloud code</button><button class="nb" onclick="pcEnter()">I have a code</button><small style="color:var(--muted)">Keeps your items safe, scrambled with a private code</small></div>';
+  return'<div class="row" style="gap:6px;align-items:center;margin:0 0 8px;flex-wrap:wrap"><button class="nb" onclick="pcSave()">☁ Save to the cloud</button><button class="nb" onclick="pcLoad()">⤓ Restore</button><button class="nb" onclick="PCL.showCode=!PCL.showCode;plRender()">'+(PCL.showCode?'Hide':'Show')+' code</button><small style="color:var(--muted)">'+(PCL.last?'Last saved '+new Date(PCL.last).toLocaleDateString():'Not saved from this device yet')+'</small></div>'+(PCL.showCode?'<div class="inc" style="margin:0 0 8px"><span style="font-family:monospace;user-select:all">'+esc(PCL.code)+'</span><br><small style="color:#fca5a5">Write it down. Without it nobody can open your save.</small> <button class="nb" onclick="pcForget()">Forget on this device</button></div>':'')}
+  if(!(window.claude&&typeof claude.use==='function'))return'';return'<div class="row" style="gap:6px;align-items:center;margin:0 0 8px;flex-wrap:wrap"><button class="nb" onclick="pcSave()" '+(PCL.ready?'':'disabled')+'>☁ Save to the cloud</button><button class="nb" onclick="pcLoad()" '+(PCL.ready?'':'disabled')+'>⤓ Restore</button><small style="color:var(--muted)">'+(PCL.last?'Last saved '+new Date(PCL.last).toLocaleDateString():PCL.ready?'Keeps your items safe in your Claude account':'Connecting…')+'</small></div>'}
+// ---- Party stash on the player's page ----
+function stashPHtml(){var T=WAL.stash||{coin:0,tro:[],cons:[]},live=!!dmPeer(),mine=WAL.tro||[],cons=WAL.cons||[];
+  var h='<div class="fl" style="margin-top:12px;color:#6ee7b7">👥 Party stash</div><div class="hint" style="margin:0 0 6px">Shared by the whole party. Stash materials can be used in anyone\'s forging.</div>';
+  h+='<div class="inc"><b>'+num(T.coin,0,99999)+' coin</b><div class="row" style="gap:4px;margin:6px 0 0;flex-wrap:wrap"><input id="stAmt" type="number" min="1" value="5" style="width:70px"><button class="nb" '+(live?'':'disabled')+' onclick="plStash(\'coin\',1,\'\')">Put in</button><button class="nb" '+(live?'':'disabled')+' onclick="plStash(\'coin\',2,\'\')">Take out</button></div></div>';
+  var tro=Array.isArray(T.tro)?T.tro:[],cs=Array.isArray(T.cons)?T.cons:[];
+  if(tro.length||cs.length)h+='<div class="mkt">'+tro.map(function(t){return'<div><b>'+esc(str(t[1],60))+' ×'+num(t[2],0,99)+'</b><button class="b sm" '+(live?'':'disabled')+' onclick="plStash(\'tro\',2,\''+esc(str(t[0],60)).replace(/[^\w.~:@+-]/g,'')+'\')">Take one</button></div>'}).join('')+cs.map(function(c){return'<div><b>'+esc(str(c[3],40))+' ('+esc(str(c[1],10))+') ×'+num(c[2],0,99)+'</b><button class="b sm" '+(live?'':'disabled')+' onclick="plStash(\'cons\',2,\''+esc(str(c[0],20))+'|'+esc(str(c[1],10))+'\')">Take one</button></div>'}).join('')+'</div>';
+  if(mine.length)h+='<div class="hint" style="margin:6px 0 2px">Put one of your finds in:</div><select id="stTro">'+mine.map(function(t,k){return'<option value="'+k+'">'+esc(t[0])+'</option>'}).join('')+'</select><button class="nb" '+(live?'':'disabled')+' onclick="plStashTro()">Put in</button>';
+  if(cons.length)h+='<div class="hint" style="margin:6px 0 2px">Put one of your brews in:</div><select id="stCon">'+cons.map(function(c,k){var R=RECIPES.find(function(x){return x.id===c[0]});return'<option value="'+k+'">'+esc(R?R.n:c[0])+' ('+esc(c[1])+')</option>'}).join('')+'</select><button class="nb" '+(live?'':'disabled')+' onclick="plStashCon()">Put in</button>';
+  var sit=Array.isArray(T.it)?T.it:[];if(sit.length)h+='<div class="hint" style="margin:8px 0 2px">Forged items in the stash:</div><div class="mkt">'+sit.map(function(t){return'<div><b>'+esc(t[1])+'</b> <small>'+esc(t[2])+'</small><button class="b sm" '+(live?'':'disabled')+' onclick="plStash(\'item\',2,\''+esc(t[0]).replace(/[^\w.-]/g,'')+'\')">Take it</button></div>'}).join('')+'</div>';
+  var myIt=Object.keys(MYI).filter(function(k){return MYI[k]&&!MYI[k].offer&&/^[\w.-]+$/.test(k)});if(myIt.length)h+='<div class="hint" style="margin:8px 0 2px">Put one of your forged items in (anyone in the party can take it):</div><select id="stIt">'+myIt.map(function(k){return'<option value="'+esc(k)+'">'+esc(str(MYI[k].name,60).split(',')[0])+'</option>'}).join('')+'</select><button class="nb" '+(live?'':'disabled')+' onclick="var s=document.getElementById(\'stIt\');if(s&&s.value)plStash(\'item\',1,s.value)">Put in</button>';
+  return h}
+function plStash(sku,mode,id){var amt=Math.max(1,parseInt((document.getElementById('stAmt')||{}).value,10)||1);plSend({kind:'stash',sku:sku,label:id||'stash',die:2,res:[],nat:mode,mod:0,total:sku==='coin'?amt:0});toast(mode===1?'Putting it in the stash…':'Taking it from the stash…')}
+function plStashTro(){var k=+(document.getElementById('stTro')||{}).value,ids=WAL.troIds||[];var id=ids[k];if(!id){toast('Pick a find',true);return}plStash('tro',1,id)}
+function plStashCon(){var k=+(document.getElementById('stCon')||{}).value,c=(WAL.cons||[])[k];if(!c)return;plStash('cons',1,c[0]+'|'+c[1])}
+function gotRecap(msg){var o=msg&&msg.data;if(!o)return;var t=str(o.text,3000);document.getElementById('recapPB').textContent=t;document.getElementById('recapPO').classList.add('vi');sfx('chime')}
+var BST=null;function gotBench(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name)||!o.st||typeof o.st!=='object')return;if(BST&&num(o.v,0,9e15)<BST.v)return;BST={st:o.st,v:num(o.v,0,9e15),at:Date.now()};plRender()}
+function gotInsight(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;INS={stage:str(o.stage,40),list:(Array.isArray(o.list)?o.list.slice(0,3):[]).map(function(x){return[str(x&&x[0],60),str(x&&x[1],200)]})};splash('✦ Insight','#c4b5fd',INS.stage);sfx('myth');plRender()}
+function plBuy(id){var m=mkt(id);if(!m||WAL.coin<pPrice(m,prankOf(WAL.ren||0))||!dmPeer())return;plSend({kind:'buy',sku:id,label:'bought '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Buying '+m.n+'…')}
+function plUseSupply(id){var m=mkt(id);if(!m||!(WAL.inv[id]>0)||!dmPeer())return;var arg=id==='vial'?(document.getElementById('pVial')||{}).value||'':'';plSend({kind:'use',sku:id,arg:arg,label:'used '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Using '+m.n+'…')}
+function starCost(u){return Math.max(1,u.p-(prankOf(WAL.ren||0)>=7?1:0))}
+function plStar(id){var u=starU(id);if(!u||(WAL.shards||0)<starCost(u)||!dmPeer())return;var arg=id==='starEss'?(document.getElementById('pStarEss')||{}).value||'':'';plSend({kind:'star',sku:id,arg:arg,label:u.n,die:2,res:[],nat:0,mod:0,total:0});toast('Calling on the stars: '+u.n+'…')}
+function starHtml(){
+  var live=!!dmPeer()&&myForge(),n=WAL.shards||0;
+  var h='<h3 style="display:flex;justify-content:space-between;align-items:center;color:#ddd6fe">✧ Star Altar <span style="font-family:ui-monospace,monospace;color:#c4b5fd;font-size:1rem">'+n+' shard'+(n===1?'':'s')+'</span></h3>';
+  h+='<div class="hint">Rare and strong. You earn a shard when you roll a natural 1 on a called check; a Stardust Pouch from the Workshop gives two, and the DM can grant them.'+(live?' Uses work while the DM is forging an item.':' Connect to the forge to use them.')+'</div>';
+  h+='<div class="mkt">'+STARS.map(function(u){var ok=live&&n>=starCost(u);return'<div style="border-color:rgba(167,139,250,.35)"><b style="color:#ddd6fe">'+u.i+' '+esc(u.n)+' · '+u.p+' ✧</b><small>'+esc(u.d)+'</small>'+(u.check?'<small style="color:#a5f3fc">Offered as a choice on your next called check</small>':(u.id==='starEss'?'<select id="pStarEss">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" '+(ok?'':'disabled')+' onclick="plStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>'+(live&&n<u.p?'<small>Needs '+u.p+' shards</small>':''))+'</div>'}).join('')+'</div>';
+  return h;
+}
+function renHtml(){
+  var x=WAL.ren||0,k=prankOf(x),nx=PRANKS[k+1],R=PRANKS[k];
+  var h='<h3 style="display:flex;justify-content:space-between;align-items:center;color:#fde68a">Your renown <span style="font-family:ui-monospace,monospace;font-size:1rem">'+R[2]+' '+esc(R[1])+'</span></h3>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)"><span>'+x+' renown</span><span>'+(nx?(nx[0]-x)+' to '+esc(nx[1]):'Highest rank')+'</span></div>';
+  var lo=R[0],hi=nx?nx[0]:R[0]+1,pc=nx?Math.round(100*(x-lo)/(hi-lo)):100;
+  h+='<div style="height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:6px 0 10px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></div></div>';
+  h+='<div class="fl">What your rank gives you</div><ul class="myl">'+PRANKS.slice(1).map(function(r,i){var on=k>=i+1;return'<li class="'+(on?'':'dim')+'"><b>'+r[2]+' '+esc(r[1])+(on?' ✓':' ('+r[0]+')')+'.</b> '+esc(PPERKS[i+1])+'</li>'}).join('')+'</ul>';
+  h+='<div class="fl">How you earn it</div><ul class="myl">'+PEARN.map(function(e){return'<li><b>'+esc(e[0])+':</b> '+esc(e[1])+'</li>'}).join('')+'</ul>';
+  return h;
+}
+function shopHtml(){
+  var live=!!dmPeer(),h='<h3 style="display:flex;justify-content:space-between;align-items:center">Workshop <span style="font-family:ui-monospace,monospace;color:#fbbf24;font-size:1rem">'+WAL.coin+' coin</span></h3>';
+  h+='<div class="hint">Buy supplies for the forge with coin the DM gives you. Check supplies are offered when the forge calls on you; the others you use here.'+(live?'':' Connect to the forge to buy or use them.')+'</div>';
+  var own=MARKET.filter(function(m){return WAL.inv[m.id]>0&&plMktOk(m)});
+  if(own.length)h+='<div class="inc" style="margin:8px 0">🎒 You have '+own.reduce(function(a,m){return a+WAL.inv[m.id]},0)+' supplies: they are in your <b>Inventory</b>'+(window.innerWidth<=900?' tab':' card')+'.</div>';
+  if(INS)h+='<div class="fl" style="color:#c4b5fd">✦ Insight: '+esc(INS.stage)+'</div><ul class="myl">'+INS.list.map(function(x){return'<li><b>'+esc(x[0])+'.</b> '+esc(x[1])+'</li>'}).join('')+'</ul>';
+  h+='<div class="hint" style="color:#c4b5fd">✧ Your Star Shards are used at the Star Altar card.</div>';
+  h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market ('+MARKET.length+' supplies)</summary>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin-top:8px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="mkt">'+MARKET.filter(function(m){return m.when===w&&plMktOk(m)}).map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=pPrice(m,prankOf(WAL.ren||0))?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+(pPrice(m,prankOf(WAL.ren||0))<m.p?'<s style="opacity:.6">'+m.p+'</s> ':'')+pPrice(m,prankOf(WAL.ren||0))+' coin</button></div>'}).join('')+'</div>'}).join('')+'</details>';
+  return h;
+}
+function plPresence(){if(document.body.classList.contains('tv'))return;if(NET.room)NET.room.presence({role:'player',pid:myPid(),name:PL.name||'',lvl:PL.char?PL.char.lvl:0,cls:PL.char?PL.char.cls:'',att:typeof attCount==='function'?attCount():0,chg:typeof chgList==='function'?chgList():[],atl:typeof ATT==='object'?Object.keys(ATT).filter(function(id){return ATT[id]&&MYI[id]}).slice(0,6):[],rolls:PL.rolls.slice(-30)}).catch(function(){})}
+function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.mod=num(document.getElementById('pMod').value,-50,50);try{localStorage.setItem('grandforge.pmod',PL.mod)}catch(e){}}
+function plStep(k,d){plSet();if(k==='count')PL.count=clamp(PL.count+d,1,10);else PL.mod=clamp(PL.mod+d,-50,50);document.getElementById('pCount').value=PL.count;document.getElementById('pMod').value=PL.mod;plSet()}
+function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
+function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
+// The forge fee for the player's own forging: paid from their D&D Beyond coins through the extension, after they confirm.
+function plFeeBtn(st){try{if(DDB&&Array.isArray(st.fee)&&st.fee[2])plFeeDone(st.fee);if(!DDB||!Array.isArray(st.fee)||st.fee[2]||!(num(st.fee[0],0,1e6)>0))return'';var bo=Array.isArray(st.bench)?str(st.bench[2],32).trim():'',own=!bo||bo.toLowerCase()===String(PL.name||'').trim().toLowerCase();var mem=own&&plFeeDone(st.fee);plFeeLog(st.fee,bo,own&&!mem,mem);if(!own)return'';if(mem){if(!PL.ddb.feeResent){PL.ddb.feeResent=1;setTimeout(function(){plSend({kind:'feepaid',gp:mem.gp,who:PL.name||''})},300)}return'<div style="margin-top:6px;color:#34d399">✓ You paid '+mem.gp+' gp from your coins · telling the forge…</div>'}
+  return'<div style="margin-top:6px"><button class="nb" '+(PL.ddb.paying?'disabled':'')+' onclick="plPayFee('+num(st.fee[0],0,1e6)+',\''+esc(str(st.fee[1],40)).replace(/'/g,'')+'\')">'+(PL.ddb.paying?'💰 Paying…':'💰 Pay '+num(st.fee[0],0,1e6)+' gp from my D&amp;D Beyond coins')+'</button></div>'}catch(e){return''}}
+// One line in the report per change, so a report says which fee the panel saw and why the button is shown or not.
+// A paid fee is remembered on this device until the forge shows it paid, so a reload never offers Pay again.
+function plFeeMem(v){try{if(v)localStorage.setItem('grandforge.feepaid',JSON.stringify(v));else localStorage.removeItem('grandforge.feepaid')}catch(e){}}
+function plFeeDone(fee){try{var m=JSON.parse(localStorage.getItem('grandforge.feepaid')||'null');if(!m)return null;if(Date.now()-m.at>12*3600e3){plFeeMem(null);return null}
+  if(fee[2]&&+fee[0]===m.gp){plFeeMem(null);return null}return +fee[0]===m.gp&&String(fee[1]||'')===String(m.city||'')?m:null}catch(e){return null}}
+function plFeeLog(fee,bo,own,mem){var k=fee.join('|')+'|'+bo+'|'+own+'|'+(PL.name||'')+'|'+!!mem;if(PL.ddb.feeLog===k)return;PL.ddb.feeLog=k;try{parent.postMessage({gfddb:'log',t:'fee '+num(fee[0],0,1e6)+' gp'+(str(fee[1],40)?' in '+str(fee[1],40):'')+(fee[2]?' (paid)':' (unpaid)')+' · forging for '+(bo||'nobody')+' · this panel is '+(PL.name||'unnamed')+' · Pay button '+(own&&!fee[2]?'shown':'hidden')+(mem?' (already paid '+mem.gp+' gp from this sheet, telling the forge)':'')},'*')}catch(e){}}
+function plPayFee(gp,city){if(PL.ddb.paying||plFeeDone([gp,city,0]))return;PL.ddb.payCity=city||'';var go=function(){PL.ddb.paying=1;plRender();try{parent.postMessage({gfddb:'pay',gp:gp,why:'Grand Forge fee'+(city?' in '+city:'')},'*')}catch(e){PL.ddb.paying=0}setTimeout(function(){if(PL.ddb.paying){PL.ddb.paying=0;plRender();toast('The payment did not answer. Check your coins on the sheet before trying again.',true)}},45000)};
+  if(typeof askConfirm==='function')askConfirm('Take '+gp+' gp from this character\'s coins on D&D Beyond for the forge fee'+(city?' in '+city:'')+'?',go);else if(confirm('Take '+gp+' gp from your coins for the forge fee?'))go()}
+function plSend(r){
+  r.id=rid();r.ts=Date.now();
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(NET.room&&!NET.conn?-30:-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund','pbty','szq'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  plPresence();
+  if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
+  plRender();
+}
+function plRoll(){
+  plSet();var die=PL.die,count=PL.die===20&&PL.mode?1:PL.count,mode=PL.die===20?PL.mode:'',label=str(document.getElementById('pLabel').value,48);
+  showDice(die,function(first){
+    var res=[first];
+    if(mode)res.push(d(20));else for(var i=1;i<count;i++)res.push(d(die));
+    var nat=mode==='adv'?Math.max(res[0],res[1]):mode==='dis'?Math.min(res[0],res[1]):res[0];
+    var sum=mode?nat:res.reduce(function(a,b){return a+b},0);
+    plFx(die,nat);
+    plSend({kind:'free',label:label,die:die,res:res,nat:nat,mod:PL.mod,total:sum+PL.mod,mode:mode});
+    if(die===20&&(nat===20||nat===1))setTimeout(function(){itemVoice(nat)},900);
+  });
+}
+function plFx(die,nat){
+  if(die===20&&nat===20){splash('Natural 20','#fbbf24','');sparks(1.6,'#fbbf24');sfx('myth')}
+  else if(die===20&&nat===1){splash('Natural 1','#ef4444','');shake(1);sfx('fail')}
+  else{sparks(.35,'#f97316');sfx('clang',.5)}
+}
+var MINC={};try{MINC=JSON.parse(localStorage.getItem('grandforge.min')||'{}')||{}}catch(e){MINC={}}
+var PTAB='items';try{PTAB=localStorage.getItem('grandforge.ptab')||'items'}catch(e){}
+function ptab(t){PTAB=t;try{localStorage.setItem('grandforge.ptab',t)}catch(e){}document.body.className=document.body.className.replace(/\bpt-\w+\b/g,'').trim()+' pt-'+t;var b=document.getElementById('pTabs');if(b)b.innerHTML=[['items','Items'],['inv','Bag'],['ren','Renown'],['star','Altar'],['shop','Shop'],['brew','Brew']].map(function(x){return'<button class="'+(PTAB===x[0]?'on':'')+'" onclick="ptab(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
+function minInit(){ptab(PTAB);['pItems','pRen','pStar','pShop','pBrew','pInv'].forEach(function(id){var c=document.getElementById(id);if(!c)return;c.classList.add('mn');if(MINC[id])c.classList.add('min')});
+  document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var h=t.closest('.pcard.mn>h3');if(!h||t.closest('button,input,select,a'))return;var c=h.parentNode;c.classList.toggle('min');MINC[c.id]=c.classList.contains('min')?1:0;try{localStorage.setItem('grandforge.min',JSON.stringify(MINC))}catch(e2){}})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',minInit);else setTimeout(minInit,0);
+function plMat(i){
+  var dm=dmPeer(),q=myReq(dm);if(!q||str(q.kind,10)!=='mat')return;var id=str(q.id,24);if(PL.answered[id])return;var ml=Array.isArray(q.mats)?q.mats:typeof q.mats==='string'?q.mats.split('|').map(function(x){return[x]}):[],m=ml[i];if(!m)return;PL.answered[id]=1;
+  sfx('chime');plSend({kind:'mat',label:str(m[0],28),die:2,res:[],nat:i+1,mod:0,total:0,reqId:id});toast('You chose '+str(m[0],28));
+}
+function plHelp(id){var dm=dmPeer(),q=myReq(dm);if(!q||str(q.kind,10)!=='check')return;var qid=str(q.id,24);PL.helpAsk=PL.helpAsk||{};if(PL.helpAsk[qid])return;PL.helpAsk[qid]=1;plSend({kind:'help',sku:id,reqId:qid,label:'asks a forge hand',die:2,res:[],nat:0,mod:0,total:0});sfx('chime');plRender();setTimeout(function(){if(PL.helpAsk)delete PL.helpAsk[qid];plRender()},6000)}
+function plChorus(){
+  var dm=dmPeer(),q=myReq(dm);if(!q||str(q.kind,10)!=='chorus')return;var id=str(q.id,24);if(PL.answered[id])return;PL.answered[id]=1;var g=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';
+  openMG({g:g,h:num(q.h,0,2),hot:false,cb:function(b,hits,fl,sc){plSend({kind:'chorus',g:g,label:'sings in the chorus',die:2,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,sc:sc,fl:fl,reqId:id});toast(b?'Your voice joins the chorus: +'+b:'Your note was lost in the din');plRender()}});plRender();
+}
+function plVote(k){
+  var dm=dmPeer(),q=myReq(dm);if(!q||str(q.kind,10)!=='vote')return;var id=str(q.id,24);if(PL.answered[id])return;PL.answered[id]=1;
+  sfx('chime');plSend({kind:'vote',label:str(q.label,48),die:2,res:[k+1],nat:k+1,mod:0,total:k+1,reqId:id});
+}
+function plGroup(){
+  var dm=dmPeer(),g=dm&&dm.presence.grp;if(!g)return;
+  var id=str(g.id,24),label=str(g.label,40),mod=num((document.getElementById('gMod')||{}).value,-50,50);
+  PL.answered[id]=1;
+  showDice(20,function(n){plFx(20,n);plSend({kind:'group',label:label,die:20,res:[n],nat:n,mod:mod,total:n+mod,reqId:id})});
+}
+function plHammer(){
+  var dm=dmPeer(),q=myReq(dm);if(!q||str(q.kind,10)!=='check')return;
+  var id=str(q.id,24);if(PL.hammer[id])return;
+  var g=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer',e=ESS[str(q.ess,10)]?str(q.ess,10):'aether';
+  var cs=PL.choice[id]||{},inc=!!(cs.use&&cs.use.incense&&WAL.inv.incense>0);
+  openMG({g:g,h:Math.max(0,num(q.h,0,2)-(inc?1:0)),hot:!!q.hot,ess:{e:e,g:ESS[e].g,c:ESS[e].c,n:ESS[e].n},cb:function(b,det,fl,sc){PL.hammer[id]={inc:inc,b:b,hits:det.map(function(x){return str(x,24)}),g:g,sc:sc,fl:fl};plRender()}});
+}
+function plChoose(k,v){var dm=dmPeer(),q=myReq(dm);if(!q)return;var id=str(q.id,24),cs=PL.choice[id]||(PL.choice[id]={ap:'standard',qs:false,ch:''});cs[k]=v;sfx('tick');plRender()}
+function plUse(id,v){var dm=dmPeer(),q=myReq(dm);if(!q)return;var cs=PL.choice[str(q.id,24)]||(PL.choice[str(q.id,24)]={ap:'standard',qs:false,ch:''});cs.use=cs.use||{};cs.use[id]=!!v;sfx('tick')}
+function plAnswer(){
+  var dm=dmPeer(),q=myReq(dm);if(!q)return;
+  var kind=str(q.kind,10),id=str(q.id,24),label=str(q.label,48);
+  PL.answered[id]=1;
+  if(kind==='rhythm'){
+    var rg=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';openMG({g:rg,h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits,fl,sc){plSend({kind:'rhythm',g:rg,label:label,die:20,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,sc:sc,fl:fl,reqId:id})}});
+    plRender();return;
+  }
+  var die=kind==='event'?10:20,mod=PL.extNat?num(PL.extNat.mod,-50,50):kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=!PL.extNat&&(kind==='awaken'||kind==='check')&&!!q.adv;
+  var cs0=kind==='check'&&PL.choice[id]||{},uses=kind==='check'?Object.keys(cs0.use||{}).filter(function(k){return cs0.use[k]&&(WAL.inv[k]>0||(k==='starfall'&&(WAL.shards||0)>=3))}):[];
+  if(uses.indexOf('incense')>=0&&!(PL.hammer[id]&&PL.hammer[id].inc))uses=uses.filter(function(u){return u!=='incense'});
+  if(uses.indexOf('twin')>=0)adv=true;
+  showDice(die,function(first){
+    var res=[first];if(adv)res.push(d(20));
+    var nat=adv?Math.max(res[0],res[1]):first;
+    if(uses.indexOf('charm')>=0&&num(q.dc,0,40)){var cs1=PL.choice[id]||{},apx1=q.apx&&typeof q.apx==='object'?q.apx:{},apm1=cs1.ap&&cs1.ap!=='standard'&&Array.isArray(apx1[cs1.ap])?num(apx1[cs1.ap][0],-9,9):0,hm1=PL.hammer[id];
+      var tot1=nat+mod+(hm1?hm1.b:0)+apm1+(cs1.qs?3:0)+(uses.indexOf('whet')>=0?2:0);
+      if(nat===1||tot1<num(q.dc,0,40)){var r1=d(20),r2=adv?d(20):0;var nn=adv?Math.max(r1,r2):r1;toast('Reroll Charm: '+nat+' becomes '+nn);res=adv?[r1,r2]:[r1];nat=nn}else uses=uses.filter(function(u){return u!=='charm'})}
+    plFx(die,nat);
+    var hm=kind==='check'&&PL.hammer[id]||null;
+    var cs=kind==='check'&&PL.choice[id]||{ap:'standard',qs:false,ch:''},apx=q.apx&&typeof q.apx==='object'?q.apx:{},apm=cs.ap!=='standard'&&Array.isArray(apx[cs.ap])?num(apx[cs.ap][0],-9,9):0;PL.cmod=null;
+    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod+(hm?hm.b:0)+apm+(cs.qs?3:0)+(uses.indexOf('whet')>=0?2:0),mode:adv?'adv':'',reqId:id,use:uses,ap:cs.ap,qs:!!cs.qs,ch:cs.ch||'',rb:hm?hm.b:0,hits:hm?hm.hits:[],g:hm?hm.g:'',sc:hm?hm.sc:0,fl:hm?!!hm.fl:false});
+  });
+}
+function plMktOk(m){try{var d=dmPeer(),st=d&&d.presence&&d.presence.st;if(st&&st.mof&&(m.fx==='mom'||m.id==='drum'))return false}catch(e){}return true}
+function plRender(){
+  if(VIEW!=='player')return;
+  var dot=document.getElementById('pDot'),cn=document.getElementById('pConn');
+  dot.className='dot'+(NET.conn?' on':'');
+  var p2p=NET.mode==='p2p',code=p2p&&NET.room?NET.room.code:'';
+  var last=p2p&&NET.room&&NET.room.check?NET.room.check().slice(-1)[0]:null;
+  cn.textContent=!NET.on?(p2p?'Not at a table yet':'Offline: rolls stay on this screen'):NET.conn?(dmPeer()?'Connected to the forge'+(code?' · table '+code:''):'Connected, waiting for the DM'):(last&&last[0]===false?'Not connected: see Join the table':'Connecting'+(code?' to table '+code:'')+'…');
+  var off=document.getElementById('pOff');
+  if(p2p){
+    if(!off.dataset.built){off.dataset.built='1';off.innerHTML='<div class="pcard"><h3>Join the table</h3><div class="hint" style="font-size:.9rem">Type the table code your DM gave you. No account needed.</div><div id="pCheck" style="margin-bottom:8px"></div><div class="callrow"><div style="flex:0 0 170px"><div class="fl">Table code</div><input type="text" id="pCode" maxlength="6" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:1.4rem;letter-spacing:6px;text-transform:uppercase"></div><button class="b pr" onclick="joinTable(document.getElementById(\'pCode\').value)">Join</button></div></div>'}
+    var pc=document.getElementById('pCode');if(pc&&document.activeElement!==pc)pc.value=code;
+    var ck=document.getElementById('pCheck');if(ck)ck.innerHTML=NET.room?checkHtml(NET.room):'';
+    off.firstChild.style.display=NET.conn&&dmPeer()?'none':'';
+  }else off.innerHTML=NET.on?'':'<div class="offl">This is the player page. Rolls reach the DM\'s screen when you open the link or code the DM sends you. Offline, it still works as a dice roller.</div>';
+  // dice tray
+  document.getElementById('pDice').innerHTML=[4,6,8,10,12,20,100].map(function(n){return'<button class="'+(PL.die===n?'on':'')+'" onclick="plDie('+n+')" aria-label="d'+n+'"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+DIE_SVG[n]+'</svg>d'+n+'</button>'}).join('');
+  document.getElementById('pMode').innerHTML=PL.die===20?[['','Normal'],['adv','Adv'],['dis','Dis']].map(function(m){return'<button class="'+(PL.mode===m[0]?'on s':'')+'" onclick="plMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join(''):'<button class="on s" disabled>Normal</button>';
+  // last result
+  var r=PL.last,rh='';
+  if(r){
+    var col=r.kind==='rhythm'?'#fbbf24':r.die===20&&r.nat===20?'#fbbf24':r.die===20&&r.nat===1?'#ef4444':'#fff';
+    rh='<div class="res"><div class="rt" style="color:'+col+';text-shadow:0 0 30px '+col+'66">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</div><div class="rl">'+esc(r.label||('d'+r.die))+'</div><div class="rb">'+(r.kind==='rhythm'?esc(r.hits.join(' · ')):(r.e?esc(r.e)+' ['+r.res.join(', ')+']':(r.mode?'2d20 '+r.mode+' ['+r.res.join(', ')+'] keep '+r.nat:r.res.length+'d'+r.die+' ['+r.res.join(', ')+']')+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):'')))+(NET.conn?' · sent to the table':'')+'</div></div>';
+  }
+  document.getElementById('pRes').innerHTML=rh;
+  // the call
+  var dm=dmPeer(),q=myReq(dm),call=document.getElementById('pCall'),ch='';
+  var mine=q&&(!q.to||str(q.to,32)===PL.name)&&!PL.answered[str(q.id,24)];
+  var g=dm&&dm.presence.grp,gMine=g&&!PL.answered[str(g.id,24)];
+  var ini=dm&&dm.presence.init,ord=ini&&Array.isArray(ini.order)?ini.order.slice(0,24):[],tn=ini?num(ini.turn,0,23):0;
+  var myTurn=ord.length&&ord[tn]&&!ord[tn].npc&&PL.name&&str(ord[tn].n,24)===PL.name;
+  if(mine&&str(q.kind,10)==='vote'){
+    call.className='pcard call';
+    var opts=Array.isArray(q.opts)?q.opts.slice(0,2):[];
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">Crossroads: the table decides</div><div class="big">'+esc(str(q.label,48))+'</div><div class="sub">The DM puts it to a vote. Pick one; the majority wins.</div><div class="callrow">'+opts.map(function(o,k){return'<button class="b '+(k?'':'pr')+'" onclick="plVote('+k+')">'+esc(str(o,40))+'</button>'}).join('')+'</div>';
+    if(call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}
+  }else if(gMine){
+    call.className='pcard call';
+    var gk=str(g.kind,8),gl=str(g.label,40);
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The DM calls on everyone</div><div class="big">'+esc(gk==='init'?'Roll initiative!':gl)+'</div><div class="sub">'+(gk==='init'?'Roll a d20 and add your initiative bonus.':'Roll a d20 and add your modifier.')+'</div><div class="callrow"><div><div class="fl">'+(gk==='init'?'Initiative bonus':'Your modifier')+'</div><input type="number" id="gMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plGroup()">Roll the d20</button></div>';
+    if(call.dataset.q!==str(g.id,24)){call.dataset.q=str(g.id,24);sfx('chime')}
+  }else if(mine){
+    var k=str(q.kind,10);
+    call.className='pcard call';
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+(num(q.dc,0,40)?' <span style="font-family:ui-monospace,monospace;font-size:.7em;color:#fde68a;white-space:nowrap">DC '+num(q.dc,0,40)+'</span>':'')+'</div>';
+    if(k==='chorus'&&q.duet){ch+='<div class="sub">🔨 Hammer duet! You and '+esc((q.pair||[]).filter(function(n){return str(n,32)!==PL.name})[0]||'another smith')+' strike in turn. Play the hammer game and keep the rhythm: if you both do well, the forging gains Forge Points.</div><div class="callrow"><button class="b gd" onclick="plChorus()">🔨 Take up the hammer</button></div>'}else if(k==='chorus'){var CG=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;ch+='<div class="sub">The whole table lends its strength to the item at its Awakening. Play '+CG.i+' '+esc(CG.n)+' with everyone else: together you can add up to +3, and if everyone plays perfectly, the item gains one more Echo.</div><div class="callrow"><button class="b gd" onclick="plChorus()">🎶 Join the chorus</button></div>'}
+    else if(k==='mat'){var ms=(Array.isArray(q.mats)?q.mats:typeof q.mats==='string'?q.mats.split('|').map(function(x){return[x]}):[]).slice(0,120);var isMat=/material/i.test(str(q.label,48));ch+='<div class="sub">'+(isMat?'Pick the material for this forging.':'Pick the technique for this step.')+' Only the names are shown: what each one does is the forge\'s secret until it is chosen.</div>';var mk=str(q.mk,120),bt=function(i){var m=Array.isArray(ms[i])?ms[i]:[];return'<button onclick="plMat('+i+')"><b>'+esc(str(m[0],44))+'</b></button>'},G={'.':[],o:[],s:[]};ms.forEach(function(m,i){var c=mk.charAt(i);(G[c]||G['.']).push(i)});
+      ch+='<div class="matwrap"><div class="matmain">'+(G.o.length?'<div class="fl" style="color:#fbbf24">🏆 Your finds</div><div class="matl">'+G.o.map(bt).join('')+'</div><div class="fl" style="margin-top:8px">'+(isMat?'Materials':'Techniques')+'</div>':'')+'<div class="matl">'+G['.'].map(bt).join('')+'</div></div>'+(G.s.length?'<aside class="matside"><div class="fl" style="color:#93c5fd">🏛 Shared vault</div><div class="sub" style="font-size:.78rem">Extra finds the whole party shares. Choosing one uses it up for everyone.</div><div class="matl">'+G.s.map(bt).join('')+'</div></aside>':'')+'</div><div class="sub" style="font-size:.8rem;margin-top:8px">Tap one to choose it.</div>'}
+    else if(k==='rhythm'){var RG=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;ch+='<div class="sub">'+esc(RG.how)+'</div><div class="callrow"><button class="b gd" onclick="plAnswer()">'+RG.i+' Play '+esc(RG.n)+'</button></div>'}
+    else if(k==='check'){
+      var hm=PL.hammer[str(q.id,24)],Gq=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;
+      if(q.adv&&q.help)ch+='<div style="margin-bottom:8px;color:#c4b5fd;font-size:.9rem;line-height:1.45">✋ '+esc(str(q.help,32))+' is helping you: roll with <b>advantage</b> (two d20, keep the higher)'+(num(q.hplus,0,5)?' and <b>+'+num(q.hplus,0,5)+'</b>':'')+'.</div>';
+      else{var hs=Array.isArray(q.hands)?q.hands.slice(0,2).filter(function(x){return Array.isArray(x)&&/^[a-z]{2,12}$/.test(String(x[0]))}):[],qh=str(q.id,24),askd=(PL.helpAsk||{})[qh];
+        if(q.hmsg)ch+='<div class="sub" style="margin:0 0 6px;color:#fca5a5;font-size:.85rem">'+esc(str(q.hmsg,80))+'</div>';
+        if(hs.length)ch+='<div class="fl">Forge hands at the anvil</div><div class="callrow" style="margin-bottom:8px">'+hs.map(function(x){return'<button class="b sm" style="border-color:'+esc(str(x[3],9))+';color:'+esc(str(x[3],9))+'" '+(askd?'disabled':'')+' onclick="plHelp(\''+String(x[0])+'\')">'+esc(str(x[2],3))+' Ask '+esc(str(x[1],32))+' to help</button>'}).join('')+'</div><div class="sub" style="margin:-4px 0 8px;font-size:.8rem">'+(askd?'Asking… the hand rolls on the forge.':'If they manage it, you roll with advantage.'+(prankOf(WAL.ren||0)>=3?' As an '+PRANKS[prankOf(WAL.ren||0)][1]+', hands help you at +2.':''))+'</div>'}
+      ch+='<div class="sub">First, '+esc(Gq.verb)+' ('+esc(Gq.n)+', up to +2). Then roll the d20 and add your modifier.</div>';
+      ch+=hm?'<div class="pend" style="margin-bottom:10px;color:'+(hm.b?'#fde68a':'#fca5a5')+'">'+Gq.i+' '+esc(Gq.n)+': '+esc(hm.hits.join(' · '))+' → <b>'+(hm.b?'+'+hm.b+' to the check':'no bonus')+'</b></div>':'<div class="callrow" style="margin-bottom:10px"><button class="b gd" onclick="plHammer()">'+Gq.i+' Play '+esc(Gq.n)+'</button></div>';
+      var qid=str(q.id,24),cs=PL.choice[qid]||(PL.choice[qid]={ap:'standard',qs:false,ch:''}),apx=q.apx&&typeof q.apx==='object'?q.apx:{},cat=num(q.cat,0,9),chs=Array.isArray(q.chs)?q.chs.filter(function(e){return ESS[e]}).slice(0,3):[];
+      function apd(k){var v=Array.isArray(apx[k])?apx[k]:[k==='careful'?-2:2,k==='careful'?-1:2];return(num(v[0],-9,9)>=0?'+':'')+num(v[0],-9,9)+' to the roll, '+(num(v[1],-9,9)>=0?'+':'')+num(v[1],-9,9)+' Instability'}
+      ch+='<div class="fl" style="margin-top:4px">Your approach</div><div class="seg">'+['careful','standard','reckless'].map(function(k){return'<button class="'+(cs.ap===k?'on '+k[0]:'')+'" onclick="plChoose(\'ap\',\''+k+'\')">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>'}).join('')+'</div><div class="sub" style="margin:0 0 8px;font-size:.82rem">'+(cs.ap==='standard'?'No modifiers.':esc(apd(cs.ap))+(cs.ap==='careful'?'. A natural 1 counts as a plain failure.':'.'))+'</div>';
+      var chk=MARKET.filter(function(m){return m.when==='check'&&WAL.inv[m.id]>0});if((WAL.shards||0)>=3)chk=chk.concat([{id:'starfall',n:'Starfall Strike (3 Star Shards)',i:'☄',d:starU('starfall').d}]);cs.use=cs.use||{};
+      if(chk.length)ch+='<div class="fl">Your supplies</div>'+chk.map(function(m){return'<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.use[m.id]?'checked':'')+' onchange="plUse(\''+m.id+'\',this.checked)"> '+m.i+' '+esc(m.n)+' ('+(m.id==='starfall'?(WAL.shards||0)+' ✧':WAL.inv[m.id])+'): '+esc(m.d.replace(/^On a check: /,''))+'</label>'}).join('');
+      if(cat>0)ch+='<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.qs?'checked':'')+' onchange="plChoose(\'qs\',this.checked)"> Spend a Quicksilver from the forge: +3 to this roll ('+cat+' reagent'+(cat>1?'s':'')+' left)</label>';
+      if(chs.length>1)ch+='<div class="fl">Channel the essence</div><div class="seg"><button class="'+(!cs.ch?'on s':'')+'" onclick="plChoose(\'ch\',\'\')">Balanced</button>'+chs.map(function(e){return'<button class="'+(cs.ch===e?'on':'')+'" style="'+(cs.ch===e?'color:'+ESS[e].c:'')+'" onclick="plChoose(\'ch\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><div class="sub" style="margin:0 0 8px;font-size:.82rem">'+(cs.ch?'All of it pours into '+ESS[cs.ch].n+' (+1 extra); the other essence gets nothing.':'Every essence of this technique gains the full amount.')+'</div>';
+      ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+(PL.cmod!=null?PL.cmod:PL.mod)+'" oninput="PL.cmod=this.value"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20'+(q.adv?' (advantage)':''):'Skip it and roll')+'</button></div>';
+    }
+    else if(k==='harvest')ch+='<div class="sub">Cut a part from the fallen creature. Roll a d20: the creature\'s strength is added for you.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">🦴 Roll the d20</button></div>';
+    else if(k==='exped')ch+='<div class="sub">The party sets out. Roll a d20 for what you bring back: on a 19 or 20, a mythic material.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">🧭 Roll the d20</button></div>';
+    else if(k==='event')ch+='<div class="sub">The metal is cooling. Roll a d10 for what happens next.</div><div class="callrow"><button class="b pr" onclick="plAnswer()">Roll the d10</button></div>';
+    else ch+='<div class="sub">The moment of truth. Roll the d20 that wakes the item'+(q.adv?' (Loaded Die: 2d20, keep the higher)':'')+'.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Roll for the Awakening</button></div>';
+    if(!call.dataset.q||call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}
+  }else if(myTurn){
+    call.className='pcard call turn';
+    ch='<div class="fl" style="color:#fde68a">Round '+num(ini.round,1,999)+'</div><div class="big">It\'s your turn, '+esc(PL.name)+'!</div><div class="sub" style="margin:0">Make your move. Your rolls below go straight to the table.</div>';
+  }else{
+    call.className='pcard call idle';
+    ch='<div class="fl">The forge</div><div class="big" style="color:var(--muted)">'+(dm?'No roll called for you right now.':'Waiting for the DM to light the forge.')+'</div><div class="sub" style="margin:0">When the DM calls on you, it appears here. Your own rolls below go to the table too.</div>';
+  }
+  call.innerHTML=ch;
+  var tk=myTurn?str(ini.round,4)+':'+tn:'';if(tk&&tk!==PL.myTurn){splash('Your turn','#fbbf24',PL.name);sfx('myth')}PL.myTurn=tk;
+  // initiative order
+  var pi=document.getElementById('pInit');
+  if(ord.length){
+    pi.style.display='';
+    pi.innerHTML='<h3>Initiative · round '+num(ini.round,1,999)+'</h3><ul class="ini">'+ord.map(function(x,i){var n=str(x.n,24);return'<li class="'+(i===tn?'now ':'')+(x.npc?'npc':'')+'"><b>'+num(x.t,-20,99)+'</b><span>'+esc(n)+(n===PL.name&&!x.npc?' (you)':'')+(x.hs?' <small style="color:'+(x.hs==='down'?'#f87171':x.hs==='bloodied'?'#fbbf24':'#86efac')+'">'+esc(str(x.hs,12))+'</small>':'')+(Array.isArray(x.cd)&&x.cd.length?' <small style="color:#c4b5fd">'+x.cd.slice(0,5).map(function(c){return esc(str(c,16))}).join(', ')+'</small>':'')+'</span></li>'}).join('')+'</ul>';
+  }else pi.style.display='none';
+  // saved rolls + stats
+  document.getElementById('pMac').innerHTML=PL.mac.length?PL.mac.map(function(m,i){return'<span><button onclick="macRoll('+i+')">'+esc(m.n)+'<small>'+esc(m.e)+'</small></button><button class="x" onclick="macDel('+i+')" aria-label="Delete">×</button></span>'}).join(''):'<div class="empty">Save the rolls you make often, then roll them with one tap.</div>';
+  var d20=PL.hist.filter(function(x){return x.die===20&&x.kind!=='rhythm'&&x.nat});
+  document.getElementById('pStats').innerHTML=PL.hist.length?'<span>This session <b>'+PL.hist.length+'</b> rolls</span><span>Natural 20s <b>'+d20.filter(function(x){return x.nat===20}).length+'</b></span><span>Natural 1s <b>'+d20.filter(function(x){return x.nat===1}).length+'</b></span>'+(d20.length?'<span>Average d20 <b>'+(d20.reduce(function(a,x){return a+x.nat},0)/d20.length).toFixed(1)+'</b></span>':''):'';
+  // the anvil
+  var a=document.getElementById('pAnvil'),st=dm&&dm.presence.st,ah='<h3>The anvil</h3>',tvMode=document.body.classList.contains('tv'),bo=st&&Array.isArray(st.bench)?str(st.bench[2],32):'',othersBench=st&&!tvMode&&bo&&PL.name&&!sameName(bo,PL.name)&&!(Array.isArray(st.grp)&&st.grp.length),myOther=st&&Array.isArray(st.bs)?st.bs.find(function(b){return Array.isArray(b)&&sameName(b[0],PL.name)}):null;
+  if(othersBench&&BST&&BST.st&&Array.isArray(BST.st.bench)&&sameName(BST.st.bench[2],PL.name)&&Date.now()-BST.at<600000&&myOther){st=BST.st;othersBench=false;ah+='<div class="hint" style="margin:0 0 8px;color:#67e8f9">The DM is working at another bench right now. This is your own forging.</div>'}
+  if(tvMode&&st)try{tvDice(st)}catch(e){}
+  if(tvMode)try{musTick(st)}catch(e){}
+  if(!st)ah+='<div class="empty">The DM\'s forge appears here once they open it.</div>';
+  else if(othersBench){ah+='<div class="hint" style="margin:0 0 8px">🔒 The forge is working on <b>'+esc(bo)+'</b>\'s item right now. You only see your own forging.</div>'+(myOther?'<div class="inc"><b>Your forging</b>: '+esc(str(myOther[1],30))+(myOther[5]?' · '+esc(str(myOther[5],40)):'')+'<div class="hint" style="margin:4px 0 0">'+esc(str(myOther[2],30))+' · step '+num(myOther[3],0,40)+' of '+num(myOther[4],0,40)+'. The DM will come back to it.</div></div>':'')}
+  else{
+    var c={},an;ESS_ORDER.forEach(function(e){c[e]=num(st.c&&st.c[e],0,30)});
+    var dom=null,mx=0;ESS_ORDER.forEach(function(e){if(c[e]>mx){mx=c[e];dom=e}});
+    var om=st.omen!=null&&OMENS[num(st.omen,0,OMENS.length-1)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
+    ah+='<div class="anv">'+sigil(c,document.body.classList.contains('tv')?260:120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+(Array.isArray(st.bench)&&num(st.bench[1],1,20)>1?' · bench '+num(st.bench[0],1,20)+' of '+num(st.bench[1],1,20):'')+(Array.isArray(st.bench)&&str(st.bench[2],32)?' · for '+esc(str(st.bench[2],32)):'')+(Array.isArray(st.fee)?' · 💰 '+num(st.fee[0],0,1e6)+' gp'+(str(st.fee[1],40)?' in '+esc(str(st.fee[1],40)):'')+(st.fee[2]?' (paid)':' (to pay)'):'')+'</div>'+plFeeBtn(st)+plHaggleBtn(st)+'<div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
+    var chs=Array.isArray(st.ch)?st.ch.slice(0,30):[];
+    var chH=chs.length?'<div class="fl" style="margin-top:10px">Choices at this step</div><div class="chl">'+chs.map(function(n){return'<span>'+esc(str(n,28))+'</span>'}).join('')+'</div>':str(st.pk,28)?'<div class="fl" style="margin-top:10px">Chosen</div><div class="chl"><span class="on">'+esc(str(st.pk,28))+'</span></div>':'';
+    ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
+    ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div>'+(st.mof?'':'<div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div>')+'</div>';
+    ah+=chH;if(Array.isArray(st.sw))ah+='<div class="hint" style="margin:6px 0 0">'+esc(str(st.sw[0],30))+' · '+esc(str(st.sw[1],30))+'</div>';if(Array.isArray(st.lgd))ah+='<div class="fl" style="margin-top:8px;color:#fde68a">'+esc(str(st.lgd[0],4))+' '+esc(str(st.lgd[1],40))+'</div><div class="hint" style="margin:0">A legendary event is upon this forging.</div>';
+    if(num(st.q,0,1))ah+='<div class="hint" style="color:#fde68a">⚡ Quick Forge: the events and crossroads are skipped.</div>';
+    var cho=Array.isArray(st.cho)?st.cho.slice(0,8):null;if(cho){if(cho[0]&&cho[0][0]==='=')ah+='<div class="fl" style="margin-top:10px;color:#f0abfc">🎶 The Awakening Chorus</div><div style="color:#f5d0fe">The table sang: +'+num(cho[0][1],0,3)+' to the Awakening'+(num(cho[0][2],0,1)?', and Harmony: one more Echo!':'')+'</div>';else ah+='<div class="fl" style="margin-top:10px;color:#f0abfc">🎶 The Awakening Chorus is singing</div><div class="chl">'+(cho.length?cho.map(function(x){x=Array.isArray(x)?x:[];return'<span style="color:#f5d0fe;border-color:#f0abfc66">'+esc(str(x[0],20))+' +'+num(x[1],0,2)+'</span>'}).join(''):'<span>Waiting for the first voice…</span>')+'</div>'}
+    var fx=Array.isArray(st.fx)?st.fx.slice(0,8):[];if(fx.length){var fc={r:'#fde68a',f:'#67e8f9',p:'#c4b5fd',n:'#a1a1aa'};ah+='<div class="fl" style="margin-top:10px">Taking shape</div><div class="chl">'+fx.map(function(x){x=Array.isArray(x)?x:[];var k=str(x[0],2);return'<span style="color:'+(fc[k]||'#a1a1aa')+';border-color:'+(fc[k]||'#3f3f46')+'66">'+(k==='f'?'✦ ':k==='p'?'☯ ':k==='n'?'… ':'')+esc(str(x[1],40))+'</span>'}).join('')+'</div>'}
+    var it=st.item;
+    if(it){
+      var fr=+it.frac||0,ts=tierStyle(fr,!!it.shat);
+      ah+='<div class="reveal" style="background:'+ts.bg+';border-color:'+ts.b+'"><div class="t" style="color:'+ts.c+'">'+esc(str(it.tier,30).toUpperCase())+'</div><div class="n">'+esc(str(it.name,90))+'</div></div>';
+      var key=str(it.date,30)+str(it.name,90);
+      if(PL.itemSeen!==key){if(PL.itemSeen!=='')(function(){splash(str(it.tier,30),ts.c,'Awakened');sparks(.6+fr*1.4,ts.c);sfx('awaken',fr)})();if(PL.itemSeen!==''&&tvMode&&!it.shat&&CER.last!==key){CER.last=key;ceremony(it,st)}PL.itemSeen=key}
+    }else if(PL.itemSeen==='')PL.itemSeen='-';
+    document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
+    if(st&&st.city)ah+='<div class="hint" style="margin-top:8px">📍 The forge is in '+esc(str(st.city,40))+'</div>';
+    if(st&&Array.isArray(st.sp))ah+='<div class="hint" style="margin-top:8px">'+esc(str(st.sp[0],4))+' The Forge Spirit is '+esc(str(st.sp[1],12))+(st.storm?' · ⛈ an essence storm rages at this step':'')+'</div>';
+  }
+  if(st)ah+=betHtml(st,!!othersBench||!(Array.isArray(st.bench)&&sameName(str(st.bench[2],32),PL.name)));
+  a.innerHTML=ah;
+  var pdu=document.getElementById('pDuel'),dmS=dmPeer(),duh=duelHtml(dmS&&dmS.presence.st);if(pdu){pdu.style.display=duh?'':'none';if(pdu.dataset.h!==duh){pdu.dataset.h=duh;pdu.innerHTML=duh}}
+  var prn=document.getElementById('pRen'),rnh=renHtml()+styleHtml()+skillHtml()+achHtml()+cmHtml()+bookHtml();if(prn&&prn.dataset.h!==rnh){prn.dataset.h=rnh;prn.innerHTML=rnh}
+  var pst=document.getElementById('pStar'),sth=starHtml();if(pst.dataset.h!==sth&&!(pst.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){pst.dataset.h=sth;pst.innerHTML=sth}
+  var piv=document.getElementById('pInv'),ivh=invHtml();if(piv&&piv.dataset.h!==ivh&&!(piv.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){piv.dataset.h=ivh;piv.innerHTML=ivh}
+  var pbw=document.getElementById('pBrew'),bwh=brewHtml();if(pbw&&pbw.dataset.h!==bwh){pbw.dataset.h=bwh;pbw.innerHTML=bwh}
+  var dk=document.getElementById('pDuoC');if(dk){var dh=duoHtml(dmPeer());dk.style.display=dh?'block':'none';if(dk.dataset.h!==dh){dk.innerHTML=dh;dk.dataset.h=dh}}
+  var mko=document.getElementById('mktO');if(mko&&mko.classList.contains('vi')){var mb=document.getElementById('mktB'),nh=shopHtml()+mmHtml();if(mb.dataset.h!==nh){var sy=mb.scrollTop;mb.innerHTML=nh;mb.dataset.h=nh;mb.scrollTop=sy}}
+  var dmH=dmPeer(),psh=document.getElementById('pShop'),sh=handsHtml(dmH&&dmH.presence.st)+'<hr style="border:none;border-top:1px solid var(--line);margin:14px 0"><button class="b sm" style="width:auto;float:right;margin:0 0 6px 8px" onclick="openMkt()">⤢ Full-size market</button>'+shopHtml()+mmHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
+  var pi2=document.getElementById('pItems'),ih=itemsHtml();if(Object.keys(MYI).length)ih+=wishHtml();if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
+  document.getElementById('pFeed').innerHTML=feedRows(25);
+}
+
+
+document.addEventListener('keydown',function(e){
+  if(MG&&!MG.done&&(e.key===' '||e.key==='Enter')){mgKey(e);return}
+  if(e.key==='Escape'&&MG)mgStop();
+});
+// D&D Beyond link: this page runs inside the Grand Forge browser extension on a D&D Beyond character sheet. Rolls made on the sheet arrive here and can answer the forge's calls.
+var DDB=/[?&]ddb\b/.test(location.search);
+// A printed item card's QR code opens the page with ?item=<id>: once the item arrives, open it and scroll to it.
+(function(){var m=/[?&]item=([^&#]+)/.exec(location.search);if(!m)return;var id=decodeURIComponent(m[1]).slice(0,24),t0=Date.now();(function look(){if(typeof MYI!=='undefined'&&MYI[id]){PL.focusItem=id;try{plRender()}catch(e){}setTimeout(function(){var e=document.querySelector('details.myi[data-id="'+id+'"]');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'center'});e.style.outline='2px solid #fbbf24'}},300);return}if(Date.now()-t0<120000)setTimeout(look,1500);else try{toast('That item card is not one of yours, or join the table first',true)}catch(e){}})()})();
+PL.extNat=null;PL.ddb={last:null,used:{},name:'',auto:false};PL.ddb.auto=true;try{PL.ddb.auto=localStorage.getItem('grandforge.ddbauto')!=='0'}catch(e){}
+(function(){var o=showDice;showDice=function(sides,cb){if(PL.extNat){var n=num(PL.extNat.nat,1,sides);PL.extNat=null;cb(n);return}return o.apply(this,arguments)}})();
+function ddbWant(){var dm=dmPeer(),q=myReq(dm);if(!q||PL.answered[str(q.id,24)])return null;var k=str(q.kind,10);if(['check','awaken','harvest','exped','event'].indexOf(k)<0)return null;return{q:q,k:k,die:k==='event'?10:20,id:str(q.id,24)}}
+function ddbFresh(){var r=PL.ddb.last;if(!r||PL.ddb.used[r.id]||Date.now()-r.at>180000)return null;var w=ddbWant();if(!w||w.die!==r.die)return null;return{r:r,w:w}}
+function ddbUse(){var f=ddbFresh();if(!f)return;PL.ddb.used[f.r.id]=1;PL.extNat={nat:f.r.nat,mod:f.r.mod};plAnswer();PL.extNat=null;toast('🎲 Your D&D Beyond roll answers the forge: '+f.r.total)}
+function ddbSetNat(v){var r=PL.ddb.last;if(!r)return;var n=num(v,1,r.die);if(!n)return;r.nat=n;r.mod=r.total-n}
+function ddbAuto(on){PL.ddb.auto=!!on;try{localStorage.setItem('grandforge.ddbauto',on?'1':'0')}catch(e){}plRender()}
+function gotDdb(m){
+  if(m.gfddb==='charinfo'){gotChar(m);return}
+  if(m.gfddb==='char'){var nm=str(m.name,32);PL.ddb.name=nm;if(nm&&!PL.name){PL.name=nm;try{localStorage.setItem('grandforge.pname',nm)}catch(e){}var n=document.getElementById('pName');if(n)n.value=nm;plPresence()}plRender();return}
+  if(m.gfddb==='hitdmg'){try{ddbItemXp(m)}catch(x){}return}
+  if(m.gfddb==='step'){PL.ddb.step={t:str(m.t,200),at:Date.now()};var se=document.getElementById('ddbStep');if(se){se.textContent='⚒ '+PL.ddb.step.t;se.style.display=''}else plRender();return}
+  if(m.gfddb==='debugstate'){PL.ddb.dbg=!!m.on;plRender();return}
+  if(m.gfddb==='paid'){PL.ddb.paying=0;if(m.ok){plFeeMem({gp:num(m.gp,0,1e6),city:PL.ddb.payCity||'',at:Date.now()});plSend({kind:'feepaid',gp:num(m.gp,0,1e6),who:PL.name||''});toast('💰 Paid '+num(m.gp,0,1e6)+' gp from your D&D Beyond coins'+(str(m.left,60)?' · left: '+str(m.left,60):''))}else toast('Could not pay: '+str(m.err,160),true);plRender();return}
+  if(m.gfddb!=='roll')return;var die=num(m.die,2,100),nat=num(m.nat,0,100),mod=num(m.mod,-50,50),tot=num(m.total,-50,200);if(!die||!nat)return;
+  var r={id:rid(),die:die,nat:nat,mod:mod,total:tot,label:str(m.label,48)||('d'+die),at:Date.now(),unsure:!!m.unsure};PL.ddb.last=r;
+  var w=ddbWant(),hm=w&&w.k==='check'&&!PL.hammer[w.id]&&w.q.g;
+  if(PL.ddb.auto&&ddbFresh()&&!hm&&!r.unsure){ddbUse();return}
+  plSend({kind:'free',label:str(r.label+' · D&D Beyond',48),die:die,res:[nat],nat:nat,mod:mod,total:tot,mode:''});if(die===20)plFx(20,nat);
+}
+// A damage roll with a forged weapon on the sheet (not the attack roll) gives it experience: once per fight (10 minutes), like the DM's "+1 xp: used in a fight".
+
+
+// ---- Player auctions (run by the DM page, paid in forge coin) ----
+function aucList(st){return st&&Array.isArray(st.auc)?st.auc.filter(function(a){return Array.isArray(a)&&a.length>=7}).slice(0,8):[]}
+function aucHtml(st){var L=aucList(st);if(!L.length)return'';
+  return'<div class="inc" style="margin:0 0 10px"><b>🏛 Auctions</b> <small style="color:var(--muted)">· you have '+(WAL.coin||0)+' coin</small>'+L.map(function(a){var id=str(a[0],40),mine=sameName(a[2],PL.name),best=num(a[3],0,1e6),min=Math.max(num(a[6],1,1e6),best+1),lead=a[4]&&sameName(a[4],PL.name);
+    return'<div style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px"><b>'+esc(str(a[1],60))+'</b><br><small>'+esc(str(a[2],32))+' is selling · '+(best?'best bid <b>'+best+'</b> by '+esc(str(a[4],32)):'no bids yet, from '+min)+' · ends '+new Date(num(a[5],0,9e15)).toLocaleTimeString()+'</small>'+(mine?'<div class="hint" style="margin:2px 0 0">Your item.</div>':lead?'<div class="hint" style="margin:2px 0 0;color:#86efac">You lead.</div>':'<div class="row" style="gap:4px;margin-top:4px">'+[min,min+4,min+10].map(function(v){return'<button class="b sm" style="width:auto" '+((WAL.coin||0)>=v?'':'disabled')+' onclick="aucBid(\''+esc(id)+'\','+v+')">Bid '+v+'</button>'}).join('')+'</div>')+'</div>'}).join('')+'</div>'}
+function aucBid(id,v){if((WAL.coin||0)<v){toast('Not enough coin',true);return}plSend({kind:'auc',sku:'bid',item:id,gp:v,die:2,res:[],nat:0,mod:0,total:0});toast('🏛 Bid '+v+' coin sent');sfx('tick')}
+function aucRow(id){if(!/^[\w.:-]+$/.test(id)||!dmPeer())return'';var dm=dmPeer(),on=aucList(dm.presence.st).some(function(a){return str(a[0],40)===id});if(on)return'<div class="hint" style="margin:6px 0 0">🏛 Up for auction now.</div>';
+  return'<details style="margin-top:6px"><summary class="fl" style="cursor:pointer">🏛 Auction this item to the other players<b style="display:none">auc'+esc(id)+'</b></summary><div class="row" style="gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap"><span>Start at</span><input type="number" id="auM'+esc(id).replace(/[^\w]/g,'')+'" min="1" value="5" style="width:70px"><span>coin, for</span><select id="auT'+esc(id).replace(/[^\w]/g,'')+'"><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option></select><button class="b sm" style="width:auto" onclick="aucStart(\''+esc(id)+'\')">Start the auction</button></div><div class="hint">The highest bid when time runs out buys it; the coin comes to you and the item goes to them. A late bid adds 30 seconds.</div></details>'}
+function aucStart(id){var k=id.replace(/[^\w]/g,''),m=num((document.getElementById('auM'+k)||{}).value,1,100000)||1,t=num((document.getElementById('auT'+k)||{}).value,1,30)||5;plSend({kind:'auc',sku:'list',item:id,gp:m,sc:t,die:2,res:[],nat:0,mod:0,total:0});toast('🏛 Auction sent to the DM\'s forge')}
+// ---- TV music packs: generated on the TV, chosen by the DM ----
+var MUS={on:false,pack:'',iv:null,dr:[],hot:0};
+var MPACKS={forge:{r:110,s:[0,3,5,7,10],w:'triangle',d:55,t:1100},dungeon:{r:98,s:[0,1,5,7,8],w:'sine',d:49,t:1700},fey:{r:262,s:[0,2,4,7,9],w:'sine',d:131,t:650},infernal:{r:73.4,s:[0,1,4,6,7],w:'sawtooth',d:36.7,t:1300},sea:{r:147,s:[0,2,3,7,9],w:'triangle',d:73.5,t:1500},court:{r:196,s:[0,2,4,5,7,9,11],w:'triangle',d:98,t:900}};
+function musStop(){if(MUS.iv)clearInterval(MUS.iv);MUS.iv=null;MUS.dr.forEach(function(o){try{o.stop()}catch(e){}});MUS.dr=[];MUS.pack=''}
+function musStart(p){var a=ac(),P=MPACKS[p];if(!a||!P)return;musStop();MUS.pack=p;
+  [P.d,P.d*1.5].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;o.type=i?'sine':P.w;o.frequency.value=f;g.gain.value=i?.012:.02;o.connect(lp);lp.connect(g);g.connect(a.destination);o.start();MUS.dr.push(o)});
+  var step=0;MUS.iv=setInterval(function(){var t=a.currentTime,k=P.s[Math.floor(Math.random()*P.s.length)],oct=Math.random()<.3?2:1,f=P.r*Math.pow(2,k/12)*oct;tone(f,t,P.t/700,P.w,MUS.hot?.06:.035);if(MUS.hot&&step%2===0)tone(f*1.5,t+.12,P.t/900,'sine',.03);if(p==='forge'&&step%4===0)noise(t,.08,.05,2400);step++},P.t)}
+function musTick(st){var p=st&&MPACKS[st.mus]?st.mus:'';MUS.hot=st&&(st.kind==='awaken'||st.kind==='done')?1:0;musBtn();if(!MUS.on||!p){if(MUS.pack)musStop();return}if(MUS.pack!==p)musStart(p)}
+function musBtn(){var b=document.getElementById('musB');if(!b){b=document.createElement('button');b.id='musB';b.className='b sm';b.style.cssText='position:fixed;left:10px;bottom:10px;width:auto;z-index:50;opacity:.75';b.onclick=function(){MUS.on=!MUS.on;if(!MUS.on)musStop();else{ac();var dm=dmPeer();musTick(dm&&dm.presence.st)}musBtn()};document.body.appendChild(b)}b.textContent=MUS.on?'🎵 Music on':'🎵 Tap for music'}
+// ---- D&D Beyond character link: level, class and real modifiers for forge checks ----
+var SKAB={acrobatics:'dex','animal-handling':'wis',arcana:'int',athletics:'str',deception:'cha',history:'int',insight:'wis',intimidation:'cha',investigation:'int',medicine:'wis',nature:'int',perception:'wis',performance:'cha',persuasion:'cha',religion:'int','sleight-of-hand':'dex',stealth:'dex',survival:'wis'};
+try{PL.char=JSON.parse(localStorage.getItem('grandforge.pchar')||'null')}catch(e){PL.char=null}
+PL.charAuto=localStorage.getItem('grandforge.pcharauto')!=='off';
+function gotChar(m){
+  var ab={};['str','dex','con','int','wis','cha'].forEach(function(k){ab[k]=num(m.ab&&m.ab[k],1,30)||10});
+  var sk={};Object.keys(SKAB).forEach(function(k){var v=m.sk&&m.sk[k];if(v)sk[k]=v>=2?2:1});
+  var first=!PL.char,c={name:str(m.name,32),lvl:num(m.lvl,1,30),cls:str(m.cls,80),ab:ab,sk:sk,prof:num(m.prof,2,9),at:Date.now()};
+  var lvUp=PL.char&&PL.char.lvl!==c.lvl;PL.char=c;try{localStorage.setItem('grandforge.pchar',JSON.stringify(c))}catch(e){}
+  if(c.name&&!PL.name){PL.name=c.name;try{localStorage.setItem('grandforge.pname',c.name)}catch(e){}var n=document.getElementById('pName');if(n)n.value=c.name}
+  if(first)toast('🐉 Linked to '+c.name+' ('+c.cls+'): forge checks use your sheet');else if(lvUp)toast('🐉 '+c.name+' is now level '+c.lvl);
+  charShow();plPresence();
+}
+function charMod(abl,skill){var c=PL.char;if(!c)return null;var a=String(abl||'').slice(0,3).toLowerCase(),slug=String(skill||'').toLowerCase().trim().replace(/\s+/g,'-');if(SKAB[slug])a=SKAB[slug];var sc=c.ab[a];if(!sc)return null;var m=Math.floor((sc-10)/2),p=c.sk[slug]||0;return m+p*c.prof}
+function charAuto(q){
+  if(!PL.char||!PL.charAuto||!q||PL.charQ===q.id)return;var t=str(q.sk||q.label,60),mm=/\b(Str|Dex|Con|Int|Wis|Cha)\b\s*\(([^)]+)\)/i.exec(t);if(!mm)return;
+  var mod=charMod(mm[1],mm[2]);if(mod==null)return;PL.charQ=q.id;PL.mod=mod;var e=document.getElementById('pMod');if(e)e.value=mod;
+  PL.charLast=mm[2]+' '+(mod>=0?'+':'')+mod;charShow();
+}
+function charToggle(){PL.charAuto=!PL.charAuto;try{localStorage.setItem('grandforge.pcharauto',PL.charAuto?'on':'off')}catch(e){}charShow()}
+function charUnlink(){PL.char=null;try{localStorage.removeItem('grandforge.pchar')}catch(e){}charShow();plPresence()}
+function charShow(){var e=document.getElementById('charLine');if(!e)return;var c=PL.char;if(!c){e.style.display='none';return}e.style.display='';
+  e.innerHTML='🐉 <b>'+esc(c.name)+'</b> · '+esc(c.cls||'')+' · level '+c.lvl+' · Str '+c.ab.str+' Dex '+c.ab.dex+' Con '+c.ab.con+' Int '+c.ab.int+' Wis '+c.ab.wis+' Cha '+c.ab.cha+(PL.charLast&&PL.charAuto?' · <span style="color:#86efac">last check: '+esc(PL.charLast)+'</span>':'')+' <button class="b sm" style="width:auto;padding:2px 8px" onclick="charToggle()">'+(PL.charAuto?'Auto modifiers: on':'Auto modifiers: off')+'</button> <button class="b sm" style="width:auto;padding:2px 8px" onclick="charUnlink()">Unlink</button>'}
+setTimeout(charShow,500);
+if(typeof DDB!=='undefined'&&DDB){var charAsk=function(){try{parent.postMessage({gfddb:'charinfo?'},'*')}catch(e){}};setTimeout(charAsk,2500);setInterval(charAsk,120000)}
+function ddbLog(t){if(DDB)try{parent.postMessage({gfddb:'log',t:String(t).slice(0,220)},'*')}catch(e){}}
+function ddbKey(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function ddbItemXp(m){if(!/damage/i.test(String(m.rtype||'')))return;
+  var a=ddbKey(m.action||m.label).replace(/ damage$/,'');if(a.length<4)return;
+  var id=Object.keys(MYI).find(function(k){var n=ddbKey(MYI[k].name),s=ddbKey(String(MYI[k].name).split(',')[0]);return n===a||n.indexOf(a)===0&&a.length>=12||a.indexOf(s)===0&&s.length>=4});if(!id){ddbLog('attack roll "'+a.slice(0,60)+'" matches none of your '+Object.keys(MYI).length+' forge items');return}
+  PL.ddb.xpAt=PL.ddb.xpAt||{};try{PL.ddb.xpAt=JSON.parse(localStorage.getItem('grandforge.ddbxp')||'{}')||{}}catch(e){}
+  if(Date.now()-(PL.ddb.xpAt[id]||0)<5000)return;PL.ddb.xpAt[id]=Date.now();try{localStorage.setItem('grandforge.ddbxp',JSON.stringify(PL.ddb.xpAt))}catch(e){}
+  plSend({kind:'ixp',it:id,label:str(MYI[id].name.split(',')[0],40)});ddbLog('sent 1 xp for '+MYI[id].name.split(',')[0]+(NET.room?'':' (not at a table: join the forge table so the DM gets it)'));toast('⚔ '+MYI[id].name.split(',')[0]+': damage roll sent to the forge')}
+// Add a finished item to the D&D Beyond character as a custom item (done by the extension, on the sheet, as the player).
+PL.ddb.sep=false;try{PL.ddb.sep=localStorage.getItem('grandforge.ddbsep')==='1'}catch(e){}
+function ddbSepSet(on){PL.ddb.sep=!!on;try{localStorage.setItem('grandforge.ddbsep',on?'1':'0')}catch(e){}Object.keys(MYI).forEach(function(k){var it=MYI[k];if(it&&it.ddbHb&&ddbSig(it)!==it.ddbSig){it.ddbWant=1;it.ddbUpd=1;delete PL.ddb.tried[k]}});saveMyI();toast(on?'Limited-use damage becomes its own action on your sheet. Your items update by themselves.':'Limited-use damage rolls with the weapon again. Your items update by themselves.');plRender()}
+PL.ddb.adding={};PL.ddb.tried={};PL.ddb.nextAt=Date.now()+4000;PL.ddb.addAuto=true;try{PL.ddb.addAuto=localStorage.getItem('grandforge.ddbautoadd')!=='0'}catch(e){}
+// New items from the forge go onto the open D&D Beyond sheet by themselves, one at a time (the sheet reloads after each).
+function ddbAutoAdd(){if(!DDB||!PL.ddb.addAuto||!PL.ddb.name||Date.now()<PL.ddb.nextAt||Object.keys(PL.ddb.adding).length)return;
+  if(PL.name&&!sameName(PL.name,PL.ddb.name))return;
+  var id=Object.keys(MYI).find(function(k){var it=MYI[k];return it&&it.ddbWant&&(!it.ddbHb||it.ddbUpd)&&!PL.ddb.tried[k]});if(!id)return;
+  PL.ddb.tried[id]=1;PL.ddb.nextAt=Date.now()+8000;toast(MYI[id].ddbUpd?MYI[id].name.split(',')[0]+' changed at the forge: updating it on your sheet':'New item from the forge: adding it to your sheet');plDdbHomebrew(id)}
+function ddbSig(it){try{var q=ddbSpec(it);return JSON.stringify([q.name,q.rarity,q.att,q.kind,q.base,q.charges,q.mods,q.acts])}catch(e){return ''}}
+function ddbAutoAddSet(on){PL.ddb.addAuto=!!on;try{localStorage.setItem('grandforge.ddbautoadd',on?'1':'0')}catch(e){}if(on)setTimeout(ddbAutoAdd,300);plRender()}
+if(typeof DDB!=='undefined'&&DDB)setInterval(ddbAutoAdd,3000);
+function plDdbAdd(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;
+  try{parent.postMessage({gfddb:'additem',id:String(id),name:str(it.nick||it.name,60),description:str(itemText(it),6000),notes:'Grand Forge · '+str(it.tier,20)+' '+str(it.forge,20)},'*')}catch(e){delete PL.ddb.adding[id];toast('Could not reach the extension',true);return}
+  toast('Adding '+(it.nick||it.name).split(',')[0]+' to D&D Beyond…');plRender();setTimeout(function(){if(PL.ddb.adding[id]){delete PL.ddb.adding[id];toast('D&D Beyond did not answer. Reload the sheet and try again.',true);plRender()}},20000)}
+// What a forged item becomes on D&D Beyond, for all four forges: base weapon or armor (or wand, rod, staff, ring, wondrous item),
+// rarity, attunement, charges, and modifiers (magic bonus, extra damage dice, AC, spell attack and save DC).
+// Powers as D&D Beyond pieces: always-on effects become modifiers (speed, AC, darkvision, advantage, resistance...),
+// and anything with uses, an action or its own dice becomes an action the player can use and roll from the sheet.
+var DDB_SKILLS=['Acrobatics','Animal Handling','Arcana','Athletics','Deception','History','Insight','Intimidation','Investigation','Medicine','Nature','Perception','Performance','Persuasion','Religion','Sleight of Hand','Stealth','Survival'];
+var DDB_DT=['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'];
+var DDB_DTS={lgt:'lightning',thu:'thunder',nec:'necrotic',rad:'radiant',psy:'psychic',frc:'force',pois:'poison'};
+function ddbEffects(it,kind,wdt,base){var lines=[],mods=[],acts=[],have=base||[];
+  (it.pw||[]).forEach(function(p){lines.push([p[0],p[1],!!p[2]])});(it.gr||[]).forEach(function(g,k){var m=/^([^.:]{2,40})[.:]\s*(.*)$/.exec(g);lines.push(m?[m[1],m[2],false]:['Level '+(k+2),g,false])});
+  (it.ech||[]).forEach(function(e){if(e[3])lines.push([e[0],e[1],false])});
+  lines.forEach(function(L){var nm=String(L[0]||'').slice(0,60),tx=String(L[1]||''),t=tx.toLowerCase(),used=false;
+    var uses=/(\d+)\s*\/\s*(short rest|long rest|day|dawn|turn|round|t\b|d\b|sr\b|lr\b)/i.exec(tx),act=/\b(bonus action|reaction|as an action|use an action|for 1 minute|for 10 minutes|until|cast)\b/i.test(tx);
+    var cond=/\b(once per turn|first hit|first attack|when you|while|at night|in dim light|if you|against|on a crit|critical)\b/i;
+    var clauses=tx.split(/,\s*and\s+|;\s*|\.\s+|,\s+(?=[a-z]+ (?:advantage|resistance|\+))/i);
+    var restr=function(hit){var c=clauses.find(function(x){return hit&&x.indexOf(hit.slice(0,22))>=0})||'';var m=/\b((?:in|while|at|when|against|if|that rely)\b[^.;,]{3,80})/i.exec(c);return m?m[1]:''};
+    if(!uses&&!act){
+      var ac=/([+-]\d+)\s*(?:to\s*)?ac\b/i.exec(tx);if(ac&&kind!=='armor'){mods.push({type:'Bonus',sub:['Armor Class'],fixed:+ac[1]});used=true}
+      var sp=/([+-]?\d+)\s*f(?:ee)?t\.?\s*(?:walking\s*)?speed/i.exec(tx)||/(?:walking\s*)?speed\s*(?:increases\s*by\s*|\+)\s*(\d+)/i.exec(tx);if(sp&&!/fly|swim|climb/i.test(t.slice(Math.max(0,sp.index-12),sp.index+30))){mods.push({type:'Bonus',sub:['Speed (Walking)','Speed','Walking Speed'],fixed:Math.abs(+sp[1])*(/-/.test(sp[1])||L[2]&&/reduc|lose|-/.test(t)?-1:1),restr:restr(sp[0])});used=true}
+      var dv=/darkvision\s*(?:out to\s*)?(\d+)/i.exec(tx);if(dv){mods.push({type:['Set Base','Sense'],sub:['Darkvision'],fixed:+dv[1]});used=true}
+      var fl=/(?:flying speed(?: of)?|fly(?:ing)?)\s*(\d+)\s*f/i.exec(tx);if(fl&&!cond.test(tx)){mods.push({type:['Set','Bonus','Set Base'],sub:['Innate Speed (Flying)','Flying Speed','Speed (Flying)','Flying'],fixed:+fl[1],move:4});used=true}
+      var sw=/swim(?:ming)? speed(?: of)?\s*(\d+)/i.exec(tx);if(sw){mods.push({type:['Set','Bonus','Set Base'],sub:['Innate Speed (Swimming)','Swimming Speed','Speed (Swimming)','Swimming'],fixed:+sw[1],move:5});used=true}
+      var re=/advantage on ([^.;]+)/ig,m;while((m=re.exec(tx))){var what=m[1],r=restr(m[0]);var sk=DDB_SKILLS.filter(function(k){return new RegExp('\\b'+k+'\\b','i').test(what)});
+        if(sk.length)sk.forEach(function(k){mods.push({type:'Advantage',sub:[k],restr:r,adv:1})});else{var sv=/(strength|dexterity|constitution|intelligence|wisdom|charisma)\s*sav/i.exec(what);if(sv)mods.push({type:'Advantage',sub:[sv[1][0].toUpperCase()+sv[1].slice(1)+' Saving Throws',sv[1][0].toUpperCase()+sv[1].slice(1)+' Saving Throw'],restr:r,adv:1});else if(/saving throws?/i.test(what))mods.push({type:'Advantage',sub:['Saving Throws'],restr:r,adv:1});else if(/initiative/i.test(what))mods.push({type:'Advantage',sub:['Initiative'],restr:r,adv:1})}used=true}
+      var rs=/resistan(?:ce|t) to ([a-z ,]+?) damage/ig;while((m=rs.exec(tx))){DDB_DT.filter(function(d){return m[1].indexOf(d)>=0}).forEach(function(d){mods.push({type:'Resistance',sub:[d[0].toUpperCase()+d.slice(1)]})});used=true}
+    }
+    var dice=/([+]?\d*d\d+)(?:\s+([a-z]+))?/i.exec(tx);
+    var dup=dice&&!uses&&!act&&have.concat(mods).some(function(x){return x.type==='Damage'&&x.dice===dice[1].replace('+','')});
+    var dt='';if(dice&&dice[2]){var w=dice[2].toLowerCase();dt=DDB_DT.indexOf(w)>=0?w:DDB_DTS[w.slice(0,4)]||DDB_DTS[w.slice(0,3)]||''}
+    if(dice&&!dt&&kind==='weapon')dt=wdt||'';
+    var dd=dice?dice[1].replace('+','').replace(/^d/,'1d'):'';
+    // A weapon power that adds damage on a hit rolls with the weapon's own damage on D&D Beyond (as a Damage modifier),
+    // even if it has uses: the action then only tracks the uses. Area blasts, saves and healing stay as their own rolls.
+    var limited=uses||/\b(once per turn|once per round|once per (?:short |long )?rest|once per day)\b/i.test(tx);
+    var onHit=kind==='weapon'&&dice&&dt&&!L[2]&&!(limited&&PL.ddb&&PL.ddb.sep)&&!/\b(each creature|creatures within|saving throw|\bsave\b|cone|line of|radius|burst|explod|heal|regain|temporary hit points|ally|allies)\b/i.test(tx)&&(/\b(hit|hits|strike|strikes|attack|attacks|damage)\b/i.test(tx)||/^\+/.test(dice[1]));
+    if(onHit){var sub=dt[0].toUpperCase()+dt.slice(1);if(!have.concat(mods).some(function(x){return x.type==='Damage'&&x.dice===dd&&[].concat(x.sub).join().toLowerCase().indexOf(dt)>=0}))mods.push({type:'Damage',sub:[sub],dice:dd,from:nm})}
+    if(uses||act||(dice&&!dup&&!onHit)){
+      acts.push({name:nm,desc:tx.slice(0,900)+(onHit?' (Its '+dd+' '+dt+' is already added to the weapon\'s damage roll.)':''),dice:onHit?'':dd,dt:onHit?'':dt,uses:uses?+uses[1]:0,reset:uses?(/short|sr/i.test(uses[2])?'short':/turn|round|^t$/i.test(uses[2])?'turn':'long'):'',bad:L[2]})}
+  });
+  return{mods:mods.slice(0,20),acts:acts.slice(0,12)}}
+function ddbSpec(it){var sb=it.sb||[],L0=String(sb[0]||''),F=String(it.forge||'').toLowerCase(),mods=[],kind='item',base='',dt='';
+  var RAR={common:'Common',uncommon:'Uncommon',rare:'Rare','very-rare':'Very Rare',legendary:'Legendary',artifact:'Artifact'};
+  var n=function(re,t){var m=re.exec(t||'');return m?+m[1]:0};
+  var dice=function(t){var out=[],re=/(\d+d\d+)\s+([a-z]+)/gi,m;t=String(t||'').replace(/^.*?:/,'');while((m=re.exec(t))&&out.length<6)out.push({type:'Damage',sub:m[2],dice:m[1]});return out};
+  var isArc=/^arcane focus/i.test(L0)||/arcane|focus/.test(F);
+  if(!isArc&&/armor|shield/i.test(L0+' '+F)&&!/weapon/i.test(L0)){kind='armor';base=L0.replace(/\s*\(.*$/,'').replace(/\s+Armor$/i,'');var ac=String(sb[1]||''),tot=n(/\+(\d+)\s*magic/i,ac)+n(/\+(\d+)\s*from its powers/i,ac);if(/^AC \+/.test(ac)&&!/magic/.test(ac))tot=0;if(tot)mods.push({type:'Bonus',sub:'Armor Class',fixed:tot})}
+  else if(!isArc&&/weapon/i.test(L0)){kind='weapon';base=L0.replace(/\s*\(.*$/,'');var X=n(/Attack:\s*\+(\d+)/i,sb[1]),dm=/Damage:\s*\d+d\d+\s*(?:\+\s*(\d+))?\s*([a-z]+)/i.exec(sb[2]||''),Y=dm&&dm[1]?+dm[1]:0;dt=dm?dm[2]:'';var m0=Math.min(X,Y);
+    if(m0)mods.push({type:'Bonus',sub:'Magic',fixed:m0});if(Y>m0&&dt)mods.push({type:'Damage',sub:dt,fixed:Y-m0});if(X>m0)mods.push({type:'Bonus',sub:(/ranged/i.test(L0)?'Ranged':'Melee')+' Weapon Attacks',fixed:X-m0});mods=mods.concat(dice(sb[3]))}
+  else{kind='item';var nm=(it.name+' '+(it.nick||'')).toLowerCase();base=/\bwand\b/.test(nm)?'Wand':/\brod\b/.test(nm)?'Rod':/\bstaff\b/.test(nm)?'Staff':/\bring\b/.test(nm)?'Ring':'Wondrous Item';var sp=n(/\+(\d+)\s*to spell attack/i,L0);if(sp){mods.push({type:'Bonus',sub:'Spell Attacks',fixed:sp});mods.push({type:'Bonus',sub:'Spell Save DC',fixed:sp})}mods=mods.concat(dice(sb[1]))}
+  var E=ddbEffects(it,kind,dt,mods);mods=mods.concat(E.mods);
+  var C=typeof chargesOf==='function'?chargesOf(it):[],ch=null;if(C.length){ch={n:Math.min(20,C.reduce(function(a,c){return Math.max(a,c.max)},0)),reset:C[0].rest==='short'?'short':'long'}}
+  var html=itemText(it).split('\n').filter(function(l){return l.trim()}).map(function(l){return'<p>'+esc(l)+'</p>'}).join('');
+  return{name:str(it.nick||it.name,60),rarity:RAR[it.rar]||'Unknown Rarity',att:!!it.att,kind:kind,base:base,charges:ch,mods:mods.slice(0,20),acts:E.acts,html:html.slice(0,8000),notes:'Grand Forge · '+str(it.tier,20)+' '+str(it.forge,20)}}
+// the item's forge drawing as a square PNG, for the D&D Beyond item's picture
+function ddbImg(it){return new Promise(function(ok){try{var d=document.createElement('div');d.innerHTML=itArt(it,'400px');var sv=d.querySelector('svg');if(!sv)return ok('');sv.setAttribute('width','400');sv.setAttribute('height','480');sv.removeAttribute('style');
+  var im=new Image(),done=false,to=setTimeout(function(){if(!done){done=true;ok('')}},4000);im.onload=function(){if(done)return;done=true;clearTimeout(to);try{var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d'),g=x.createRadialGradient(256,240,40,256,256,360);g.addColorStop(0,'#2a2230');g.addColorStop(1,'#0b0a0f');x.fillStyle=g;x.fillRect(0,0,512,512);x.drawImage(im,256-200*.98,24,400*.98,480*.98);var j=document.createElement('canvas');j.width=j.height=300;j.getContext('2d').drawImage(c,0,0,300,300);ddbImg.jpg=j.toDataURL('image/jpeg',.86);ok(c.toDataURL('image/png'))}catch(e){ok('')}};im.onerror=function(){if(!done){done=true;clearTimeout(to);ok('')}};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sv))}catch(e){ok('')}})}
+function plDdbHomebrew(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;var q=ddbSpec(it);q.id=String(id);var oe=/magic-items\/(\d+)/.exec(it.ddbHb||'');if(oe)q.replace=oe[1];
+  ddbImg.jpg='';ddbImg(it).then(function(img){if(img&&img.length<3e6)q.img=img;if(img&&ddbImg.jpg)q.imgJ=ddbImg.jpg;try{parent.postMessage({gfddb:'homebrew',q:q},'*')}catch(e){delete PL.ddb.adding[id];toast('Could not reach the extension',true);plRender()}});
+  toast('Making '+q.name.split(',')[0]+' on D&D Beyond… (about 10 seconds)');plRender();setTimeout(function(){if(PL.ddb.adding[id]){delete PL.ddb.adding[id];toast('D&D Beyond did not answer. Reload the sheet and try again.',true);plRender()}},60000)}
+function gotDdbAdded(m){var id=str(m.id,40);if(!PL.ddb.adding[id])return;delete PL.ddb.adding[id];var it=MYI[id];
+  var W=Array.isArray(m.warn)?m.warn.slice(0,4).map(function(w){return str(w,80)}):[];
+  if(m.ok){PL.ddb.nextAt=Date.now()+8000;if(it){it.ddbAt=Date.now();delete it.ddbWant;delete it.ddbUpd;if(m.hb){it.ddbHb=str(m.edit,160);it.ddbSig=ddbSig(it);try{plSend({kind:'ddbsync',it:id,label:str(it.name.split(',')[0],40)})}catch(x){}}saveMyI()}toast((m.hb?'✨ Made it a D&D Beyond magic item and added it to your inventory. Equip it (and attune it if it needs it) and its powers appear on the Actions tab by themselves.':'➕ Added to your D&D Beyond inventory.')+' Reload the sheet if it does not show yet.'+(W.length?' Note: '+W.join('; '):''));sfx('chime')}else toast('D&D Beyond refused it: '+str(m.err,120)+(W.length?' ('+W.join('; ')+')':''),true);plRender()}
+if(DDB){addEventListener('message',function(e){if(e.source!==parent)return;var m=e.data;if(m&&m.gfddb==='added')try{gotDdbAdded(m)}catch(x){}else if(m&&m.gfddb)try{gotDdb(m)}catch(x){}});document.documentElement.classList.add('ddb');setTimeout(function(){try{parent.postMessage({gfddb:'ready'},'*')}catch(e){}ddbLog('forge page ready (build 2026-12-19 fees4) · '+Object.keys(MYI).length+' items · '+(NET.room?'at a table':'not at a table'))},300)}
+(function(){var o=plRender;plRender=function(){var x=o.apply(this,arguments);if(!DDB)return x;try{var c=document.getElementById('pCall');if(!c)return x;if(document.activeElement&&document.activeElement.id==='ddbNat')return x;var old=document.getElementById('ddbBar');if(old)old.remove();var f=ddbFresh(),b=document.createElement('div');b.id='ddbBar';b.style.cssText='border:1px solid #b91c1c;background:rgba(185,28,28,.12);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.85rem';
+  b.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#fca5a5">🐉 D&amp;D Beyond</b><span style="color:#cbd5e1">'+(PL.ddb.name?esc(PL.ddb.name)+' · ':'')+'roll on your sheet to answer the forge</span><label style="margin-left:auto;display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="checkbox" '+(PL.ddb.auto?'checked ':'')+'onchange="ddbAuto(this.checked)"> Use my rolls automatically</label><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="checkbox" '+(PL.ddb.addAuto?'checked ':'')+'onchange="ddbAutoAddSet(this.checked)"> Add forged items to this sheet</label></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:.8rem;color:#94a3b8"><label style="display:flex;gap:4px;align-items:center" title="Damage that works once per turn or a few times per rest becomes its own action you roll when you use it, instead of rolling with every weapon hit"><input type="checkbox" '+(PL.ddb.sep?'checked ':'')+'onchange="ddbSepSet(this.checked)"> Limited-use damage as its own action</label><a href="#" style="margin-left:auto;color:#94a3b8" onclick="parent.postMessage({gfddb:\'report\'},\'*\');return false">🐞 Report a problem</a>'+(PL.ddb.dbg?'<a href="#" style="color:#94a3b8" onclick="parent.postMessage({gfddb:\'debug\',on:false},\'*\');return false">hide report buttons</a>':'')+'</div><div id="ddbStep" style="margin-top:4px;color:#fcd34d;font-size:.8rem;'+(PL.ddb.step&&Date.now()-PL.ddb.step.at<90000?'':'display:none')+'">⚒ '+(PL.ddb.step?esc(PL.ddb.step.t):'')+'</div>'+(f?'<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🎲 <b>'+esc(f.r.label)+'</b>: '+f.r.total+'</span><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1">natural d'+f.r.die+' <input id="ddbNat" type="number" min="1" max="'+f.r.die+'" value="'+f.r.nat+'" oninput="ddbSetNat(this.value)" style="width:54px;'+(f.r.unsure?'border:2px solid #f59e0b':'')+'"></label><span style="color:#94a3b8">'+(f.r.mod>=0?'+':'')+f.r.mod+'</span><button class="b gd sm" onclick="ddbUse()">Use this roll for the forge</button></div>'+(f.r.unsure?'<div style="color:#fbbf24;font-size:.78rem;margin-top:4px">Check the natural die: the bonus on your sheet did not add up for this roll.</div>':''):'');
+  c.insertBefore(b,c.firstChild);var lk=!!dmPeer();if(lk!==PL.ddb.lk){PL.ddb.lk=lk;parent.postMessage({gfddb:'linked',on:lk},'*')}}catch(e){}return x}})();
+// DM PC: this page is running inside the DM's forge as a stand-in test player. It talks to the forge through the window, not the network.
+var DMPC=/[?&]dmpc\b/.test(location.search);
+function dmpcInit(){var H={},pc=null;
+  var room={presence:function(p){try{parent.postMessage({gfpc:'pres',p:JSON.parse(JSON.stringify(p))},'*')}catch(e){}return Promise.resolve()},emit:function(){return Promise.resolve()},on:function(ev,fn){H[ev]=fn},onConnection:function(fn){setTimeout(function(){fn(true)},0)},onPeers:function(fn){pc=fn},leave:function(){}};
+  addEventListener('message',function(e){if(e.source!==parent)return;var m=e.data;if(!m||!m.gfdm)return;if(m.gfdm==='pres'&&pc)pc({peers:[{peer:'dm',host:true,presence:m.p,updatedAt:Date.now()}]});else if(m.gfdm==='emit'&&H[m.ev])H[m.ev]({data:m.d})});
+  NET.room=room;NET.on=true;wireRoom(room);try{parent.postMessage({gfpc:'hello'},'*')}catch(e){}}
+if(DMPC){netInit=dmpcInit;if(!PL.name){PL.name='DM PC';try{localStorage.setItem('grandforge.pname',PL.name)}catch(e){}}document.documentElement.classList.add('dmpc')}
+fxSize();plInit();netInit();
+
+// ---- Keep what people type: panels redraw often; text typed into a field is
+// remembered (by the field's id) and put back after any redraw, with the cursor.
+(function(){
+  var DRAFT={},pend=null;window.forgetDraft=function(k){delete DRAFT[k]};
+  function key(el){return el&&el.id&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&el.type!=='password'&&el.type!=='checkbox'&&el.type!=='radio'&&el.type!=='file'?el.id:null}
+  document.addEventListener('input',function(e){var k=key(e.target);if(k)DRAFT[k]=e.target.value},true);
+  document.addEventListener('change',function(e){var k=key(e.target);if(k)DRAFT[k]=e.target.value},true);
+  // A button press in a panel means its fields were used (posted, sent...): forget them.
+  function used(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var box=b.closest('.mb,.pcard,.cd,.mo')||b.closest('.row,.callrow')||b.parentNode;if(!box)return;box.querySelectorAll('input[id],textarea[id],select[id]').forEach(function(el){delete DRAFT[el.id]})}
+  document.addEventListener('pointerdown',used,true);document.addEventListener('click',used,true);
+  document.addEventListener('focusout',function(e){var el=e.target,k=key(el);if(!k)return;var pos=null;try{pos=el.selectionStart}catch(x){}setTimeout(function(){if(!el.isConnected)pend={k:k,pos:pos};else if(pend&&pend.k===k)pend=null},0)},true);
+  var LAST=null;document.addEventListener('focusin',function(e){if(pend&&e.target.id!==pend.k)pend=null;var k=key(e.target);LAST=k?{el:e.target,k:k}:null},true);
+  document.addEventListener('keyup',function(e){if(LAST&&e.target===LAST.el){try{LAST.pos=e.target.selectionStart}catch(x){}}},true);
+  new MutationObserver(function(ms){var added=false;ms.forEach(function(m){if(m.addedNodes.length)added=true});if(!added)return;
+    Object.keys(DRAFT).forEach(function(k){var el=document.getElementById(k);if(el&&el!==document.activeElement&&el.value!==DRAFT[k]){if(el.tagName==='SELECT'&&!Array.prototype.some.call(el.options,function(o){return o.value===DRAFT[k]}))return;el.value=DRAFT[k]}});
+    if(LAST&&!LAST.el.isConnected&&(document.activeElement===document.body||!document.activeElement)){var ne=document.getElementById(LAST.k);if(ne){var lp=LAST.pos;LAST.el=ne;try{ne.focus({preventScroll:true});var q=lp!=null?lp:ne.value.length;if(ne.setSelectionRange)ne.setSelectionRange(q,q)}catch(x){}pend=null}}
+    if(pend){var el=document.getElementById(pend.k);if(el&&(document.activeElement===document.body||!document.activeElement)){var p=pend;pend=null;try{el.focus({preventScroll:true});if(p.pos!=null&&el.setSelectionRange)el.setSelectionRange(p.pos,p.pos)}catch(x){}}}
+  }).observe(document.body,{childList:true,subtree:true});
+})();
+
+dispApply();setTimeout(function(){if(!/[?&]tv\b/.test(location.search))tourStart(false)},2200);
+
+// ---- The players' map: where the forge is, the party's trail and the pins the DM shares ----
+var MAPD={"c":[["sharn","Sharn","🏙","Breland"],["wroat","Wroat","👑","Breland"],["newcyre","New Cyre","🕯","Breland"],["fairhaven","Fairhaven","📚","Aundair"],["passage","Passage","🌬","Aundair"],["flamekeep","Flamekeep","🔥","Thrane"],["thaliost","Thaliost","⚔","Thrane"],["thronehold","Thronehold","📜","Thrane"],["korth","Korth","🛡","Karrnath"],["atur","Atur","🦇","Karrnath"],["rekkenmark","Rekkenmark","🎖","Karrnath"],["regalport","Regalport","⚓","Lhazaar"],["korranberg","Korranberg","🔍","Zilargo"],["trolanport","Trolanport","🧪","Zilargo"],["rhukaandraal","Rhukaan Draal","🪓","Darguun"],["taervalaestas","Taer Valaestas","🐎","Valenar"],["gatherhold","Gatherhold","🦖","Talenta Plains"],["newthrone","Newthrone","🌴","Q'barra"],["greatcrag","The Great Crag","🗿","Droaam"],["zarashak","Zarash'ak","🌿","Shadow Marches"],["greenheart","Greenheart","🌳","Eldeen Reaches"],["metrol","The Mournland","☠","Mournland"],["stormhome","Stormhome","🌀","Aundair"],["arcanix","Arcanix","🔮","Aundair"],["varna","Varna","🌾","Eldeen Reaches"],["starilaskur","Starilaskur","🚂","Breland"],["sterngate","Sterngate","🏰","Breland"],["xandrar","Xandrar","⛪","Breland"],["hatheril","Hatheril","⚓","Breland"],["kennrun","Kennrun","🐄","Breland"],["galethspyre","Galethspyre","🗼","Breland"],["sigilstar","Sigilstar","✴","Thrane"],["aruldusk","Aruldusk","🕯","Thrane"],["vathirond","Vathirond","🌫","Thrane"],["karrlakton","Karrlakton","🏭","Karrnath"],["vulyar","Vulyar","💀","Karrnath"],["korundagate","Korunda Gate","🏦","Mror Holds"],["zolanberg","Zolanberg","🔭","Zilargo"],["graywall","Graywall","🗿","Droaam"],["portkrez","Port Krez","🛶","Lhazaar"],["making","Making","⚙","Mournland"],["vedykar","Vedykar","⚔","Karrnath"],["eston","Eston","🌫","Mournland"],["ardev","Ardev","🌾","Aundair"],["vralkek","Vralkek","⚓","Droaam"],["askelios","Askelios","🌸","Aundair"],["merylsward","Merylsward","🏘","Aundair"],["cree","Cree","🏘","Eldeen Reaches"],["delethorn","Delethorn","🏘","Eldeen Reaches"],["niern","Niern","🏘","Eldeen Reaches"],["lathleer","Lathleer","🏘","Aundair"],["ghalt","Ghalt","🏘","Aundair"],["athandra","Athandra","🏘","Thrane"],["traelyn","Traelyn","🏘","Thrane"],["danthaven","Danthaven","🏘","Thrane"],["sharavacion","Sharavacion","🏘","Thrane"],["tellyn","Tellyn","🏘","Thrane"],["marketplace","Marketplace","🏘","Breland"],["cragwar","Cragwar","🏘","Breland"],["olath","Olath","🏘","Thrane"],["erlaskar","Erlaskar","🏘","Breland"],["sylbaran","Sylbaran","🏘","Breland"],["siyar","Siyar","🏘","Thrane"],["dragonroost","Dragonroost","🏘","Zilargo"],["tzanthus","Tzanthus","🏘","Zilargo"],["oskilor","Oskilor","🏘","Zilargo"],["pylaspyrial","Pylas Pyrial","🏘","Zilargo"],["thurimbar","Thurimbar","🏘","Zilargo"],["shaejoridal","Shae Joridal","🏘","Darguun"],["wyvernskull","Wyvernskull","🏘","Darguun"],["shaeloralyndar","Shae Loralyndar","🏘","Eldeen Reaches"],["yrlag","Yrlag","🏘","Shadow Marches"],["patrahkn","Patrahk'n","🏘","Shadow Marches"],["valsharak","Valshar'ak","🏘","Shadow Marches"],["urthhold","Urthhold","🏘","Shadow Marches"],["moonwatch","Moonwatch","🏘","Breland"],["lakeside","Lakeside","🏘","Karrnath"],["irontown","Irontown","🏘","Karrnath"],["teryk","Teryk","🏘","Karrnath"],["taershantara","Taer Shantara","🏘","Valenar"],["korinath","Korinath","🏘","Valenar"],["jalpaeridor","Jal Paeridor","🏘","Valenar"],["pylasmaradal","Pylas Maradal","🏘","Valenar"],["rheklor","Rheklor","🏘","Darguun"],["skairn","Skairn","🏘","Mror Holds"],["portverge","Port Verge","🏘","Lhazaar"],["tantamar","Tantamar","🏘","Mror Holds"],["frostmantle","Frostmantle","🏘","Mror Holds"],["cliffscrape","Cliffscrape","🏘","Lhazaar"],["karhashan","Ka'rhashan","🏘","Q'barra"],["adderport","Adderport","🏘","Q'barra"]],"p":{"fairhaven":[0.421,0.4664],"passage":[0.3703,0.5308],"arcanix":[0.3562,0.5708],"stormhome":[0.4963,0.3333],"ardev":[0.266,0.7225],"varna":[0.3549,0.4963],"flamekeep":[0.4912,0.5031],"thaliost":[0.504,0.4533],"thronehold":[0.5069,0.4896],"sigilstar":[0.4669,0.5769],"aruldusk":[0.4964,0.5918],"vathirond":[0.5133,0.6536],"wroat":[0.298,0.789],"sharn":[0.245,0.8781],"newcyre":[0.4667,0.7387],"starilaskur":[0.458,0.7078],"hatheril":[0.4075,0.6908],"sterngate":[0.4318,0.7856],"xandrar":[0.299,0.5963],"kennrun":[0.5069,0.7289],"galethspyre":[0.2734,0.7712],"korranberg":[0.4339,0.9311],"trolanport":[0.3483,0.9028],"zolanberg":[0.4318,0.8591],"rhukaandraal":[0.4708,0.8223],"metrol":[0.5969,0.6376],"making":[0.56,0.7394],"eston":[0.5102,0.5816],"korth":[0.5427,0.4744],"atur":[0.5799,0.4591],"rekkenmark":[0.5148,0.4533],"karrlakton":[0.5745,0.5303],"vulyar":[0.6399,0.5485],"vedykar":[0.6074,0.506],"korundagate":[0.7158,0.3816],"regalport":[0.9426,0.3436],"portkrez":[0.9675,0.6123],"gatherhold":[0.6225,0.659],"taervalaestas":[0.6666,0.8226],"newthrone":[0.7568,0.7186],"greatcrag":[0.187,0.6309],"graywall":[0.228,0.669],"vralkek":[0.1591,0.7247],"zarashak":[0.0857,0.6251],"greenheart":[0.2426,0.5061],"askelios":[0.441,0.426],"merylsward":[0.3625,0.3726],"cree":[0.3139,0.5035],"delethorn":[0.2908,0.521],"niern":[0.2723,0.5228],"lathleer":[0.4266,0.5028],"ghalt":[0.3985,0.5515],"athandra":[0.4541,0.5304],"traelyn":[0.4805,0.5333],"danthaven":[0.4594,0.494],"sharavacion":[0.4728,0.5616],"tellyn":[0.4413,0.5806],"marketplace":[0.4072,0.6122],"cragwar":[0.3849,0.633],"olath":[0.5074,0.5478],"erlaskar":[0.2895,0.6035],"sylbaran":[0.248,0.6297],"siyar":[0.4533,0.6675],"dragonroost":[0.4049,0.8235],"tzanthus":[0.3488,0.8777],"oskilor":[0.3706,0.8758],"pylaspyrial":[0.3721,0.9024],"thurimbar":[0.4078,0.9064],"shaejoridal":[0.4908,0.8761],"wyvernskull":[0.4831,0.9176],"shaeloralyndar":[0.1585,0.4764],"yrlag":[0.127,0.5011],"patrahkn":[0.1288,0.6127],"valsharak":[0.0724,0.6222],"urthhold":[0.0863,0.6662],"moonwatch":[0.2201,0.8475],"lakeside":[0.6942,0.4459],"irontown":[0.7099,0.4663],"teryk":[0.6376,0.4736],"taershantara":[0.6912,0.7502],"korinath":[0.7,0.7717],"jalpaeridor":[0.6607,0.8364],"pylasmaradal":[0.6385,0.8779],"rheklor":[0.5162,0.8554],"skairn":[0.8003,0.2859],"portverge":[0.8677,0.271],"tantamar":[0.835,0.4084],"frostmantle":[0.7896,0.5059],"cliffscrape":[0.8486,0.5549],"karhashan":[0.7812,0.6669],"adderport":[0.7604,0.74]},"r":[["askelios","fairhaven","rail"],["askelios","stormhome","road"],["vedykar","korth","road"],["eston","making","road"],["eston","metrol","road"],["ardev","fairhaven","road"],["ardev","sigilstar","road"],["vralkek","greatcrag","road"],["vralkek","zarashak","sea"],["sharn","wroat","rail"],["wroat","newcyre","road"],["wroat","passage","rail"],["passage","fairhaven","rail"],["wroat","thronehold","rail"],["thronehold","flamekeep","rail"],["flamekeep","thaliost","rail"],["thaliost","fairhaven","road"],["thronehold","rekkenmark","rail"],["rekkenmark","korth","rail"],["korth","atur","rail"],["korth","regalport","road"],["sharn","korranberg","rail"],["korranberg","trolanport","rail"],["trolanport","sharn","sea"],["sharn","rhukaandraal","road"],["rhukaandraal","taervalaestas","road"],["rhukaandraal","gatherhold","road"],["taervalaestas","gatherhold","road"],["gatherhold","newthrone","road"],["newthrone","regalport","sea"],["sharn","greatcrag","road"],["greatcrag","zarashak","road"],["zarashak","greenheart","road"],["greenheart","fairhaven","road"],["newcyre","metrol","road"],["metrol","rhukaandraal","road"],["sharn","fairhaven","air"],["sharn","korth","air"],["passage","regalport","air"],["wroat","starilaskur","rail"],["starilaskur","sharn","rail"],["sterngate","graywall","road"],["graywall","greatcrag","road"],["wroat","xandrar","road"],["xandrar","passage","road"],["kennrun","wroat","road"],["kennrun","thronehold","road"],["starilaskur","galethspyre","road"],["galethspyre","newcyre","road"],["hatheril","sharn","road"],["hatheril","korranberg","road"],["korranberg","zolanberg","rail"],["zolanberg","trolanport","road"],["fairhaven","arcanix","road"],["fairhaven","varna","road"],["varna","greenheart","road"],["passage","stormhome","air"],["flamekeep","sigilstar","road"],["sigilstar","thaliost","road"],["thronehold","aruldusk","road"],["aruldusk","vathirond","road"],["vathirond","metrol","road"],["rekkenmark","karrlakton","road"],["karrlakton","vulyar","road"],["vulyar","korundagate","road"],["vulyar","atur","road"],["portkrez","regalport","sea"],["portkrez","korundagate","road"],["making","metrol","road"],["making","galethspyre","road"],["wroat","sterngate","road"],["zarashak","wroat","road"],["vedykar","atur","road"],["vedykar","regalport","road"],["vedykar","korundagate","road"],["atur","regalport","road"],["atur","korundagate","road"],["regalport","korundagate","road"],["merylsward","askelios","road"],["merylsward","varna","road"],["cree","delethorn","road"],["cree","varna","road"],["delethorn","niern","road"],["niern","greenheart","road"],["lathleer","fairhaven","road"],["lathleer","danthaven","road"],["ghalt","passage","road"],["ghalt","marketplace","road"],["athandra","danthaven","road"],["athandra","traelyn","road"],["traelyn","sharavacion","road"],["traelyn","flamekeep","road"],["danthaven","flamekeep","road"],["sharavacion","sigilstar","road"],["tellyn","sigilstar","road"],["tellyn","sharavacion","road"],["marketplace","cragwar","road"],["marketplace","tellyn","road"],["cragwar","hatheril","road"],["olath","eston","road"],["olath","traelyn","road"],["erlaskar","xandrar","road"],["erlaskar","sylbaran","road"],["sylbaran","graywall","road"],["siyar","starilaskur","road"],["siyar","hatheril","road"],["dragonroost","zolanberg","road"],["dragonroost","sterngate","road"],["tzanthus","trolanport","road"],["tzanthus","oskilor","road"],["oskilor","pylaspyrial","road"],["pylaspyrial","trolanport","road"],["thurimbar","korranberg","road"],["thurimbar","pylaspyrial","road"],["shaejoridal","rheklor","road"],["shaejoridal","wyvernskull","road"],["wyvernskull","korranberg","road"],["shaeloralyndar","yrlag","road"],["shaeloralyndar","greenheart","road"],["yrlag","patrahkn","road"],["patrahkn","zarashak","road"],["patrahkn","valsharak","road"],["valsharak","zarashak","road"],["valsharak","urthhold","road"],["urthhold","zarashak","road"],["moonwatch","sharn","road"],["moonwatch","galethspyre","road"],["lakeside","irontown","road"],["lakeside","korundagate","road"],["irontown","korundagate","road"],["teryk","vedykar","road"],["teryk","vulyar","road"],["taershantara","korinath","road"],["taershantara","taervalaestas","road"],["korinath","taervalaestas","road"],["jalpaeridor","taervalaestas","road"],["jalpaeridor","pylasmaradal","road"],["pylasmaradal","taervalaestas","road"],["rheklor","rhukaandraal","road"],["skairn","portverge","road"],["skairn","tantamar","road"],["portverge","regalport","road"],["tantamar","frostmantle","road"],["frostmantle","cliffscrape","road"],["cliffscrape","karhashan","road"],["karhashan","newthrone","road"],["karhashan","adderport","road"],["adderport","newthrone","road"]]},KHORIMG='assets/khorvaire.webp',PMAP=null,PMZ=1;
+try{PMAP=JSON.parse(localStorage.getItem('grandforge.pmap')||'null')}catch(e){}
+function gotMap(msg){var o=msg&&msg.data;if(!o||typeof o!=='object')return;PMAP={c:str(o.c,40),tr:Array.isArray(o.tr)?o.tr.slice(-15).map(function(x){return str(x,40)}):[],pins:Array.isArray(o.pins)?o.pins.slice(0,12).filter(Array.isArray):[],ct:Array.isArray(o.ct)?o.ct.slice(0,20).filter(Array.isArray):[],mv:o.mv&&typeof o.mv==='object'?o.mv:{},fg:o.fg?1:0,sn:Array.isArray(o.sn)?o.sn.slice(0,80).map(function(x){return str(x,40)}):[]};try{localStorage.setItem('grandforge.pmap',JSON.stringify(PMAP))}catch(e){}if(document.getElementById('pmapO')&&document.getElementById('pmapO').classList.contains('vi'))renderPMap()}
+function pmPos(id){var m=PMAP&&PMAP.mv&&PMAP.mv[id];if(Array.isArray(m)&&isFinite(m[0])&&isFinite(m[1]))return[+m[0],+m[1]];var p=MAPD&&MAPD.p[id];if(p)return[p[0]*100,p[1]*70.5];var t=PMAP&&PMAP.ct.find(function(x){return x[0]===id});return t?[+t[2],+t[3]]:null}
+function pmName(id){var c=MAPD&&MAPD.c.find(function(x){return x[0]===id});if(c)return c[1];var t=PMAP&&PMAP.ct.find(function(x){return x[0]===id});return t?str(t[1],30):id}
+function openPMap(){if(!document.getElementById('pmapO')){var d=document.createElement('div');d.className='ov';d.id='pmapO';d.style.zIndex='106';d.innerHTML='<div class="ob" style="max-width:1100px;width:96vw"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">🗺 Khorvaire</h3><div style="display:flex;gap:6px"><button class="nb" onclick="PMZ=Math.min(4,PMZ*1.5);renderPMap()">＋</button><button class="nb" onclick="PMZ=Math.max(1,PMZ/1.5);renderPMap()">−</button><button class="nb" onclick="closeO(\'pmapO\')">Close</button></div></div><div id="pmapB" style="margin-top:8px"></div></div>';document.body.appendChild(d)}renderPMap();document.getElementById('pmapO').classList.add('vi')}
+function renderPMap(){var B=document.getElementById('pmapB');if(!B||!MAPD)return;var s='<div style="overflow:auto;max-height:72vh;border-radius:10px;border:1px solid #44403c"><svg viewBox="0 0 100 70.5" style="width:'+(PMZ*100)+'%;display:block"><image href="'+KHORIMG+'" onerror="if(!this.dataset.f){this.dataset.f=1;this.setAttribute(\'href\',\'https://grandforge.grandforge-dndforge.workers.dev/assets/khorvaire.webp\')}" x="0" y="0" width="100" height="70.5" preserveAspectRatio="none"/>';
+  var FG=PMAP&&PMAP.fg,SEEN={};if(FG){((PMAP.sn||[]).concat(PMAP.tr||[]).concat(PMAP.c?[PMAP.c]:[])).forEach(function(id){SEEN[id]=1});
+    s+='<defs><radialGradient id="pmG"><stop offset="0" stop-color="#000"/><stop offset=".6" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="pmFog"><rect x="-5" y="-5" width="110" height="80.5" fill="#fff"/>'+Object.keys(SEEN).map(function(id){var p=pmPos(id);return p?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="url(#pmG)"/>':''}).join('')+'</mask></defs><rect x="0" y="0" width="100" height="70.5" fill="#0c0a09" fill-opacity=".93" mask="url(#pmFog)"/>'}
+  MAPD.r.forEach(function(r){if(FG&&!(SEEN[r[0]]&&SEEN[r[1]]))return;var a=pmPos(r[0]),b=pmPos(r[1]);if(a&&b)s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(r[2]==='rail'?'#fbbf24':r[2]==='air'?'#67e8f9':r[2]==='sea'?'#60a5fa':'#a1a1aa')+'" stroke-width=".25" opacity=".6"/>'});
+  var T=(PMAP&&PMAP.tr)||[];for(var i=1;i<T.length;i++){var a=pmPos(T[i-1]),b=pmPos(T[i]);if(a&&b)s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#f472b6" stroke-width=".5" stroke-dasharray=".8 .5"/>'}
+  var all=MAPD.c.map(function(c){return c[0]}).concat(((PMAP&&PMAP.ct)||[]).map(function(t){return t[0]}));
+  all.forEach(function(id){if(FG&&!SEEN[id])return;var p=pmPos(id);if(!p)return;var here=PMAP&&PMAP.c===id;s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(here?1:.6)+'" fill="'+(here?'#fbbf24':'#e7e5e4')+'" stroke="#000" stroke-width=".15"/><text x="'+(p[0]+1)+'" y="'+(p[1]+.6)+'" font-size="'+(here?1.9:1.4)+'" fill="'+(here?'#fde68a':'#e7e5e4')+'" style="paint-order:stroke;stroke:#000;stroke-width:.35px">'+esc(pmName(id))+'</text>'});
+  if(PMAP&&PMAP.c){var h=pmPos(PMAP.c);if(h)s+='<text x="'+h[0]+'" y="'+(h[1]-1.4)+'" font-size="2.4" text-anchor="middle" style="paint-order:stroke;stroke:#000;stroke-width:.4px">🛡</text>'}
+  ((PMAP&&PMAP.pins)||[]).forEach(function(p,i){if(!isFinite(p[0])||!isFinite(p[1]))return;s+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="2.4" text-anchor="middle" style="cursor:pointer;paint-order:stroke;stroke:#000;stroke-width:.4px" onclick="pmPin('+i+')">'+esc(str(p[4],4)||'📌')+'</text>'});
+  s+='</svg></div><div id="pmPinB" class="hint" style="margin:8px 0 0"></div>';
+  s+='<p class="hint" style="margin:6px 0 0">'+(PMAP&&PMAP.c?'🛡 The forge is in <b>'+esc(pmName(PMAP.c))+'</b>. ':'The forge is on the road. ')+'<span style="color:#f472b6">Pink</span>: where the party has traveled. Tap a pin to read it.'+(PMAP&&PMAP.fg?' The dark parts are still unexplored.':'')+'</p>';B.innerHTML=s}
+function pmPin(i){var p=PMAP&&PMAP.pins[i],B=document.getElementById('pmPinB');if(!p||!B)return;B.innerHTML='<b>'+esc(str(p[4],4)||'📌')+' '+esc(str(p[2],40))+'</b>'+(p[3]?': '+esc(str(p[3],140)):'')}
+
+// ===== Batch 4 (player page): smith's journal, live anvil and cutscene on the TV display, bounties =====
+var JRN=null;try{JRN=JSON.parse(localStorage.getItem('grandforge.jrn')||'null')}catch(e){JRN=null}
+(function(){var gw=gotWallet;gotWallet=function(msg){gw.apply(this,arguments);try{var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name)||!o.jn||typeof o.jn!=='object')return;var j=o.jn;
+  JRN={f:num(j.f,0,9999),n20:num(j.n20,0,9999),n1:num(j.n1,0,9999),it:num(j.it,0,9999),fd:num(j.fd,0,9999),best:Array.isArray(j.best)?[str(j.best[0],80),str(j.best[1],30)]:null,leg:Array.isArray(j.leg)?[str(j.leg[0],80),str(j.leg[1],20)]:null,mats:Array.isArray(j.mats)?j.mats.slice(0,3).map(function(m){return[str(m&&m[0],40),num(m&&m[1],0,999)]}):[]};
+  try{localStorage.setItem('grandforge.jrn',JSON.stringify(JRN))}catch(e){}}catch(e){}}})();
+function journalHtml(){if(!JRN)return'';var J=JRN;return'<details class="myi" style="margin-top:10px"><summary><b>📔 '+esc(PL.name||'My')+'\'s smith journal</b></summary><div style="font-size:.88rem;line-height:1.6">'+
+  '<div>⚒ Forgings at the anvil: <b>'+J.f+'</b> · items carried: <b>'+J.it+'</b></div><div>🎲 Natural 20s: <b>'+J.n20+'</b> · natural 1s: <b>'+J.n1+'</b></div>'+
+  (J.best?'<div>🏆 Best work: <b>'+esc(J.best[0])+'</b> ('+esc(J.best[1])+')</div>':'')+(J.leg?'<div>✨ First legendary: <b>'+esc(J.leg[0])+'</b>, '+esc(J.leg[1])+'</div>':'<div style="color:var(--muted)">✨ No legendary item yet.</div>')+
+  (J.mats.length?'<div>🪨 Favorite materials: '+J.mats.map(function(m){return esc(m[0])+' ×'+m[1]}).join(', ')+'</div>':'')+'<div>📚 Special materials the party has found: <b>'+J.fd+'</b></div></div></details>'}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{return h+journalHtml()}catch(e){return h}}})();
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{if(PL.pf&&PL.pf.length)h+='<details class="myi" style="margin-top:10px"><summary><b>⚒ My crafts</b></summary><div style="font-size:.88rem;line-height:1.6">'+PL.pf.map(function(p){return'<div><b>'+esc(p[4]+' '+p[0])+'</b> · level '+p[1]+' · '+p[2]+(p[3]!=null?'/'+p[3]:'')+' XP<br><small>'+esc(p[5])+'</small></div>'}).join('')+'</div></details>'}catch(e){}return h}})();
+function itArt(it,w){var r=it.rar||'';return itemPic({tx:it.tx,forge:it.forge,key:iartKey(it.forge,it.wt,it.mt||it.name),mat:it.mt||it.name,text:[it.wt,it.mt].join(' '),ess:iartEss(it.c),cols:iartCols(it.c),frac:IART_RAR[r]!=null?IART_RAR[r]:.3,seed:+it.id||7,w:w||'200px'})}
+// ---- Live anvil on the TV display ----
+var TVA={fp:null,item:null};
+function tvAnvilSvg(st){var c=st.c||{},dom=null,mx=0;Object.keys(c).forEach(function(e){if(c[e]>mx&&ESS[e]){mx=c[e];dom=e}});var col=dom&&ESS[dom].c||'#f97316',inst=+st.inst||0,heat=Math.min(1,.35+inst/20);
+  return'<svg viewBox="0 0 300 150" style="width:100%;max-width:640px;display:block;margin:6px auto"><defs><radialGradient id="tvGl"><stop offset="0" stop-color="'+col+'" stop-opacity="'+heat+'"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient><linearGradient id="tvBl" x1="0" x2="1"><stop offset="0" stop-color="#fff7ed"/><stop offset=".5" stop-color="'+col+'"/><stop offset="1" stop-color="#7c2d12"/></linearGradient></defs>'+
+  '<ellipse cx="150" cy="60" rx="'+(70+inst*2)+'" ry="'+(34+inst)+'" fill="url(#tvGl)"><animate attributeName="opacity" values=".7;1;.7" dur="'+Math.max(.6,2.4-inst*.1)+'s" repeatCount="indefinite"/></ellipse>'+
+  '<rect x="92" y="52" width="116" height="10" rx="4" fill="url(#tvBl)" style="filter:drop-shadow(0 0 '+(4+inst)+'px '+col+')"/>'+
+  '<path d="M70 70 H230 L215 86 H185 V112 H215 V124 H85 V112 H115 V86 H85 Z" fill="#292524" stroke="#57534e" stroke-width="2"/>'+
+  '<text x="150" y="146" fill="#a8a29e" font-size="11" text-anchor="middle">'+esc(st.stage||'')+(dom?' · '+esc(ESS[dom].n):'')+' · Instability '+inst+'</text><g id="tvSp"></g></svg>'}
+function tvFx(st){return(st.kind==='event'&&!/event/i.test(st.stage||'')?'event ':'')+(st.stage||'')}
+(function(){var x=document.createElement('style');x.textContent='@keyframes tvStepIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}@keyframes tvResPop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.25);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:.35}}';document.head.appendChild(x)})();
+
+function tvSparks(col){var g=document.getElementById('tvSp');if(!g)return;var h='';for(var i=0;i<14;i++){var a=-Math.PI*(0.1+Math.random()*.8),r=30+Math.random()*50,x=150+Math.cos(a)*r,y=56+Math.sin(a)*r;h+='<circle cx="150" cy="56" r="1.8" fill="'+col+'"><animate attributeName="cx" to="'+x+'" dur=".7s" fill="freeze"/><animate attributeName="cy" to="'+y+'" dur=".7s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur=".7s" fill="freeze"/></circle>'}g.innerHTML=h}
+function tvCut(it){var T=it.shat?['#ef4444','#7f1d1d']:it.frac>=.85?['#fde68a','#f59e0b']:it.frac>=.6?['#e9d5ff','#a855f7']:it.frac>=.3?['#bfdbfe','#3b82f6']:['#e7e5e4','#78716c'];var o=document.getElementById('tvCutO');if(!o){o=document.createElement('div');o.id='tvCutO';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#000c 0,#000 75%);cursor:pointer;transition:opacity .6s';document.body.appendChild(o)}
+  var stx=(dmPeer()&&dmPeer().presence&&dmPeer().presence.st)||{};o.innerHTML='<div style="width:min(300px,42vh);margin-bottom:10px;animation:tvRise .5s ease-out">'+itemPic({tx:stx.tx,forge:stx.forge,key:iartKey(stx.forge,it.wt!=null?it.wt:stx.wt,it.mt||stx.mat),mat:it.mt||stx.mat,text:[it.wt!=null?it.wt:stx.wt,it.mt||stx.mat].join(' '),ess:iartEss(stx.c),cols:iartCols(stx.c),frac:IART_RAR[it.rar]!=null?IART_RAR[it.rar]:it.frac,seed:+it.date||7,shat:it.shat,reveal:true,over:true})+'</div><style>@keyframes tvRise{from{transform:translateY(40px) scale(.7);opacity:0;filter:brightness(3)}to{transform:none;opacity:1;filter:none}}</style><div style="font-size:clamp(2rem,6vw,4.4rem);font-weight:800;text-align:center;color:'+T[0]+';text-shadow:0 0 30px '+T[1]+';max-width:92vw">'+esc(it.name)+'</div><div style="margin-top:16px;font-size:1.4rem;letter-spacing:.3em;text-transform:uppercase;color:'+T[1]+'">'+esc(it.shat?'Shattered':it.tier)+'</div>'+(it.say?'<div style="margin-top:18px;font-style:italic;color:#fde68a;font-size:1.1rem;max-width:80vw;text-align:center">“'+esc(it.say)+'”</div>':'');
+  o.style.display='flex';o.style.opacity='1';o.onclick=function(){o.style.display='none'};clearTimeout(o._t);o._t=setTimeout(function(){o.style.opacity='0';setTimeout(function(){o.style.display='none'},700)},9000)}
+(function(){var pr=plRender;plRender=function(){pr.apply(this,arguments);try{if(!document.body.classList.contains('tv'))return;var dm=dmPeer(),st=dm&&dm.presence&&dm.presence.st,a=document.getElementById('pAnvil');if(!st||!a)return;
+  if(st.kind!=='done'){var box=document.getElementById('tvAnv');if(!box){box=document.createElement('div');box.id='tvAnv';a.insertBefore(box,a.firstChild.nextSibling)}if(!box.firstChild)TVA.key=null;var prog=st.mat?Math.min(.95,Math.max(.08,(st.step-1)/Math.max(1,st.steps-1))):0,roU=st.ro&&st.ro[1]||'',newRo=roU&&roU!==TVA.ro?st.ro[0]:null,key=[st.forge,st.wt,st.mat,st.step,st.stage,st.inst,JSON.stringify(st.c),roU].join('|');if(key!==TVA.key){if(TVA.ro===undefined&&roU)newRo=null;TVA.ro=roU;var hit=TVA.prog!=null&&prog!==TVA.prog;box.innerHTML='<div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap"><div style="width:min(260px,40vw);position:relative">'+itemPic({tx:st.tx,forge:st.forge,key:iartKey(st.forge,st.wt,st.mat),mat:st.mat,text:[st.wt,st.mat].join(' '),ess:iartEss(st.c),cols:iartCols(st.c),frac:Math.min(.85,prog),seed:7,prog:prog,prev:TVA.prog==null?prog:TVA.prog,fx:tvFx(st),res:newRo,over:true})+'<div style="text-align:center;font-size:1.25rem;font-weight:700;color:#fbbf24;margin-top:6px;letter-spacing:.04em;animation:tvStepIn .6s ease-out">'+esc(iartStep(tvFx(st)).label)+'</div>'+(newRo&&IART_RES[newRo]?'<div style="text-align:center;font-size:'+(/nat/.test(newRo)?'1.9rem':'1.4rem')+';font-weight:900;color:'+IART_RES[newRo][1]+';text-shadow:0 0 18px '+IART_RES[newRo][1]+';animation:tvResPop 2.6s ease-out forwards">'+esc(IART_RES[newRo][0])+'</div>':'')+'</div><div style="flex:1 1 320px;max-width:640px">'+tvAnvilSvg(st)+'</div></div>';TVA.prog=prog;TVA.key=key}if(TVA.fp!==null&&st.fp!==TVA.fp){var c=st.c||{},dom=null,mx=0;Object.keys(c).forEach(function(e){if(c[e]>mx&&ESS[e]){mx=c[e];dom=e}});tvSparks(dom&&ESS[dom].c||'#fbbf24')}TVA.fp=st.fp}
+  if(st.item&&st.item.date&&TVA.item!==st.item.date){if(TVA.item!==null&&!st.ncut)tvCut(st.item);TVA.item=st.item.date}else if(!st.item&&TVA.item===null)TVA.item=0}catch(e){}}})();
+// ---- Bounties on the player's map page ----
+(function(){var gm=gotMap;gotMap=function(msg){gm.apply(this,arguments);try{var o=msg&&msg.data;if(PMAP&&o)PMAP.bo=Array.isArray(o.bo)?o.bo.slice(0,8).map(function(b){return[str(b&&b[0],40),str(b&&b[1],80),num(b&&b[2],0,999)]}):[]}catch(e){}}})();
+(function(){var rp=renderPMap;renderPMap=function(){rp.apply(this,arguments);try{var B=document.getElementById('pmapB');if(B&&PMAP&&PMAP.bo&&PMAP.bo.length)B.insertAdjacentHTML('beforeend','<div class="fl" style="margin-top:10px">🎯 Bounties</div>'+PMAP.bo.map(function(b){return'<div style="font-size:.88rem;margin:3px 0"><b>'+esc(b[0])+'</b>: '+esc(b[1])+' · <b>'+b[2]+' coin</b></div>'}).join(''))}catch(e){}}})();
+
+// ===== Batch 5 (player): reactions, predictions, legends, item image cards =====
+(function(){var st=document.createElement('style');st.textContent='.flt{position:fixed;bottom:40px;font-size:2.6rem;pointer-events:none;z-index:99998;animation:fltU 3s ease-out forwards}@keyframes fltU{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1.2)}100%{transform:translateY(-60vh) scale(1);opacity:0}}#pReact .nb{font-size:1.3rem;padding:4px 8px}';document.head.appendChild(st)})();
+function floatEmoji(em){var d=document.createElement('div');d.className='flt';d.textContent=em;d.style.left=(10+Math.random()*80)+'vw';document.body.appendChild(d);setTimeout(function(){d.remove()},3100)}
+var RXT=0,GUESSED={};
+function plReact(e){if(Date.now()-RXT<1500)return;RXT=Date.now();plSend({kind:'react',e:e,who:PL.name||''});floatEmoji(e)}
+function plGuess(g){var d=dmPeer();var k=d&&d.presence.st?(d.presence.st.forge+'|'+d.presence.st.bench):'x';GUESSED[k]=g;plSend({kind:'guess',g:g,who:PL.name||''});toast('🔮 You predicted: '+g);plRender()}
+var RX_SEEN={};
+(function(){var r0=plRender;plRender=function(){r0.apply(this,arguments);try{var d=dmPeer(),st=d&&d.presence&&d.presence.st;
+  if(st&&Array.isArray(st.rx)){st.rx.forEach(function(x){if(!Array.isArray(x))return;var id=String(x[1]);if(RX_SEEN[id])return;var first=!Object.keys(RX_SEEN).length&&!window.__rxInit;RX_SEEN[id]=1;if(document.body.classList.contains('tv')&&window.__rxInit)floatEmoji(['🔥','😱','👏','😂','💀','✨','⚔','🛡','❤','🎲','👑','🐉','💎','🤯','🙏','🍀'].indexOf(x[0])>=0?x[0]:'✨')});window.__rxInit=1}
+  if(document.body.classList.contains('tv'))return;var A=document.getElementById('pAnvil');if(!A||!st||st.kind==='done'){var o=document.getElementById('pReact');if(o)o.remove();return}
+  var k=st.forge+'|'+st.bench,h='<div class="fl" style="margin-top:8px">React</div><div class="row" style="gap:4px;flex-wrap:wrap">'+['🔥','😱','👏','😂','💀','✨','⚔','🛡','❤','🎲','👑','🐉','💎','🤯','🙏','🍀'].map(function(e){return'<button class="nb" onclick="plReact(\''+e+'\')">'+e+'</button>'}).join('')+'</div>';
+  if(st.gz){var g=GUESSED[k];h+='<div class="fl" style="margin-top:8px">🔮 Predict the Awakening</div>'+(g?'<div class="hint">You predicted <b>'+esc(g)+'</b>. Right guesses earn 2 renown.</div>':'<div class="row" style="gap:4px;flex-wrap:wrap">'+['Shattered','Plain','Fine','Wondrous','Legendary'].map(function(t){return'<button class="nb" onclick="plGuess(\''+t+'\')">'+t+'</button>'}).join('')+'</div><div class="hint">Free. A right guess earns 2 renown.</div>')}
+  var box=document.getElementById('pReact');if(!box){box=document.createElement('div');box.id='pReact'}if(box.parentNode!==A)A.appendChild(box);box.innerHTML=h}catch(e){}}})();
+// Legends: tell a moment from the item's story; the DM approves it.
+function plLegend(id){var it=MYI[id];if(!it)return;var t=prompt('Tell a moment from '+it.name.split(',')[0]+'\'s story (a natural 20, a boss it felled...). Your DM approves it.','');if(!t||!t.trim())return;plSend({kind:'legend',item:String(id),t:t.trim().slice(0,80),who:PL.name||''});toast('📜 Sent to your DM')}
+// Image card of an item, to save or share.
+function cardWrap(ctx,t,x,y,w,lh,max){var words=String(t).split(' '),line='',n=0;for(var i=0;i<words.length;i++){var tst=line+words[i]+' ';if(ctx.measureText(tst).width>w&&line){ctx.fillText(line,x,y);y+=lh;line=words[i]+' ';if(++n>=max)return y}else line=tst}ctx.fillText(line,x,y);return y+lh}
+function plImage(id){var it=MYI[id];if(!it)return;var W=900,H=1260,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  var col=/Legend/i.test(it.tier)?['#fde68a','#f59e0b']:/Wondr|Very|Rare/i.test(it.tier)?['#e9d5ff','#a855f7']:/Shatter/i.test(it.tier)?['#fca5a5','#ef4444']:['#bfdbfe','#3b82f6'];
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c1917');g.addColorStop(1,'#0c0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle=col[1];x.lineWidth=10;x.strokeRect(24,24,W-48,H-48);x.strokeStyle=col[0]+'88';x.lineWidth=2;x.strokeRect(44,44,W-88,H-88);
+  var rg=x.createRadialGradient(W/2,250,10,W/2,250,200);rg.addColorStop(0,col[0]);rg.addColorStop(1,'transparent');x.fillStyle=rg;x.fillRect(0,40,W,420);
+  x.textAlign='center';x.fillStyle='#fff';x.font='bold 120px serif';x.fillText('⚒',W/2,300);
+  x.fillStyle=col[0];x.font='bold 52px serif';var y=cardWrap(x,it.name,W/2,520,W-160,60,3);
+  x.fillStyle='#d6d3d1';x.font='italic 30px serif';x.fillText((it.tier||'')+(it.forge?' · '+it.forge:''),W/2,y+6);y+=40;
+  if(it.c){var es=Object.keys(it.c).filter(function(e){return it.c[e]>0&&ESS[e]}).sort(function(a,b){return it.c[b]-it.c[a]}).slice(0,5),bw=150,sx=W/2-es.length*bw/2;x.font='bold 24px sans-serif';es.forEach(function(e,i){x.fillStyle=ESS[e].c;x.fillText(ESS[e].n+' '+it.c[e],sx+i*bw+bw/2,y+20)});y+=60}
+  x.textAlign='left';x.font='26px sans-serif';(it.pw||[]).slice(0,5).forEach(function(p){if(y>H-140)return;x.fillStyle=col[0];x.font='bold 27px sans-serif';x.fillText('◆ '+p[0],90,y);y+=36;x.fillStyle='#e7e5e4';x.font='24px sans-serif';y=cardWrap(x,p[1],110,y,W-200,32,3)+8});
+  x.textAlign='center';x.fillStyle='#78716c';x.font='22px serif';x.fillText('Forged at the Grand Forge'+(PL.name?' · borne by '+PL.name:''),W/2,H-70);
+  c.toBlob(function(b){if(!b)return;var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(it.name.split(',')[0].replace(/[^\w ]+/g,'').trim()||'item')+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('🖼 Image saved')},'image/png')}
+(function(){var b0=itemBody;itemBody=function(it){var h=b0.apply(this,arguments);try{if(it&&it.id!=null&&MYI[it.id])h+='<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="nb" onclick="plImage(\''+String(it.id).replace(/'/g,'')+'\')">🖼 Save as image</button><button class="nb" onclick="plLegend(\''+String(it.id).replace(/'/g,'')+'\')">📜 Tell its legend</button>'+(typeof DDB!=='undefined'&&DDB?'<button class="nb" title="Make it a D&amp;D Beyond homebrew magic item (rollable damage, charges, bonuses) and add it to this character" onclick="plDdbHomebrew(\''+String(it.id).replace(/'/g,'')+'\')"'+(PL.ddb.adding[it.id]?' disabled':'')+'>'+(PL.ddb.adding[it.id]?'✨ Working…':it.ddbHb?'✓ D&amp;D Beyond magic item · make again':'✨ Add to D&amp;D Beyond as a magic item')+'</button><button class="nb" title="Add it as a plain custom item with its description only" onclick="plDdbAdd(\''+String(it.id).replace(/'/g,'')+'\')"'+(PL.ddb.adding[it.id]?' disabled':'')+'>➕ As plain text</button>':'')+'</div>'}catch(e){}return h}})();
+
+// ======== Batch E2 (player page): journals, loot votes, haptics, charges for the DM, TV initiative, turn timer, cinematic reveal ========
+function plIjn(id){var el=document.getElementById('ijn'+id),t=str(el&&el.value,90).trim();if(!t){toast('Write a line first',true);return}if(!dmPeer()){toast('Not connected to the DM',true);return}plSend({kind:'ijn',item:id,label:t,die:2,res:[],nat:0,mod:0,total:0});el.value='';toast('Written in the journal');sfx('chime')}
+function ijnHtml(it){return'<div class="fl">📝 Journal'+(it.jnn?' ('+it.jnn+')':'')+'</div>'+(it.jn&&it.jn.length?'<ul class="myl">'+it.jn.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul>':'<div class="hint" style="margin:0 0 4px">After each session, write one line about what it did. It becomes the item\'s history.</div>')+'<div style="display:flex;gap:6px;margin:0 0 8px"><input id="ijn'+esc(it.id)+'" maxlength="90" placeholder="What did it do this session?" style="flex:1"><button class="b sm" style="width:auto" onclick="plIjn(\''+esc(it.id)+'\')">Write</button></div>'}
+function lvHtml(st){var V=st&&st.lv;if(!V||!Array.isArray(V.it)||!V.it.length)return'';var pl=(Array.isArray(V.pl)?V.pl:[]).map(function(n){return str(n,32)}),mine=PL.lv||{};
+  return'<details class="myi" open style="margin-top:10px;border-color:#fbbf24"><summary><b>🗳 Loot vote</b></summary><div class="hint" style="margin:4px 0">Who should get each item? The DM closes the vote.</div>'+V.it.slice(0,6).map(function(t){var id=str(t[0],40),T=t[2]&&typeof t[2]==='object'?t[2]:{};return'<div style="margin:6px 0"><b>'+esc(str(t[1],40))+'</b><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+pl.map(function(n){var c=num(T[n],0,99);return'<button class="b sm" style="width:auto'+(mine[id]===n?';outline:2px solid #fbbf24':'')+'" onclick="plLv(\''+esc(id)+'\',\''+esc(n).replace(/'/g,"\\'")+'\')">'+esc(n)+(c?' · '+c:'')+'</button>'}).join('')+'</div></div>'}).join('')+'</details>'}
+function plLv(id,n){PL.lv=PL.lv||{};PL.lv[id]=n;plSend({kind:'lvote',item:id,label:n,die:2,res:[],nat:0,mod:0,total:0});toast('Vote sent: '+n);plRender()}
+// ---- Haptics ----
+var HAP=localStorage.getItem('grandforge.hap')!=='off';
+function hapSet(on){HAP=!!on;try{localStorage.setItem('grandforge.hap',on?'on':'off')}catch(e){}if(on)(window.__bzc='turn',buzz([60]))}
+function buzz(p){try{if(HAP&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+(function(){var pf=plFx;plFx=function(die,nat){var r=pf.apply(this,arguments);if(die===20&&nat===20)(window.__bzc='dice',buzz([70,40,70,40,320]));else if(die===20&&nat===1)(window.__bzc='dice',buzz([450]));return r}})();
+// ---- Charges, shared with the DM ----
+function chgList(){var out=[];Object.keys(MYI).forEach(function(id){var it=MYI[id];try{chargesOf(it).forEach(function(c){var C=CHG[id]||{};out.push([str(String(it.name).split(',')[0],24)+': '+str(c.n,30),+C[c.k]||0,c.max,c.rest])})}catch(e){}});return out.slice(0,10)}
+(function(){var ct=chgTick;chgTick=function(){var r=ct.apply(this,arguments);try{plPresence()}catch(e){}return r}})();
+// ---- Turn timer: nudge when the table is waiting on my roll; countdown on the TV ----
+var TMRP={st:{},warn:{},half:{}};
+function tmrNow(){var dm=dmPeer(),st=dm&&dm.presence&&dm.presence.st,T=st&&Array.isArray(st.tmr)?st.tmr:null;if(!T)return null;var lim=num(T[0],0,600),id=str(T[1],24),age=num(T[2],0,99999);if(!lim||!id)return null;if(!TMRP.st[id])TMRP.st[id]=Date.now()-age*1000;return{lim:lim,id:id,to:str(T[3],32),el:(Date.now()-TMRP.st[id])/1000,dm:dm}}
+function tmrTick(){var T=tmrNow(),tv=document.body.classList.contains('tv'),box=document.getElementById('tvTmr');
+  if(tv){if(!T){if(box)box.style.display='none';return}if(!box){box=document.createElement('div');box.id='tvTmr';box.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;background:#000c;border:2px solid #fbbf24;border-radius:14px;padding:8px 22px;font-size:1.6rem;font-weight:800;color:#fde68a';document.body.appendChild(box)}var left=Math.round(T.lim-T.el),over=left<0,a=Math.abs(left);box.style.display='block';box.style.borderColor=over?'#ef4444':'#fbbf24';box.style.color=over?'#fca5a5':'#fde68a';box.textContent='⏳ Waiting on '+(T.to||'the table')+' · '+(over?'+':'')+Math.floor(a/60)+':'+('0'+a%60).slice(-2);return}
+  if(!T)return;var q=myReq(T.dm);if(!q||str(q.id,24)!==T.id)return;
+  if(T.el>=T.lim/2&&!TMRP.half[T.id]){TMRP.half[T.id]=1;toast('⏳ The table is waiting on your roll')}
+  if(T.el>=T.lim&&!TMRP.warn[T.id]){TMRP.warn[T.id]=1;(window.__bzc='turn',buzz([200,100,200,100,200]));sfx('chime');splash('⏰ Your roll!','#fbbf24','The table is waiting')}}
+setInterval(function(){try{tmrTick()}catch(e){}},1000);
+// ---- TV initiative ----
+(function(){var pr=plRender;plRender=function(){pr.apply(this,arguments);try{if(!document.body.classList.contains('tv'))return;var dm=dmPeer(),I=dm&&dm.presence&&dm.presence.st&&dm.presence.st.ini,box=document.getElementById('tvIni');
+  if(!I||!Array.isArray(I.l)||!I.l.length){if(box)box.style.display='none';return}
+  if(!box){box=document.createElement('div');box.id='tvIni';box.style.cssText='position:fixed;right:14px;top:70px;z-index:8000;background:#0b0b0ee6;border:1px solid #3f3f46;border-radius:12px;padding:10px 14px;min-width:200px;font-size:1.05rem';document.body.appendChild(box)}
+  var t=num(I.t,0,99);box.style.display='block';box.innerHTML='<div style="font-weight:800;color:#fbbf24;margin-bottom:6px">⚔ Round '+num(I.r,0,999)+'</div>'+I.l.slice(0,14).map(function(c,k){var on=k===t;return'<div style="display:flex;gap:10px;padding:3px 6px;border-radius:6px;'+(on?'background:#fbbf2433;color:#fde68a;font-weight:800':'')+'"><span style="width:28px;text-align:right;opacity:.75">'+num(c[1],-20,99)+'</span><span>'+(on?'▶ ':'')+esc(str(c[0],24))+(c[2]?'':' ⭐')+'</span></div>'}).join('')}catch(e){}}})();
+// ---- Cinematic reveal on the TV: the forge falls silent before the item appears ----
+(function(){var tc=tvCut;tvCut=function(it){if(!document.body.classList.contains('tv')||it.shat)return tc.apply(this,arguments);var self=this,args=arguments,big=it.frac>=.85,col=big?'#fbbf24':it.frac>=.6?'#a855f7':it.frac>=.3?'#3b82f6':'#a8a29e';
+  var o=document.getElementById('tvPre');if(!o){o=document.createElement('div');o.id='tvPre';o.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;transition:opacity .4s';document.body.appendChild(o)}
+  o.innerHTML='<style>@keyframes tvPulse{0%{transform:scale(.4);opacity:.2}60%{transform:scale(1);opacity:1}100%{transform:scale(1.6);opacity:0}}@keyframes tvWord{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.25em}}</style><div style="width:38vh;height:38vh;border-radius:50%;background:radial-gradient(circle,'+col+' 0,'+col+'55 35%,transparent 70%);animation:tvPulse 1.2s ease-in infinite"></div><div id="tvPreW" style="margin-top:4vh;font-size:clamp(1.4rem,4vw,2.6rem);color:#e7e5e4;text-transform:uppercase;animation:tvWord 1s ease-out">The forge falls silent…</div>';
+  o.style.display='flex';o.style.opacity='1';try{sfx('clang')}catch(e){}
+  setTimeout(function(){var w=document.getElementById('tvPreW');if(w){w.textContent=big?'…something ancient wakes':'…it wakes';w.style.color=col}try{sfx('clang')}catch(e){}},1300);
+  setTimeout(function(){o.style.opacity='0';setTimeout(function(){o.style.display='none'},400);tc.apply(self,args);try{sfx(big?'myth':'awaken')}catch(e){}try{if(typeof tvSparks==='function')tvSparks(col)}catch(e){}try{if(big&&typeof shake==='function')shake(1)}catch(e){}},2600)}})();
+
+try{var _h=document.getElementById('hapC');if(_h)_h.checked=HAP}catch(e){}
+// ======== Batch F3 (player and TV): smithy, contracts, titles, collection, music themes, TV camera, crowd, awards, weather, dice skins ========
+function pkey(n){return String(n||'').trim().toLowerCase()}
+function f3St(){var d=dmPeer();return d&&d.presence&&d.presence.st||null}
+function f3Tv(){return document.body.classList.contains('tv')}
+var PSMP=[['anvil','Masterwork Anvil','🔨',[8,20]],['jig','Fletching Jig','🏹',[8,20]],['table','Enchanting Table','✦',[8,20]],['bellows','Great Bellows','🌬',[10,24]],['rack','Tool Rack','🧰',[6,16]]];
+function plPsm(id){var P=PSMP.find(function(p){return p[0]===id});if(!P)return;plSend({kind:'psm',item:id});toast('🏠 Asked the forge to build: '+P[1])}
+// ---- Dice skins, unlocked by your forged items ----
+var DSK=[['iron','Iron','#1c1917','#e5e7eb','#fafaf9',0,'Always yours'],['ember','Ember','#431407','#f97316','#fed7aa',1,'Own 1 forged item'],['frost','Frost','#0c4a6e','#7dd3fc','#e0f2fe',3,'Own 3 forged items'],['arcane','Arcane','#2e1065','#c084fc','#f3e8ff',5,'Own 5 forged items'],['void','Void','#020617','#818cf8','#c7d2fe',8,'Own 8 forged items'],['gold','Dragon Gold','#422006','#fbbf24','#fef3c7',-1,'Own a legendary, mythic or artifact item']];
+function dskOpen(D){var L=Object.keys(MYI||{}).map(function(k){return MYI[k]}).filter(Boolean);if(D[5]===-1)return L.some(function(x){return/legend|myth|artifact/i.test(String(x.tier||'')+' '+String(x.rar||'')+' '+String(x.r||''))});return L.length>=D[5]}
+PL.dsk=localStorage.getItem('grandforge.dsk')||'iron';PL.mth=localStorage.getItem('grandforge.mth')||'';
+function dskSet(v){PL.dsk=v;localStorage.setItem('grandforge.dsk',v);plPresence();toast('🎲 Dice skin: '+(DSK.find(function(d){return d[0]===v})||DSK[0])[1])}
+function mthSet(v){PL.mth=v;localStorage.setItem('grandforge.mth',v);plPresence();toast(v?'🎵 Your forge theme: '+v:'🎵 Using the table\'s music')}
+// ---- My crafts: smithy, collection, dice skin and music theme ----
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St(),me=pkey(PL.name||''),lv=st&&st.psm&&st.psm[me]||[],cb=st&&st.cb&&st.cb[me],coin=+(WAL&&WAL.coin)||0;
+  var sm='<details class="pcard"><summary><b>🏠 My smithy</b> <small>'+coin+' coin</small></summary><div style="font-size:.88rem;line-height:1.6">'+PSMP.map(function(P,i){var l=+lv[i]||0;return'<div style="display:flex;gap:6px;align-items:center"><span style="flex:1">'+P[2]+' '+esc(P[1])+' · '+(l?'level '+l:'not built')+'</span>'+(l<2?'<button class="b sm" style="width:auto" '+(coin>=P[3][l]&&dmPeer()?'':'disabled')+' onclick="plPsm(\''+P[0]+'\')">Build · '+P[3][l]+' coin</button>':'<small>best</small>')+'</div>'}).join('')+'</div></details>';
+  var co=cb?'<details class="pcard"><summary><b>📚 Collection</b> <small>'+Math.round((cb[0]+cb[2])/Math.max(1,cb[1]+cb[3])*100)+'%</small></summary><div style="font-size:.88rem;line-height:1.7">'+[['⚡ Fusions',cb[0],cb[1]],['☯ Paradoxes',cb[2],cb[3]]].map(function(r){var p=Math.round(r[1]/Math.max(1,r[2])*100);return'<div>'+r[0]+' '+r[1]+'/'+r[2]+' <span style="display:inline-block;width:110px;height:8px;background:#3f3f46;border-radius:4px;vertical-align:middle"><span style="display:block;height:8px;border-radius:4px;background:#fbbf24;width:'+p+'%"></span></span> '+p+'%</div>'}).join('')+'<div>☠ Flaws met: '+cb[4]+'</div></div></details>':'';
+  var dk='<details class="pcard"><summary><b>🎲 Dice and music</b></summary><div style="font-size:.88rem;line-height:1.7"><div class="fl">Dice skin on the TV</div><select id="dskS" onchange="dskSet(this.value)">'+DSK.map(function(D){var o=dskOpen(D);return'<option value="'+D[0]+'"'+(PL.dsk===D[0]?' selected':'')+(o?'':' disabled')+'>'+esc(D[1])+(o?'':' 🔒 '+D[6])+'</option>'}).join('')+'</select><div class="fl" style="margin-top:6px">My forge theme (plays on the TV while my item is forged)</div><select onchange="mthSet(this.value)"><option value="">The table\'s music</option>'+Object.keys(MPACKS).map(function(k){return'<option value="'+k+'"'+(PL.mth===k?' selected':'')+'>'+esc(k.charAt(0).toUpperCase()+k.slice(1))+'</option>'}).join('')+'</select></div></details>';
+  h+=sm+co+dk}catch(e){}return h}})();
+// ---- Presence carries the dice skin and the music theme ----
+(function(){var pp=plPresence;plPresence=function(){if(NET.room&&!f3Tv()){var rp=NET.room.presence;NET.room.presence=function(o){if(o&&o.role==='player'){o.dsk=PL.dsk||'iron';o.mth=PL.mth||''}return rp.apply(this,arguments)};try{return pp.apply(this,arguments)}finally{NET.room.presence=rp}}return pp.apply(this,arguments)}})();
+function f3Peer(n){return n&&NET.peers.find(function(p){return p.presence&&p.presence.role==='player'&&sameName(p.presence.name||'',n)})}
+// ---- Personal music theme on the TV ----
+(function(){var mt=musTick;musTick=function(st){try{if(st&&f3Tv()){var ow=Array.isArray(st.bench)?str(st.bench[2],32):'',p=f3Peer(ow),m=p&&p.presence.mth;if(m&&MPACKS[m])st=Object.assign({},st,{mus:m})}}catch(e){}return mt.call(this,st)}})();
+// ---- TV camera and dice skins ----
+(function(){var x=document.createElement('style');x.textContent='@keyframes camZ{0%{transform:scale(1)}30%{transform:scale(1.05)}100%{transform:scale(1)}}@keyframes camS{0%,100%{transform:none}15%{transform:translate(-14px,6px) rotate(-1deg)}30%{transform:translate(12px,-8px) rotate(1deg)}45%{transform:translate(-10px,4px)}60%{transform:translate(8px,-3px)}80%{transform:translate(-3px,2px)}}@keyframes camSlow{0%{transform:scale(1)}40%{transform:scale(1.14)}75%{transform:scale(1.14)}100%{transform:scale(1)}}@keyframes camVig{0%{opacity:0}30%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes wxRain{to{background-position:-60px 600px}}@keyframes wxSnow{to{background-position:40px 500px,-30px 300px}}@keyframes wxFlash{0%,92%,100%{opacity:0}93%,95%{opacity:.55}94%{opacity:.1}}@keyframes wxFog{0%{transform:translateX(-10%)}50%{transform:translateX(10%)}100%{transform:translateX(-10%)}}@keyframes crowd{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}';document.head.appendChild(x)})();
+function camShot(nat){var el=document.getElementById('pAnvil')||document.body;el.style.animation='none';void el.offsetWidth;el.style.transformOrigin='50% 40%';if(nat===20){el.style.animation='camSlow 2.8s ease-in-out';var v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8999;background:radial-gradient(circle,#0000 45%,#fbbf2455 75%,#000c);animation:camVig 2.8s ease-in-out forwards';document.body.appendChild(v);setTimeout(function(){v.remove()},2900)}else if(nat===1)el.style.animation='camS .7s ease-out';else el.style.animation='camZ .8s ease-out'}
+(function(){var td=tvDice;tvDice=function(st){var before=TVD.k;var r=td.apply(this,arguments);try{if(before!==null&&TVD.k!==before&&TVD.k){var p=String(TVD.k).split(':'),nat=num(p[1],1,20),who=str(p[4],32);if(f3Tv())camShot(nat);var pe=f3Peer(who),sk=pe&&DSK.find(function(D){return D[0]===pe.presence.dsk});if(sk&&sk[0]!=='iron'){var sv=document.getElementById('tvdS');if(sv){var pg=sv.querySelectorAll('polygon');if(pg[0]){pg[0].setAttribute('fill',sk[2]);if(nat!==20&&nat!==1)pg[0].setAttribute('stroke',sk[3])}var tx=document.getElementById('tvdN');if(tx)tx.setAttribute('fill',sk[4])}}}}catch(e){}return r}})();
+// ---- Crowd reactions: a burst when the table goes wild ----
+var CROWD=[];
+(function(){var fe=floatEmoji;floatEmoji=function(em){var r=fe.apply(this,arguments);try{if(f3Tv()){var t=Date.now();CROWD=CROWD.filter(function(x){return t-x<4000});CROWD.push(t);if(CROWD.length>=4&&!window.__crowdAt||CROWD.length>=4&&t-window.__crowdAt>6000){window.__crowdAt=t;CROWD=[];var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:30%;text-align:center;z-index:9001;pointer-events:none;font-size:3.4rem;font-weight:900;color:#fde68a;text-shadow:0 0 24px #f59e0b,0 4px 18px #000;animation:crowd 2.6s ease-out forwards';d.textContent=em+' The crowd goes wild! '+em;document.body.appendChild(d);setTimeout(function(){d.remove()},2700);for(var i=0;i<8;i++)setTimeout(function(){fe(em)},i*90)}}}catch(e){}return r}})();
+// ---- TV extras and phone alerts, each render ----
+var CMSEEN=null,AWV={};
+function plAwv(id,ci,n){AWV[id]=AWV[id]||{};AWV[id][ci]=n;plSend({kind:'awv',item:String(ci),label:n});toast('🏅 Vote sent')}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  // contracts: a new one buzzes every phone
+  var ids=st&&Array.isArray(st.cm)?st.cm.map(function(c){return String(c[0])}):[];if(CMSEEN===null){if(st)CMSEEN=ids}else{var nw=ids.filter(function(i){return CMSEEN.indexOf(i)<0});CMSEEN=ids;if(nw.length){var c=st.cm.find(function(z){return String(z[0])===nw[0]});if(tv)splash('📜 New contract','#fde68a',str(c&&c[1],40));else{toast('📜 New contract: '+str(c&&c[1],40));(window.__bzc='cm',buzz([60,40,60]));try{sfx('coin')}catch(e){}}}}
+  // titles on the TV
+  var tt=document.getElementById('tvTtl');if(tv&&st&&st.ptl&&typeof st.ptl==='object'&&Object.keys(st.ptl).length){if(!tt){tt=document.createElement('div');tt.id='tvTtl';tt.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:6px 10px;background:linear-gradient(#0000,#000b);font-size:1rem;pointer-events:none';document.body.appendChild(tt)}var th=Object.keys(st.ptl).slice(0,8).map(function(n){return'<span><b style="color:#fde68a">'+esc(str(n,32))+'</b> <span style="opacity:.8">'+esc(str(st.ptl[n],80))+'</span></span>'}).join('');if(tt.innerHTML!==th)tt.innerHTML=th}else if(tt)tt.remove();
+  // weather and time of day on the TV
+  var wx=document.getElementById('tvWx'),W=st&&Array.isArray(st.wx)?st.wx:null,wk=W?str(W[0],8)+'|'+str(W[1],8):'';if(tv&&W){if(!wx){wx=document.createElement('div');wx.id='tvWx';wx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden';document.body.appendChild(wx)}if(wx.dataset.k!==wk){wx.dataset.k=wk;var T={dawn:'linear-gradient(#fb923c33,#0000 60%)',day:'linear-gradient(#fef9c31a,#0000 50%)',dusk:'linear-gradient(#7c3aed33,#f9731622 40%,#0000 70%)',night:'linear-gradient(#020617aa,#1e1b4b55 60%,#0000)'}[W[0]]||'',P={rain:'<div style="position:absolute;inset:-20%;background:repeating-linear-gradient(105deg,#93c5fd00 0 18px,#93c5fd55 18px 19px);background-size:60px 60px;animation:wxRain .5s linear infinite"></div>',storm:'<div style="position:absolute;inset:-20%;background:repeating-linear-gradient(105deg,#93c5fd00 0 12px,#bfdbfe77 12px 13px);background-size:50px 50px;animation:wxRain .35s linear infinite"></div><div style="position:absolute;inset:0;background:#e0e7ff;animation:wxFlash 7s infinite"></div>',snow:'<div style="position:absolute;inset:-20%;background-image:radial-gradient(#fff 1.5px,#0000 2px),radial-gradient(#fffc 1px,#0000 1.5px);background-size:60px 60px,37px 37px;animation:wxSnow 9s linear infinite"></div>',ash:'<div style="position:absolute;inset:-20%;background-image:radial-gradient(#a8a29e 1.5px,#0000 2px),radial-gradient(#f97316aa 1px,#0000 1.5px);background-size:70px 70px,47px 47px;animation:wxSnow 14s linear infinite"></div>',fog:'<div style="position:absolute;inset:0 -20%;background:linear-gradient(#0000 30%,#e5e7eb33 60%,#e5e7eb55);filter:blur(12px);animation:wxFog 20s ease-in-out infinite"></div>'}[W[1]]||'';wx.innerHTML='<div style="position:absolute;inset:0;background:'+T+'"></div>'+P}}else if(wx)wx.remove();
+  // awards: vote on the phone, winners on the TV
+  var A=st&&Array.isArray(st.aw)?st.aw:null,ac=document.getElementById('awCard');
+  if(A&&!tv&&A[0]){var id=str(A[4],16),cats=(A[1]||[]).slice(0,6).map(function(c){return str(c,40)}),cand=(A[2]||[]).slice(0,8).map(function(c){return str(c,32)}).filter(function(n){return!sameName(n,PL.name||'')}),mine=AWV[id]||{};
+    var ah='<div class="pcard" style="border-color:#fbbf24"><h3>🏅 Awards of the night</h3>'+cats.map(function(c,ci){return'<div style="margin:6px 0"><div class="fl">'+esc(c)+'</div><div class="row" style="gap:4px;flex-wrap:wrap">'+cand.map(function(n){return'<button class="nb'+(mine[ci]===n?' on':'')+'" onclick="plAwv(\''+id+'\','+ci+',\''+esc(n).replace(/'/g,"\\'")+'\')">'+esc(n)+'</button>'}).join('')+'</div></div>'}).join('')+'</div>';
+    var host=document.getElementById('pAnvil');if(host&&host.parentNode){if(!ac){ac=document.createElement('div');ac.id='awCard';host.parentNode.insertBefore(ac,host)}if(ac.dataset.h!==ah){ac.dataset.h=ah;ac.innerHTML=ah}}}else if(ac)ac.remove();
+  var ao=document.getElementById('tvAw');if(tv&&A&&(A[0]||A[3])){if(!ao){ao=document.createElement('div');ao.id='tvAw';document.body.appendChild(ao)}var oh=A[0]?'<div style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:#000c;border:2px solid #fbbf24;border-radius:12px;padding:8px 18px;font-size:1.3rem;color:#fde68a">🏅 Vote for tonight\'s awards on your phone</div>':'<div style="position:fixed;inset:0;z-index:9500;background:radial-gradient(circle,#1c1917f2,#000f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center"><div style="font-size:3rem;font-weight:900;color:#fbbf24;text-shadow:0 0 24px #f59e0b">🏅 Awards of the night</div>'+(A[3]||[]).slice(0,6).map(function(x){return'<div style="font-size:1.6rem;animation:tvStepIn .8s ease-out"><span style="opacity:.75">'+esc(str(x[0],40))+'</span><br><b style="font-size:2.2rem;color:#fde68a">'+esc(str(x[1],32)||'—')+'</b></div>'}).join('')+'</div>';if(ao.dataset.h!==oh){ao.dataset.h=oh;ao.innerHTML=oh}}else if(ao)ao.remove();
+}catch(e){}return r}})();
+
+// ======== Phone experience: tap-to-explain, simple mode and unlocks, tidier tabs, your-turn screen, offline, touch, card wallet, notifications, light theme, problem reports ========
+var PERR=[];window.addEventListener('error',function(e){try{PERR.push(String(e.message||'').slice(0,100)+' @'+(e.lineno||0));PERR=PERR.slice(-3)}catch(x){}});
+function g3Get(k,d){try{var v=localStorage.getItem('grandforge.'+k);return v===null?d:v}catch(e){return d}}
+function g3Set(k,v){try{localStorage.setItem('grandforge.'+k,v)}catch(e){}}
+var NOTIF=(function(){var d={turn:1,cm:1,dice:1,fs:matchMedia('(max-width:760px)').matches?1:0,tap:1};try{var o=JSON.parse(localStorage.getItem('grandforge.notif')||'{}');Object.keys(d).forEach(function(k){if(o[k]!=null)d[k]=o[k]?1:0})}catch(e){}return d})();
+function notifSet(k,v){NOTIF[k]=v?1:0;g3Set('notif',JSON.stringify(NOTIF))}
+// ---- presence also carries the phone's last problems, for the DM's health check ----
+(function(){var pp=plPresence;plPresence=function(){if(NET.room&&!document.body.classList.contains('tv')){var rp=NET.room.presence;NET.room.presence=function(o){if(o&&o.role==='player'&&PERR.length)o.er=PERR.slice(-3);return rp.apply(this,arguments)};try{return pp.apply(this,arguments)}finally{NET.room.presence=rp}}return pp.apply(this,arguments)}})();
+// ---- Tap and hold any game word to see what it means ----
+var KWX=null;
+function kwIndex(){if(KWX)return KWX;KWX=[];try{kwFlat().forEach(function(e){[e.n].concat(e.also?String(e.also).split('|'):[]).forEach(function(w){w=String(w).trim();if(w.length<3)return;KWX.push({w:w,re:new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i'),e:e})})})}catch(x){}KWX.sort(function(a,b){return b.w.length-a.w.length});return KWX}
+function kwAt(x,y,el){var txt='',off=-1;try{var r=document.caretRangeFromPoint?document.caretRangeFromPoint(x,y):null;if(r&&r.startContainer&&r.startContainer.nodeType===3){txt=r.startContainer.textContent;off=r.startOffset}}catch(e){}if(!txt)txt=(el&&el.textContent||'').slice(0,400);if(!txt)return null;
+  var best=null,bd=1e9;kwIndex().forEach(function(k){var m=k.re.exec(txt);if(!m)return;var s=m.index,e=s+m[0].length,dd=off<0?0:off<s?s-off:off>e?off-e:0;if(dd<bd||dd===bd&&best&&k.w.length>best.w.length){bd=dd;best=k}});return best&&(off<0||bd<=12)?best.e:null}
+function kwPop(e,x,y){var o=document.getElementById('kwPop');if(!o){o=document.createElement('div');o.id='kwPop';o.style.cssText='position:fixed;z-index:9600;max-width:min(340px,90vw);background:var(--card2);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #000a;font-size:.9rem;line-height:1.45;color:var(--text)';document.body.appendChild(o);document.addEventListener('pointerdown',function(ev){if(!ev.target.closest||!ev.target.closest('#kwPop'))o.style.display='none'},true)}
+  o.innerHTML='<div style="font-weight:800;color:var(--gold)">'+esc(e.n)+'</div><div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">'+esc(e.g)+'</div><div>'+esc(e.t)+'</div><div style="margin-top:6px;font-size:.78rem;color:var(--muted)">More in 📚 Keywords</div>';o.style.display='block';var w=o.offsetWidth,h=o.offsetHeight;o.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';o.style.top=(y+h+20<innerHeight?y+14:Math.max(6,y-h-14))+'px'}
+document.addEventListener('contextmenu',function(ev){if(!NOTIF.tap||document.body.classList.contains('tv'))return;var t=ev.target;if(t.closest&&t.closest('input,textarea,select,a'))return;var e=kwAt(ev.clientX,ev.clientY,t);if(!e)return;ev.preventDefault();kwPop(e,ev.clientX,ev.clientY)});
+// ---- Simple mode: the forge opens up as a player collects items ----
+var UNL=[[0,['items','inv']],[1,['ren']],[2,['shop']],[3,['star','brew']]],TABID={items:'pItems',inv:'pInv',ren:'pRen',star:'pStar',shop:'pShop',brew:'pBrew'},TABNM={ren:'Renown',shop:'Shop',star:'Star Altar',brew:'Brew'};
+function myCount(){return Object.keys(MYI||{}).filter(function(k){return MYI[k]}).length}
+function simpleOn(){var m=g3Get('simple',navigator.webdriver?'off':'auto');return m==='on'||m==='auto'&&myCount()<3}
+function unlocked(){var n=myCount(),u=[];UNL.forEach(function(x){if(!simpleOn()||n>=x[0])u=u.concat(x[1])});return u}
+function simpleSet(v){g3Set('simple',v);simpleApply();try{plRender()}catch(e){}try{if(document.getElementById('dispO').classList.contains('vi'))openDisplay()}catch(e){}}
+function simpleApply(){var u=unlocked(),on=simpleOn();Object.keys(TABID).forEach(function(t){var el=document.getElementById(TABID[t]);if(el)el.classList.toggle('g3lock',on&&u.indexOf(t)<0)});var b=document.getElementById('pTabs');if(b)b.querySelectorAll('button').forEach(function(x){var t=(x.getAttribute('onclick')||'').replace(/.*ptab\('(\w+)'\).*/,'$1');x.style.display=on&&u.indexOf(t)<0?'none':''});
+  if(on&&u.indexOf(PTAB)<0)try{ptab('items')}catch(e){}
+  var sb=document.getElementById('simpleBar');if(on&&!document.body.classList.contains('tv')){if(!sb){sb=document.createElement('div');sb.id='simpleBar';sb.style.cssText='border:1px solid rgba(52,211,153,.5);background:rgba(16,185,129,.08);border-radius:10px;padding:7px 10px;margin:0 0 10px;font-size:.84rem;display:flex;gap:8px;align-items:center';var t=document.getElementById('pTabs');if(t&&t.parentNode)t.parentNode.insertBefore(sb,t)}var nx=UNL.find(function(x){return x[0]>myCount()});sb.innerHTML='<span style="flex:1">🌱 Simple mode: more of the forge opens as you collect items.'+(nx?' Next at '+nx[0]+' item'+(nx[0]>1?'s':'')+': '+nx[1].map(function(t){return TABNM[t]}).join(', ')+'.':'')+'</span><button class="nb" style="font-size:.78rem" onclick="simpleSet(\'off\')">Show everything</button>'}else if(sb)sb.remove();
+  var lv=+g3Get('unl','-1'),n=myCount(),cur=-1;UNL.forEach(function(x,i){if(n>=x[0])cur=i});if(lv>=0&&cur>lv&&on===false&&g3Get('simple','auto')==='auto'||lv>=0&&cur>lv&&on){var nw=[];UNL.slice(lv+1,cur+1).forEach(function(x){nw=nw.concat(x[1])});nw=nw.filter(function(t){return TABNM[t]});if(nw.length){toast('🔓 New for you: '+nw.map(function(t){return TABNM[t]}).join(', '));try{sfx('lvl')}catch(e){}}}if(cur!==lv)g3Set('unl',String(cur))}
+(function(){var x=document.createElement('style');x.textContent='.g3lock{display:none!important}';document.head.appendChild(x)})();
+// ---- Tidier tabs: icons and an item count ----
+(function(){var pt=ptab;ptab=function(t){var r=pt.apply(this,arguments);try{var b=document.getElementById('pTabs'),ic={items:'⚔',inv:'🎒',ren:'⭐',star:'✦',shop:'🛒',brew:'🧪'};if(b)b.querySelectorAll('button').forEach(function(x){var k=(x.getAttribute('onclick')||'').replace(/.*ptab\('(\w+)'\).*/,'$1');if(ic[k]&&x.textContent.indexOf(ic[k])<0)x.innerHTML=ic[k]+'<br>'+x.innerHTML+(k==='items'&&myCount()?' <small style="opacity:.7">'+myCount()+'</small>':'')});simpleApply()}catch(e){}return r}})();
+// ---- Your turn: the roll call fills the screen ----
+var TURNX={};
+(function(){var x=document.createElement('style');x.textContent='body.turnfs #pCall.call{position:fixed;inset:0;z-index:85;margin:0;border-radius:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:28px 18px;font-size:1.15rem;background:var(--bg)}body.turnfs #pCall.call .big{font-size:2rem}body.turnfs #pCall.call button{min-height:54px;font-size:1.1rem}#turnX{position:absolute;top:10px;right:10px;min-height:auto!important;font-size:.85rem!important}';document.head.appendChild(x)})();
+function turnUpdate(){var c=document.getElementById('pCall'),tv=document.body.classList.contains('tv');if(!c||tv){document.body.classList.remove('turnfs');return}var act=c.classList.contains('call')&&!c.classList.contains('idle')&&!c.classList.contains('turn')&&!!c.querySelector('button'),key=c.textContent.trim().slice(0,80),fs=act&&NOTIF.fs&&!TURNX[key];
+  if(fs&&!document.body.classList.contains('turnfs')){if(NOTIF.turn)buzz([90,50,90]);if(!document.getElementById('turnX')){var b=document.createElement('button');b.id='turnX';b.className='nb';b.textContent='✕ Back to my page';b.onclick=function(){TURNX[key]=1;document.body.classList.remove('turnfs');b.remove()};c.appendChild(b)}}
+  document.body.classList.toggle('turnfs',!!fs);if(!fs){var bx=document.getElementById('turnX');if(bx)bx.remove()}}
+// ---- Offline: rolls are kept and sent when the phone reconnects ----
+var OFF={was:null,n:0};
+function offUpdate(){if(!NET.room||document.body.classList.contains('tv'))return;var on=!!NET.conn,bar=document.getElementById('offBar');if(OFF.was===true&&!on)OFF.n=0;if(OFF.was===false&&on){try{plPresence()}catch(e){}if(OFF.n)toast('📶 Back online: '+OFF.n+' roll'+(OFF.n>1?'s':'')+' sent');OFF.n=0}OFF.was=on;
+  if(!on){if(!bar){bar=document.createElement('div');bar.id='offBar';bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:95;background:#b45309;color:#fff;text-align:center;font-size:.85rem;padding:5px 8px';document.body.appendChild(bar)}bar.textContent='📶 Reconnecting… '+(OFF.n?OFF.n+' roll'+(OFF.n>1?'s':'')+' waiting, they will be sent automatically':'your rolls will be kept and sent')}else if(bar)bar.remove()}
+(function(){var ps=plSend;plSend=function(r){if(NET.room&&!NET.conn)OFF.n++;return ps.apply(this,arguments)}})();
+setInterval(offUpdate,2000);
+// ---- Bigger touch targets on phones ----
+(function(){var x=document.createElement('style');x.textContent='@media (max-width:760px){button,.nb,.b,select,input[type=text],input[type=number]{min-height:44px}.nb{padding-left:12px;padding-right:12px}.row{gap:8px}label input[type=checkbox]{width:22px!important;height:22px}}';document.head.appendChild(x)})();
+// ---- Card wallet: swipe through your items, tap to flip ----
+function openCards(){var L=Object.keys(MYI||{}).map(function(k){return MYI[k]}).filter(Boolean);if(!L.length){toast('No items yet',true);return}var o=document.getElementById('cwO');if(!o){o=document.createElement('div');o.id='cwO';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;flex-direction:column';document.body.appendChild(o)}
+  o.innerHTML='<div style="display:flex;align-items:center;padding:10px 14px"><b style="flex:1;color:var(--gold)">🃏 My items · '+L.length+'</b><button class="nb" onclick="document.getElementById(\'cwO\').remove()">Close</button></div><div style="flex:1;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 7vw 20px;align-items:center">'+L.map(function(it){var rar=str(it.rar||'',20),pw=Array.isArray(it.pw)?it.pw.slice(0,8):[];return'<div onclick="this.classList.toggle(\'fl2\')" style="scroll-snap-align:center;flex:0 0 min(78vw,340px);height:min(72vh,520px);perspective:900px;cursor:pointer" class="cwc"><div class="cwi" style="position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d"><div style="position:absolute;inset:0;backface-visibility:hidden;background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--gold);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden"><div style="width:100%;max-width:240px">'+(typeof itArt==='function'?itArt(it,'100%'):'')+'</div><div style="font-weight:800;font-size:1.1rem;text-align:center">'+esc(str(it.name,80))+'</div><div style="color:var(--muted);font-size:.85rem">'+esc(str(it.tier,40))+(rar?' · '+esc(rar):'')+'</div><div style="margin-top:auto;font-size:.75rem;color:var(--dim)">Tap to flip</div></div><div style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;overflow:auto;font-size:.86rem;line-height:1.45"><div style="font-weight:800;color:var(--gold);margin-bottom:6px">'+esc(str(it.name,80))+'</div>'+(pw.length?pw.map(function(p){return'<div style="margin:5px 0"><b'+(p&&p[2]?' style="color:#fca5a5"':'')+'>'+esc(str(p&&p[0],60))+'</b><br>'+esc(str(p&&p[1],300))+'</div>'}).join(''):'<div class="hint">No powers listed.</div>')+'</div></div></div>'}).join('')+'</div>';
+  var st=document.getElementById('cwS');if(!st){st=document.createElement('style');st.id='cwS';st.textContent='.cwc.fl2 .cwi{transform:rotateY(180deg)}';document.head.appendChild(st)}}
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{if(myCount())h='<div style="text-align:right;margin:-4px 0 6px"><button class="nb" style="font-size:.82rem" onclick="openCards()">🃏 Card view</button></div>'+h}catch(e){}return h}})();
+// ---- Settings: theme, simple mode, notifications, tap-to-explain ----
+(function(){var dh=dispHtml;dispHtml=function(){var h=dh.apply(this,arguments),d=dispGet(),sm=g3Get('simple','auto');var tg=function(k,t){return'<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:.9rem"><input type="checkbox" style="width:auto" '+(NOTIF[k]?'checked':'')+' onchange="notifSet(\''+k+'\',this.checked)"> '+t+'</label>'};
+  return'<div class="fl" style="margin-top:0">Theme</div><div class="seg">'+[['','Dark'],['lt','Light']].map(function(o){return'<button class="'+((d.th||'')===o[0]?'on s':'')+'" onclick="dispSet(\'th\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div><div class="fl" style="margin-top:12px">Simple mode</div><div class="seg">'+[['auto','Until 3 items'],['on','Always'],['off','Off']].map(function(o){return'<button class="'+(sm===o[0]?'on s':'')+'" onclick="simpleSet(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div><small style="display:block;color:var(--muted);margin-top:4px">Hides the Renown, Shop, Altar and Brew tabs until you have items to use them with.</small><div class="fl" style="margin-top:12px">Alerts on this phone</div>'+tg('turn','📳 Buzz when the table waits on my roll')+tg('cm','📳 Buzz when a new contract is posted')+tg('dice','📳 Buzz on a natural 20 or 1')+tg('fs','⛶ Roll calls fill the screen')+tg('tap','👆 Tap and hold a game word to see what it means')+'<div style="margin-top:12px"></div>'+h}})();
+(function(){var da=dispApply;dispApply=function(){var r=da.apply(this,arguments);try{document.body.classList.toggle('lt',dispGet().th==='lt')}catch(e){}return r}})();
+(function(){var x=document.createElement('style');x.textContent='body.lt{--bg:#f5f5f4;--panel:#fafaf9;--card:#ffffff;--card2:#f4f4f5;--text:#18181b;--muted:#52525b;--dim:#93939c;--bdr:#d4d4d8;--gold:#b45309;background:var(--bg);color:var(--text)}body.lt .ptabs{background:rgba(245,245,244,.95)!important}body.lt .ptabs button{background:#fff!important;color:#3f3f46!important}body.lt .ptabs button.on{color:#b45309!important}body.lt input,body.lt select,body.lt textarea{background:#fff;color:#18181b;border-color:#d4d4d8}body.lt .pcard{background:var(--card);border-color:var(--bdr)}body.lt .nb{background:#f4f4f5;color:#27272a;border-color:#d4d4d8}body.lt .hint,body.lt small{color:#52525b}';document.head.appendChild(x)})();
+try{dispApply()}catch(e){}
+// ---- Tour: two more stops ----
+try{TOUR_STEPS.splice(TOUR_STEPS.length-1,0,['#pItems','Tap and hold','Tap and hold (or right-click) any game word, like Resonance or Instability, to see what it means.'])}catch(e){}
+// ---- Respect the alert settings in earlier features ----
+(function(){var bz=buzz;buzz=function(p){var c=window.__bzc;window.__bzc=null;if(c&&!NOTIF[c])return;return bz.apply(this,arguments)}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{turnUpdate();simpleApply()}catch(e){}return r}})();
+
+// ======== Excitement (phones and TV): odds build-up, boons, choice previews, private reveal, highlights, sound and volume ========
+// ---- Volume and new sounds ----
+PL.vol=+(g3Get('vol','1'));if(!(PL.vol>=0&&PL.vol<=1))PL.vol=1;
+(function(){var t0=tone;tone=function(f,t,d,ty,v){return t0.call(this,f,t,d,ty,(v||0)*PL.vol)};var n0=noise;noise=function(t,d,v,f){return n0.call(this,t,d,(v||0)*PL.vol,f)}})();
+(function(){var sf=sfx;sfx=function(k,x){if(['coin','lvl','win','drum','reveal'].indexOf(k)<0)return sf.apply(this,arguments);if(!SND.on)return;var a;try{a=ac()}catch(e){return}if(!a)return;var t=a.currentTime;try{
+  if(k==='coin'){tone(1568,t,.12,'square',.03);tone(2093,t+.08,.25,'square',.03)}
+  else if(k==='lvl'){[523,659,784].forEach(function(f,i){tone(f,t+i*.09,.35,'triangle',.06)})}
+  else if(k==='win'){[392,523,659,784,1047].forEach(function(f,i){tone(f,t+i*.08,.6,'triangle',.07)})}
+  else if(k==='drum'){for(var i=0;i<18;i++)noise(t+i*.11,.06,.12+i*.012,300+i*20);tone(98,t+2,1.2,'sine',.12)}
+  else if(k==='reveal'){[262,330,392,523,659,784].forEach(function(f,i){tone(f,t+i*.07,1.4,'triangle',.05)});noise(t,.4,.12,3000)}}catch(e){}}})();
+function volSet(v){PL.vol=Math.max(0,Math.min(1,+v||0));g3Set('vol',String(PL.vol));try{sfx('chime')}catch(e){}}
+(function(){var dh=dispHtml;dispHtml=function(){return'<div class="fl" style="margin-top:0">Sound volume</div><input type="range" min="0" max="1" step="0.05" value="'+PL.vol+'" style="width:100%" oninput="volSet(this.value)"><div style="margin-top:12px"></div>'+dh.apply(this,arguments)}})();
+// ---- The Awakening: odds fill up with a drumroll; the boons are named ----
+var AWK={k:null};
+function awkHtml(st,big){var L=Array.isArray(st.aod)?st.aod.slice(0,16):[],B=Array.isArray(st.bn)?st.bn.slice(0,11):[],T=B[0]||[];var col=function(f){return f>=.85?'#fbbf24':f>=.6?'#a855f7':f>=.3?'#3b82f6':'#78716c'};
+  return'<div style="text-align:center;font-weight:900;font-size:'+(big?'2.2rem':'1.2rem')+';color:#fde68a;text-shadow:0 0 18px #f59e0b">The Awakening</div>'+(T[0]?'<div style="text-align:center;font-size:'+(big?'1.4rem':'.95rem')+';margin:4px 0 8px">✨ <b>'+esc(str(T[0],30))+'</b> ('+(num(T[1],-99,99)>=0?'+':'')+num(T[1],-99,99)+')</div>':'')+
+  '<div style="display:flex;height:'+(big?'34px':'20px')+';border-radius:8px;overflow:hidden;border:1px solid #fbbf2466;background:#0006">'+L.map(function(x,i){var w=num(x[1],0,20)*5;return'<div title="'+esc(str(x[0],24))+' '+w+'%" style="width:0;background:'+col(+x[2]||0)+';border-right:1px solid #0008;animation:awkF 2.4s ease-out forwards;animation-delay:'+(i*.15)+'s;--w:'+w+'%"></div>'}).join('')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-top:6px;font-size:'+(big?'1rem':'.78rem')+'">'+L.map(function(x){return'<span><span style="color:'+col(+x[2]||0)+'">■</span> '+esc(str(x[0],24))+' '+num(x[1],0,20)*5+'%</span>'}).join('')+'</div>'+
+  (B.length>1?'<div style="text-align:center;font-size:'+(big?'.95rem':'.75rem')+';opacity:.85;margin-top:6px">'+B.slice(1).map(function(b){return esc(str(b[0],30))+' '+(num(b[1],-99,99)>0?'+':'')+num(b[1],-99,99)}).join(' · ')+'</div>':'')}
+(function(){var x=document.createElement('style');x.textContent='@keyframes awkF{to{width:var(--w)}}@keyframes revIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1deg);opacity:1}100%{transform:none}}';document.head.appendChild(x)})();
+// ---- One render hook for this batch ----
+var REVSEEN={};try{REVSEEN=JSON.parse(localStorage.getItem('grandforge.revseen')||'{}')||{}}catch(e){}
+function plReveal(it,st){var o=document.getElementById('revO');if(o)o.remove();o=document.createElement('div');o.id='revO';o.style.cssText='position:fixed;inset:0;z-index:9700;background:radial-gradient(circle,#1c1917f5,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center';o.onclick=function(){o.remove()};setTimeout(function(){if(o.parentNode)o.remove()},7000);
+  var my=MYI[str(it.date,40)],fr=+it.frac||0,col=fr>=.85?'#fbbf24':fr>=.6?'#c084fc':fr>=.3?'#93c5fd':'#e7e5e4';
+  o.innerHTML='<div style="font-size:.95rem;color:#a8a29e;letter-spacing:.2em">YOUR ITEM AWAKENS</div><div style="width:min(70vw,300px);animation:revIn 1.2s ease-out">'+(my&&typeof itArt==='function'?itArt(my,'100%'):'<div style="font-size:5rem">⚒</div>')+'</div><div style="font-size:1.7rem;font-weight:900;color:'+col+';text-shadow:0 0 20px '+col+';animation:revIn 1.4s ease-out">'+esc(str(it.name,80))+'</div><div style="font-size:1.1rem;color:#e7e5e4">'+esc(str(it.tier,40))+'</div><div style="font-size:.8rem;color:#78716c;margin-top:16px">Tap to close</div>';document.body.appendChild(o);try{sfx(fr>=.6?'reveal':'awaken',fr)}catch(e){}window.__bzc='dice';buzz(fr>=.85?[80,40,80,40,500]:[120])}
+var HLK=null;
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  // the Awakening build-up
+  var ak=st&&Array.isArray(st.aod)&&st.aod.length?str(st.forge,30)+'|'+(Array.isArray(st.bench)?st.bench.join(','):'')+'|'+JSON.stringify(st.aod).length:null,ao=document.getElementById('awkB');
+  if(ak){var host=tv?document.body:document.getElementById('pAnvil');if(!ao&&host){ao=document.createElement('div');ao.id='awkB';ao.style.cssText=tv?'position:fixed;left:8vw;right:8vw;top:6vh;z-index:70;background:#000c;border:2px solid #fbbf24;border-radius:16px;padding:16px 20px':'border:1px solid #fbbf24;border-radius:12px;padding:10px;margin:8px 0;background:#0004';if(tv)host.appendChild(ao);else host.parentNode.insertBefore(ao,host);ao.innerHTML=awkHtml(st,tv)}if(ao&&AWK.k!==ak){AWK.k=ak;ao.innerHTML=awkHtml(st,tv);try{sfx('drum')}catch(e){}}}else if(ao){ao.remove();AWK.k=null}
+  // choice previews: tap a choice to see what it leans toward
+  if(st&&Array.isArray(st.chp)&&!tv){var sp=document.querySelectorAll('#pAnvil .chl span');sp.forEach(function(el,i){var t=str(st.chp[i],140);if(!t||el.dataset.p===t)return;el.dataset.p=t;el.style.cursor='pointer';el.title=t;el.onclick=function(ev){kwPop({n:el.textContent,g:'This choice',t:t},ev.clientX,ev.clientY)}})}
+  // private reveal on the owner's phone
+  if(st&&st.kind==='done'&&st.item&&st.item.date&&!tv){var ow=Array.isArray(st.bench)?str(st.bench[2],32):'',d=str(st.item.date,40);if(ow&&PL.name&&sameName(ow,PL.name)&&!REVSEEN[d]){REVSEEN[d]=1;try{localStorage.setItem('grandforge.revseen',JSON.stringify(REVSEEN))}catch(e){}if(window.__revInit)plReveal(st.item,st)}}if(st)window.__revInit=1;
+  // highlights: a card on each phone, a reel on the TV
+  var H=st&&Array.isArray(st.hl)?st.hl:null,hc=document.getElementById('hlC');
+  if(H&&!tv){var mine=(H[1]||[]).find(function(x){return PL.name&&sameName(str(x[0],32),PL.name)});if(mine){var hh='<div class="pcard" style="border-color:#fbbf24"><h3>🎬 Your best moment tonight</h3><div style="font-size:1.05rem">'+esc(str(mine[1],140))+'</div></div>';var host2=document.getElementById('pAnvil');if(host2&&host2.parentNode){if(!hc){hc=document.createElement('div');hc.id='hlC';host2.parentNode.insertBefore(hc,host2)}if(hc.dataset.h!==hh){hc.dataset.h=hh;hc.innerHTML=hh;if(HLK!==H[0]){HLK=H[0];try{sfx('win')}catch(e){}}}}}else if(hc)hc.remove()}else if(hc)hc.remove();
+  var hr=document.getElementById('hlR');if(H&&tv){if(!hr){hr=document.createElement('div');hr.id='hlR';hr.style.cssText='position:fixed;inset:0;z-index:9400;background:radial-gradient(circle,#1c1917f0,#000f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px';document.body.appendChild(hr);hr.dataset.i='0'}if(hr.dataset.k!==String(H[0])){hr.dataset.k=String(H[0]);hr.dataset.i='0';try{sfx('win')}catch(e){}}var L=H[1]||[],i=(+hr.dataset.i||0)%Math.max(1,L.length),x=L[i]||['',''],hh2='<div style="font-size:1.4rem;color:#a8a29e;letter-spacing:.2em">TONIGHT\'S HIGHLIGHTS</div><div style="font-size:3rem;font-weight:900;color:#fde68a;animation:tvStepIn .8s ease-out">'+esc(str(x[0],32))+'</div><div style="font-size:1.8rem;max-width:80vw">'+esc(str(x[1],140))+'</div><div style="opacity:.5">'+(i+1)+' / '+L.length+'</div>';if(hr.innerHTML!==hh2)hr.innerHTML=hh2}else if(hr)hr.remove();
+}catch(e){}return r}})();
+setInterval(function(){var hr=document.getElementById('hlR');if(hr){hr.dataset.i=String((+hr.dataset.i||0)+1);try{plRender()}catch(e){}}},6000);
+
+// ======== Construct companions on the owner's phone ========
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{var st=f3St(),L=st&&Array.isArray(st.cmp)?st.cmp:[],mine=L.filter(function(c){return PL.name&&sameName(str(c[0],32),PL.name)});if(mine.length)h+='<div class="fl" style="margin-top:12px">⚙ Companions</div>'+mine.map(function(c){var xp=num(c[10],0,999),need=Math.max(1,num(c[11],1,999));return'<div class="pcard" style="margin:6px 0;padding:10px"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(str(c[1],60))+'</b><small>Level '+num(c[2],1,20)+' · '+esc(str(c[3],12))+'</small></div><div style="font-size:.88rem;margin-top:4px">AC '+num(c[4],0,40)+' · HP '+num(c[5],0,999)+' · Speed '+esc(str(c[6],40))+'</div><div style="font-size:.88rem">'+esc(str(c[7],90))+'</div><div class="hint" style="margin-top:4px">'+esc(str(c[8],200))+(str(c[9],200)?' <b>'+esc(str(c[9],200))+'</b>':'')+'</div><div style="height:6px;background:#0005;border-radius:4px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+Math.round(xp/need*100)+'%;background:var(--gold)"></div></div><small class="hint">'+xp+' / '+need+' xp to the next level (one per long rest)</small></div>'}).join('')}catch(e){}return h}})();
+
+// ======== Runes, blueprints and the masterpiece contest on phones ========
+var PRUNES=[['fire','ᚠ','Fire'],['ward','ᛉ','Ward'],['swift','ᚱ','Swift'],['bind','ᚾ','Bind'],['light','ᛋ','Light'],['storm','ᚦ','Storm'],['life','ᛒ','Life'],['shadow','ᛇ','Shadow'],['mind','ᛗ','Mind']],RSEL=[];
+function plRunes(d){var it=MYI[d];if(!it)return;RSEL=[];var o=document.getElementById('rnO');if(o)o.remove();o=document.createElement('div');o.id='rnO';o.style.cssText='position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:14px';o.innerHTML='<div class="pcard" style="max-width:420px;width:100%"><h3 style="margin-top:0">ᚱ Inscribe runes on '+esc(str(it.name,60))+'</h3><p class="hint">Pick three runes in order. Neighboring runes that form a word grant a power. Matching first and last runes echo the word. One inscription per item, and it is permanent.</p><div id="rnPick" style="font-size:2rem;text-align:center;letter-spacing:.3em;min-height:2.6rem;color:var(--gold)"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">'+PRUNES.map(function(r){return'<button class="nb" style="font-size:1rem" onclick="rnAdd(\''+r[0]+'\')"><span style="font-size:1.4rem">'+r[1]+'</span><br>'+r[2]+'</button>'}).join('')+'</div><div style="display:flex;gap:6px"><button class="nb" onclick="RSEL=[];rnShow()">Clear</button><button class="nb" style="flex:1" id="rnGo" disabled onclick="rnSend(\''+String(d).replace(/'/g,'')+'\')">Inscribe</button><button class="nb" onclick="document.getElementById(\'rnO\').remove()">Cancel</button></div></div>';document.body.appendChild(o);rnShow()}
+function rnAdd(k){if(RSEL.length<3)RSEL.push(k);rnShow()}
+function rnShow(){var e=document.getElementById('rnPick');if(e)e.textContent=RSEL.map(function(k){var r=PRUNES.find(function(x){return x[0]===k});return r?r[1]:''}).join(' ')||'· · ·';var g=document.getElementById('rnGo');if(g)g.disabled=RSEL.length<3}
+function rnSend(d){if(RSEL.length<3)return;plSend({kind:'rune',item:str(d,40),label:RSEL.join(',')});toast('ᚱ Runes sent to the forge');var o=document.getElementById('rnO');if(o)o.remove()}
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{var st=f3St(),B=st&&Array.isArray(st.bp)?st.bp.filter(function(b){return PL.name&&sameName(str(b[0],32),PL.name)}):[];if(B.length)h+='<div class="fl" style="margin-top:12px">📐 Blueprints</div>'+B.map(function(b){return'<div class="pcard" style="margin:6px 0;padding:8px 10px"><b>'+esc(str(b[1],60))+'</b><div class="hint">'+esc(str(b[2],140))+' Ask the DM to use it when you forge.</div></div>'}).join('');var ks=Object.keys(MYI||{}).filter(function(k){return MYI[k]&&!MYI[k].rune});if(ks.length)h+='<div class="fl" style="margin-top:12px">ᚱ Rune inscription</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+ks.slice(0,12).map(function(k){return'<button class="nb" style="font-size:.82rem" onclick="plRunes(\''+String(k).replace(/'/g,'')+'\')">ᚱ '+esc(str(MYI[k].name,28))+'</button>'}).join('')+'</div>'}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv(),M=st&&Array.isArray(st.mp)?st.mp:null,el=document.getElementById('mpB');if(M){if(!el){el=document.createElement('div');el.id='mpB';el.style.cssText=tv?'position:fixed;left:50%;transform:translateX(-50%);bottom:3vh;z-index:66;background:#000c;border:2px solid #fbbf24;border-radius:14px;padding:10px 22px;font-size:1.4rem;text-align:center':'border:1px solid #fbbf24;border-radius:10px;padding:7px 10px;margin:0 0 10px;font-size:.86rem;background:rgba(251,191,36,.08)';var host=tv?document.body:document.getElementById('pTabs');if(tv)host.appendChild(el);else if(host&&host.parentNode)host.parentNode.insertBefore(el,host)}var hh=M[1]?'🏆 <b>'+esc(str(M[0],40))+'</b>: '+M[1].map(function(x,i){return['🥇','🥈','🥉'][i]+' '+esc(str(x[0],24))+' ('+esc(str(x[1],40))+')'}).join(' · '):'🏆 Masterpiece contest: <b>'+esc(str(M[0],40))+'</b>. Your best item forged from now on is entered.';if(el.dataset.h!==hh){el.dataset.h=hh;el.innerHTML=hh}}else if(el)el.remove()}catch(e){}return r}})();
+
+// ======== Bounties, guild, vault and stronghold on phones (Renown tab) ========
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St();if(!st)return h;var x='';
+  if(Array.isArray(st.gld)){var g=st.gld.find(function(m){return PL.name&&sameName(str(m[0],32),PL.name)});if(g)x+='<div class="pcard" style="margin:8px 0;padding:10px"><b>🏛 '+esc(str(g[1],40))+'</b><div>'+esc(str(g[2],20))+' · '+num(g[3],0,999)+' standing'+(g[4]?' · <span style="color:#f87171">dues owed</span>':'')+'</div><div class="hint">Forge in your guild\'s forges to earn standing. Higher ranks add to the Awakening.</div></div>'}
+  if(Array.isArray(st.hold))x+='<div class="pcard" style="margin:8px 0;padding:10px"><b>🏰 '+esc(str(st.hold[0],40)||'The party stronghold')+'</b><div style="font-size:.88rem">'+(st.hold[1]||[]).map(function(r){return esc(str(r,40))}).join(' · ')+'</div></div>';
+  if(Array.isArray(st.bty))x+='<div class="pcard" style="margin:8px 0;padding:10px"><b>📜 Bounty board</b>'+st.bty.map(function(b){return'<div style="font-size:.88rem;margin-top:4px"><b>'+esc(str(b[0],40))+'</b> (from a '+esc(str(b[1],30))+'): <b>'+num(b[2],0,99999)+' gp</b><br><span class="hint">'+esc(str(b[3],40))+'</span></div>'}).join('')+'<div class="hint" style="margin-top:4px">Bring the part to the DM to claim.</div></div>';
+  if(Array.isArray(st.vlt)){var V=st.vlt.filter(function(v){return PL.name&&sameName(str(v[0],32),PL.name)});if(V.length)x+='<div class="pcard" style="margin:8px 0;padding:10px"><b>🔐 Vault and insurance</b>'+V.map(function(v){return'<div style="font-size:.88rem">'+esc(str(v[1],60))+(v[2]?' · 🔐 in the vault':'')+(v[3]?' · 🛡 insured for '+num(v[3],0,99999)+' gp':'')+'</div>'}).join('')+'</div>'}
+  return x+h}catch(e){return h}}})();
+
+// ======== Spoken reveals on the TV and shareable picture cards ========
+function tvSpeakOn(){try{return localStorage.getItem('grandforge.tvspk')!=='off'}catch(e){return true}}
+(function(){var tc=tvCut;tvCut=function(it){var r=tc.apply(this,arguments);try{var st=f3St();if(document.body.classList.contains('tv')&&tvSpeakOn()&&!(st&&st.spk===0)&&it&&it.name){var line=(it.shat?'It shatters. ':'')+str(it.name,90).split(',')[0]+'. '+(it.shat?'':str(it.tier,30)+'. ')+(it.p1&&!it.shat?str(it.p1,160):'');setTimeout(function(){try{SITE.speak(line,'',it.name,true)}catch(e){}},2200)}}catch(e){}return r}})();
+function cardBlobShare(b,name,title){try{var f=new File([b],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:title,text:title+' (forged at the Grand Forge)'}).catch(function(){});return true}}catch(e){}return false}
+function plCardShare(id){window.__cardShare=1;plCard(id)}
+function cardPic(it){try{var m=/<svg[\s\S]*<\/svg>/.exec(itArt(it,'130px'));if(!m)return'';var v=m[0];if(!/xmlns=/.test(v))v=v.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return v}catch(e){return''}}
+function cardDraw(c,pic,W,done){if(!pic){done();return}var img=new Image();img.onload=function(){try{c.getContext('2d').drawImage(img,W-150,20,120,144)}catch(e){}done()};img.onerror=function(){done()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pic)}
+function cardOut(b,name,title){var share=window.__cardShare;window.__cardShare=0;if(share&&cardBlobShare(b,name,title))return;var u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Saved '+name)}
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{if(navigator.share)h=h.replace(/(<button[^>]*onclick="plCard\('([^']+)'\)"[^>]*>[^<]*<\/button>)/g,function(all,b,id){return b+'<button class="nb" onclick="plCardShare(\''+id+'\')" title="Send the picture card to Discord, WhatsApp and more">📤 Share card</button>'})}catch(e){}return h}})();
+
+// ======== Mood glow, rival race and the name vote on phones and the TV ========
+(function(){var st=document.createElement('style');st.textContent='body.moodon{background-image:radial-gradient(ellipse 100% 70% at 50% 100%,color-mix(in srgb,var(--mood) 30%,transparent),transparent 70%)!important;background-attachment:fixed;transition:background-image 2s}#rvB{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:65;background:#000c;border-radius:12px;padding:6px 14px;font-size:.9rem;white-space:nowrap}body.tv #rvB{font-size:1.4rem;top:2vh}';document.head.appendChild(st)})();
+var NVD={};
+function nvVote(id,i){NVD[id]=i;plSend({kind:'nvote',item:str(id,40),label:String(i)});toast('🗳 Vote sent');plRender()}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv(),R=document.documentElement;
+  if(st&&typeof st.mood==='string'&&/^#[0-9a-f]{3,8}$/i.test(st.mood)){R.style.setProperty('--mood',st.mood);document.body.classList.add('moodon')}else document.body.classList.remove('moodon');
+  var rv=st&&Array.isArray(st.rv)?st.rv:null,b=document.getElementById('rvB');if(rv){if(!b){b=document.createElement('div');b.id='rvB';document.body.appendChild(b)}var a=num(rv[3],-999,999),c=num(rv[2],-999,999),tot=Math.max(1,Math.abs(a)+Math.abs(c)),pa=Math.round(Math.max(0,a)/Math.max(1,Math.max(0,a)+Math.max(0,c))*100);b.innerHTML='⚔ Race against <b style="color:'+esc(str(rv[1],9))+'">'+esc(str(rv[0],30))+'</b>: us <b>'+a+'</b> · them <b>'+c+'</b><div style="height:6px;background:'+esc(str(rv[1],9))+';border-radius:3px;margin-top:4px;overflow:hidden"><div style="height:100%;width:'+pa+'%;background:#fbbf24"></div></div>'}else if(b)b.remove();
+  var nv=st&&Array.isArray(st.nv)?st.nv:null,e=document.getElementById('nvC');if(nv&&!tv&&PL.name){if(!e){e=document.createElement('div');e.id='nvC';e.className='pcard';e.style.cssText='margin:0 0 10px;padding:10px;border:1px solid #fbbf24';var host=document.getElementById('pTabs');if(host&&host.parentNode)host.parentNode.insertBefore(e,host);else document.body.prepend(e)}var id=str(nv[0],40),mine=NVD[id];var hh='<b>🗳 Name the new item!</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+(nv[1]||[]).slice(0,3).map(function(o,i){return'<button class="nb" style="text-align:left'+(mine===i?';background:#fbbf24;color:#000':'')+'" onclick="nvVote(\''+id.replace(/'/g,'')+'\','+i+')">'+esc(str(o,80))+' <small>('+num((nv[2]||[])[i],0,99)+')</small></button>'}).join('')+'</div>';if(e.dataset.h!==hh){e.dataset.h=hh;e.innerHTML=hh}}else if(nv&&tv){if(!e){e=document.createElement('div');e.id='nvC';e.style.cssText='position:fixed;right:3vw;top:12vh;z-index:66;background:#000d;border:2px solid #fbbf24;border-radius:14px;padding:14px 20px;font-size:1.4rem;max-width:40vw';document.body.appendChild(e)}e.innerHTML='🗳 <b>Name it!</b> Vote on your phones'+(nv[1]||[]).slice(0,3).map(function(o,i){return'<div style="margin-top:6px">'+esc(str(o,80))+' · <b>'+num((nv[2]||[])[i],0,99)+'</b></div>'}).join('')}else if(e)e.remove()}catch(x){}return r}})();
+
+// ======== I2. Inspect mode, smith record, wish alerts, trade talk and offline sheet ========
+function plInspect(id){var it=MYI[id];if(!it)return;var o=document.getElementById('insO');if(o)o.remove();o=document.createElement('div');o.id='insO';o.style.cssText='position:fixed;inset:0;z-index:95;background:radial-gradient(circle,#1c1917,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;touch-action:none';
+  o.innerHTML='<div id="insA" style="width:min(80vw,60vh);transform-style:preserve-3d;animation:insSway 6s ease-in-out infinite;transition:transform .15s">'+itArt(it,'100%')+'</div><div style="margin-top:14px;font-size:1.3rem;font-weight:800;color:#fde68a;text-align:center;padding:0 16px">'+esc(it.nick||it.name)+'</div><div class="hint" style="margin-top:4px">'+esc(it.tier)+' · tilt your phone or drag to turn it · tap to close</div><style>@keyframes insSway{0%,100%{transform:rotateY(-18deg) rotateX(4deg)}50%{transform:rotateY(18deg) rotateX(-4deg)}}</style>';
+  document.body.appendChild(o);var A=document.getElementById('insA'),moved=0,sx=0,sy=0;var tilt=function(x,y){A.style.animation='none';A.style.transform='rotateY('+Math.max(-40,Math.min(40,x))+'deg) rotateX('+Math.max(-30,Math.min(30,-y))+'deg)'};
+  var ori=function(e){if(e.gamma!=null)tilt(e.gamma,(e.beta||45)-45)};window.addEventListener('deviceorientation',ori);
+  o.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;moved=0});o.addEventListener('pointermove',function(e){if(e.buttons){moved=1;tilt((e.clientX-sx)/3,(e.clientY-sy)/3)}});
+  o.addEventListener('click',function(){if(moved){moved=0;return}window.removeEventListener('deviceorientation',ori);o.remove()});buzz&&buzz(15)}
+function plOffline(){var ids=Object.keys(MYI||{});if(!ids.length){toast('No items yet',true);return}var body=ids.map(function(k){var it=MYI[k];return'<section><div class="pic">'+itArt(it,'160px')+'</div><h2>'+esc(it.nick||it.name)+'</h2><p class="t">'+esc(it.tier+' · '+it.forge+' · level '+it.lv)+'</p>'+(it.pw||[]).map(function(p){return'<p><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</p>'}).join('')+(it.curse?'<p><b>Curse: '+esc(it.curse[0])+'.</b> '+esc(it.curse[1])+'</p>':'')+(it.note?'<p class="t">'+esc(it.note)+'</p>':'')+'</section>'}).join('');
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(PL.name||'My')+' items</title><style>body{background:#120c07;color:#f1e7d0;font-family:Georgia,serif;margin:0;padding:16px}h1{color:#fde68a}section{border:2px solid #c9a96e;border-radius:12px;padding:12px;margin:12px 0;overflow:hidden}h2{color:#fde68a;margin:0 0 4px}.t{color:#c9b38a;font-style:italic}.pic{float:right;margin-left:8px}</style></head><body><h1>'+esc(PL.name||'My')+'\'s items</h1><p class="t">Saved '+new Date().toLocaleString()+' from the Grand Forge. Works without internet.</p>'+body+'</body></html>';
+  var b=new Blob([html],{type:'text/html'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=(PL.name||'my').replace(/[^\w-]+/g,'-')+'-items.html';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Saved your items for offline use')}
+function tcSend(id){var e=document.getElementById('tc_'+id);if(!e)return;var t=str(e.value,90).trim();if(!t)return;plSend({kind:'tchat',item:str(id,40),label:t});e.value='';toast('💬 Sent')}
+var WAL_SEEN=(function(){try{return JSON.parse(localStorage.getItem('grandforge.walseen')||'{}')}catch(e){return{}}})();
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{h=h.replace(/(<button[^>]*onclick="plCard\('([^']+)'\)"[^>]*>[^<]*<\/button>)/g,function(all,b,id){return'<button class="nb" onclick="plInspect(\''+id+'\')" title="See it full-screen and turn it">🔍 Inspect</button>'+b});if(Object.keys(MYI||{}).length)h+='<div style="margin-top:12px"><button class="nb" onclick="plOffline()" title="A file with all your items that opens without internet">📥 Save my items for offline</button></div>';
+  var st=f3St(),T=st&&Array.isArray(st.tr)?st.tr.filter(function(t){return Array.isArray(t)&&PL.name&&(sameName(str(t[2],32),PL.name)||sameName(str(t[3],32),PL.name))}):[];if(T.length)h+='<div class="fl" style="margin-top:12px">💬 Trade talk</div>'+T.map(function(t){var id=String(t[0]).replace(/[^\w]/g,'').slice(0,30),M=(st.trc&&Array.isArray(st.trc[t[0]]))?st.trc[t[0]]:[];return'<div class="pcard" style="margin:6px 0;padding:8px"><b>'+esc(str(t[1],40))+'</b> <small>'+esc(str(t[2],32))+' → '+esc(str(t[3],32))+'</small>'+M.slice(-6).map(function(m){return'<div style="font-size:.86rem"><b>'+esc(str(m[0],32))+':</b> '+esc(str(m[1],90))+'</div>'}).join('')+'<div style="display:flex;gap:4px;margin-top:4px"><input id="tc_'+id+'" maxlength="90" placeholder="Say something about the trade" style="flex:1"><button class="nb" onclick="tcSend(\''+id+'\')">Send</button></div></div>'}).join('')}catch(e){}return h}})();
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St(),P=st&&Array.isArray(st.pst)?st.pst.find(function(p){return PL.name&&sameName(str(p[0],32),PL.name)}):null;if(P)h='<div class="pcard" style="margin:0 0 10px;padding:10px"><b>⚒ My smith record</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;font-size:.9rem"><span>Items forged: <b>'+num(P[1],0,9999)+'</b></span><span>Natural 20s: <b>'+num(P[2],0,9999)+'</b></span><span>Natural 1s: <b>'+num(P[3],0,9999)+'</b></span><span>Shattered: <b>'+num(P[4],0,9999)+'</b></span></div>'+(P[5]?'<div style="margin-top:4px">Best: <b>'+esc(str(P[5],60))+'</b> ('+esc(str(P[6],20))+')</div>':'')+(P[7]?'<div>Favorite essence: '+esc(str(P[7],30))+'</div>':'')+'</div>'+h}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St();if(st&&Array.isArray(st.wal)&&PL.name&&!f3Tv()){st.wal.forEach(function(w){if(!Array.isArray(w))return;var id=str(w[1],20);if(WAL_SEEN[id]||!sameName(str(w[0],32),PL.name))return;WAL_SEEN[id]=1;try{localStorage.setItem('grandforge.walseen',JSON.stringify(WAL_SEEN))}catch(e){}toast('🛒 '+str(w[2],200));try{buzz(80);sfx('chime')}catch(e){}})}}catch(e){}return r}})();
+
+// ======== I3. TV: Hall of Fame wall, recap slideshow, countdown ========
+var RCP={id:'',k:0,t:0};
+function nxsLeft(ts){var s=Math.max(0,Math.floor((ts-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return(d?d+'d ':'')+(d||h?h+'h ':'')+m+'m '+(d?'':x+'s')}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  var H=document.getElementById('hofW');if(tv&&st&&Array.isArray(st.hof)&&st.hof.length){if(!H){H=document.createElement('div');H.id='hofW';H.style.cssText='position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 0%,#422006,#0c0a09 75%);padding:3vh 3vw;overflow:hidden';document.body.appendChild(H)}var k=JSON.stringify(st.hof.map(function(x){return x.name+x.tier+x.lv}));if(H.dataset.k!==k){H.dataset.k=k;H.innerHTML='<div style="text-align:center;font-size:3.4rem;font-weight:800;color:#fde68a;text-shadow:0 0 30px #f59e0b">🏆 Hall of Fame</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vw;margin-top:2vh">'+st.hof.slice(0,10).map(function(x,i){var it={name:str(x.name,70),forge:str(x.forge,30),wt:str(x.wt||'',30),mt:str(x.mt||'',60),c:x.c&&typeof x.c==='object'?x.c:{},rar:str(x.rar||'',20),tx:x.tx,id:str(x.id,8)};var pic='';try{pic=itArt(it,'100%')}catch(e){}return'<div style="background:#1c1917cc;border:2px solid '+(i<3?['#fbbf24','#d4d4d8','#d97706'][i]:'#57534e')+';border-radius:14px;padding:1vh;text-align:center;animation:hofIn .6s '+(i*.12)+'s both"><div style="font-size:1.8rem">'+(['🥇','🥈','🥉'][i]||'#'+(i+1))+'</div><div style="height:17vh;display:flex;align-items:center;justify-content:center;overflow:hidden">'+pic+'</div><div style="font-weight:800;color:#fde68a;font-size:1.05rem">'+esc(it.name.split(',')[0])+'</div><div style="color:#d6d3d1;font-size:.9rem">'+esc(str(x.tier,20))+' · lv '+num(x.lv,1,20)+(x.owner?' · '+esc(str(x.owner,32)):'')+'</div></div>'}).join('')+'</div><style>@keyframes hofIn{from{opacity:0;transform:translateY(30px) scale(.9)}}</style>'}}else if(H)H.remove();
+  var R=st&&st.rcp&&Array.isArray(st.rcp.s)?st.rcp:null,O=document.getElementById('rcpO');if(tv&&R){if(RCP.id!==R.id){RCP={id:str(R.id,20),k:-1,t:0}}if(!O){O=document.createElement('div');O.id='rcpO';O.style.cssText='position:fixed;inset:0;z-index:85;background:radial-gradient(circle at 50% 120%,#7c2d12,#0c0a09 70%);display:flex;align-items:center;justify-content:center;text-align:center;padding:6vw';document.body.appendChild(O)}if(!RCP.t){var step=function(){if(!document.getElementById('rcpO')){RCP.t=0;return}RCP.k++;var s=R.s[RCP.k%R.s.length]||[];O.innerHTML='<div style="animation:rcpIn 1s both"><div style="font-size:9rem">'+esc(str(s[0],4))+'</div>'+(s[1]?'<div style="font-size:3.6rem;font-weight:800;color:#fde68a;margin:2vh 0">'+esc(str(s[1],80))+'</div>':'')+'<div style="font-size:2rem;color:#e7e5e4">'+esc(str(s[2],200))+'</div></div><style>@keyframes rcpIn{from{opacity:0;transform:scale(1.08)}}</style>';RCP.t=setTimeout(function(){RCP.t=0;plRender()},5500)};step()}}else{if(O)O.remove();if(RCP.t){clearTimeout(RCP.t);RCP.t=0}}
+  var N=document.getElementById('nxsB'),nx=st&&Array.isArray(st.nxs)?st.nxs:null;if(nx&&num(nx[0],0,9e15)>Date.now()){if(!N){N=document.createElement('div');N.id='nxsB';N.style.cssText=tv?'position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:60;background:#000c;border:2px solid #f59e0b;border-radius:16px;padding:10px 24px;font-size:1.8rem;text-align:center':'margin:0 0 10px;padding:8px 10px;border:1px solid #f59e0b;border-radius:10px;background:#1c1917;text-align:center';if(tv)document.body.appendChild(N);else{var host=document.getElementById('pTabs');if(host&&host.parentNode)host.parentNode.insertBefore(N,host);else document.body.prepend(N)}var tick=function(){var e=document.getElementById('nxsB');if(!e)return;e.querySelector('b').textContent=nxsLeft(+e.dataset.ts);setTimeout(tick,1000)};N.innerHTML='⏳ Next session in <b></b><div class="tz" style="font-size:.6em;color:#fcd34d;font-style:italic"></div>';setTimeout(tick,50)}N.dataset.ts=num(nx[0],0,9e15);N.querySelector('b').textContent=nxsLeft(+N.dataset.ts);N.querySelector('.tz').textContent=str(nx[1]||'',120)}else if(N)N.remove();
+  }catch(e){}return r}})();
+
+// ======== I4. Retirement ceremony, season pass, guild war and material design on phones and TV ========
+var CER_SEEN='',PMF={f:'weapon',a:'',b:''};
+function pmSend(){var n=str((document.getElementById('pmN')||{}).value,40).trim(),d=str((document.getElementById('pmD')||{}).value,90).trim();if(!n){toast('Give it a name',true);return}if(!ESS[PMF.a]&&!ESS[PMF.b]){toast('Pick at least one essence',true);return}plSend({kind:'pmat',item:n,label:d,arg:ESS[PMF.a]?PMF.a:'',ch:ESS[PMF.b]?PMF.b:'',it:PMF.f});toast('🧪 Sent to the DM for approval');document.getElementById('pmN').value='';document.getElementById('pmD').value=''}
+function pmHtml(){var opt=function(k){return'<option value="">No essence</option>'+ESS_ORDER.map(function(e){return'<option value="'+e+'"'+(PMF[k]===e?' selected':'')+'>'+ESS[e].g+' '+ESS[e].n+'</option>'}).join('')};return'<details class="myi" style="margin-top:10px"><summary><b>🧪 Design a material</b></summary><div class="hint">Invent a material. If the DM approves it, it joins that forge\'s material table for everyone.</div><input id="pmN" maxlength="40" placeholder="Name (e.g. Stormglass Ingot)" style="width:100%;box-sizing:border-box;margin:4px 0"><div class="row" style="gap:4px;flex-wrap:wrap;margin:0"><select onchange="PMF.f=this.value">'+[['weapon','Weapon'],['ranged','Ranged'],['armor','Armor'],['arcane','Arcane Focus'],['jewelry','Jewelry'],['instrument','Instrument'],['tattoo','Tattoo']].map(function(o){return'<option value="'+o[0]+'"'+(PMF.f===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><select onchange="PMF.a=this.value">'+opt('a')+'</select><select onchange="PMF.b=this.value">'+opt('b')+'</select></div><input id="pmD" maxlength="90" placeholder="What is it? Where is it found?" style="width:100%;box-sizing:border-box;margin:4px 0"><button class="nb" onclick="pmSend()">Send to the DM</button></details>'}
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{if(PL.name)h+=pmHtml()}catch(e){}return h}})();
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St(),add='';var sp=st&&Array.isArray(st.sp)?st.sp:null;if(sp&&PL.name){var me=(sp[2]||[]).find(function(p){return Array.isArray(p)&&sameName(str(p[0],32),PL.name)}),x=me?num(me[1],0,1e6):0,l=Math.min(10,Math.floor(x/60)),left=Math.ceil((num(sp[1],0,9e15)-Date.now())/864e5);add+='<div class="pcard" style="margin:0 0 10px;padding:10px;border:1px solid #a78bfa"><b>🎟 Season pass</b> · level <b>'+l+'</b>/10'+(me&&me[2]?' · <i>'+esc(str(me[2],40))+'</i>':'')+'<div class="hint">Theme: '+(sp[0]||[]).map(function(t){return esc(str(t,24))}).join(' · ')+' · '+(left>0?left+' days left':'season over')+'</div><div style="height:8px;background:#292524;border-radius:4px;margin-top:4px"><div style="height:100%;width:'+(l>=10?100:(x%60)/60*100)+'%;background:#a78bfa;border-radius:4px"></div></div><div class="hint">'+x+' points. Forge with the theme essences for +20.</div></div>'}
+  var g=st&&Array.isArray(st.gw)?st.gw:null;if(g){var L=(g[1]||[]).filter(Array.isArray).slice().sort(function(a,b){return num(b[1],0,1e6)-num(a[1],0,1e6)}),mx=Math.max(1,num((L[0]||[])[1],0,1e6));add+='<div class="pcard" style="margin:0 0 10px;padding:10px"><b>🏴 Guild war</b> · '+esc(str(g[0],8))+(g[2]?'<div class="hint">👑 Favored: '+esc(str(g[2],40))+'</div>':'')+L.map(function(r){return'<div style="font-size:.86rem;margin-top:3px">'+esc(str(r[0],40))+' · '+num(r[1],0,1e6)+'<div style="height:5px;background:#292524;border-radius:3px"><div style="height:100%;width:'+num(r[1],0,1e6)/mx*100+'%;background:#f59e0b;border-radius:3px"></div></div></div>'}).join('')+'</div>'}h=add+h}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv(),c=st&&st.cer&&typeof st.cer==='object'?st.cer:null,O=document.getElementById('retO');if(c&&tv){var id=str(c.id,20);if(!O){O=document.createElement('div');O.id='retO';O.style.cssText='position:fixed;inset:0;z-index:88;background:radial-gradient(circle at 50% 30%,#3f2a0a,#000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vw';document.body.appendChild(O)}if(O.dataset.id!==id){O.dataset.id=id;O.innerHTML='<div style="font-size:2rem;letter-spacing:.3em;color:#d6d3d1">🕯 THE HALL OF LEGENDS 🕯</div><div style="font-size:4rem;font-weight:800;color:#fde68a;margin:2vh 0;text-shadow:0 0 40px #f59e0b;animation:cerIn 2s both">'+esc(str(c.n,60))+'</div><div style="font-size:1.6rem;color:#e7e5e4">'+esc(str(c.tier,20))+(c.o?' · carried by '+esc(str(c.o,32)):'')+'</div>'+((c.deeds||[]).length?'<div style="margin-top:2vh;font-size:1.3rem;color:#fcd34d">'+(c.deeds||[]).slice(0,4).map(function(d){return'✦ '+esc(str(d,80))}).join('<br>')+'</div>':'')+'<div style="margin-top:3vh;font-size:1.25rem;color:#d6d3d1;max-width:70vw;font-style:italic;line-height:1.5">'+esc(str(c.t,700))+'</div><style>@keyframes cerIn{from{opacity:0;letter-spacing:.4em;filter:blur(6px)}}</style>';if(CER_SEEN!==id){CER_SEEN=id;try{if(window.SITE&&SITE.speak&&localStorage.getItem('grandforge.tvspk')!=='off')SITE.speak(str(c.n,60)+'. '+str(c.t,700),'',null,true)}catch(e){}}}}else if(O)O.remove();
+  if(c&&!tv&&PL.name&&CER_SEEN!==str(c.id,20)){CER_SEEN=str(c.id,20);toast('🏛 '+str(c.n,60)+' has been laid to rest in the Hall of Legends')}}catch(e){}return r}})();
+
+// ======== J1. Forging skill on the phone ========
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St(),L=st&&Array.isArray(st.fsk)?st.fsk:null,me=L&&PL.name?L.find(function(p){return Array.isArray(p)&&sameName(str(p[0],32),PL.name)}):null;if(L){var x=me?num(me[1],0,1e6):0,b=me?num(me[2],0,10):0,nx=me?num(me[4],-1,1e6):20,nm=me?str(me[3],20):'Untrained',lo=[0,20,50,90,140,200,270,350,440,540,650][b]||0,pc=nx>0?Math.round((x-lo)/Math.max(1,nx-lo)*100):100;h='<div class="pcard" style="margin:0 0 10px;padding:10px;border:1px solid #fbbf24"><div style="display:flex;justify-content:space-between"><b>⚒ Forging skill</b><b style="font-size:1.2rem;color:#fde68a">+'+b+'</b></div><div class="hint">'+esc(nm)+' · '+x+' XP'+(nx>0?' · '+(nx-x)+' to +'+(b+1):' · maximum')+'</div><div style="height:8px;background:#292524;border-radius:4px;margin-top:4px"><div style="height:100%;width:'+pc+'%;background:#fbbf24;border-radius:4px"></div></div><div class="hint" style="margin-top:4px">Added to every forge check you make. Grows each time you forge.</div>'+(me&&Array.isArray(me[5])&&me[5].length?'<div style="margin-top:6px;font-size:.86rem">'+me[5].slice(0,6).map(function(t){return'✦ '+esc(str(t,120))}).join('<br>')+'</div>':'')+'<div class="hint" style="margin-top:4px">Next perk: '+esc(me?str(me[6]||'all perks unlocked',140):'+1 Steady Hands')+'</div></div>'+h}}catch(e){}return h}})();
+
+// ======== J2. Owner's mark, mythic moments, disasters and the draft on phones and TV ========
+var OMG=['⚔','🛡','🐉','🦅','🐺','🦁','🌙','☀','⭐','🔥','❄','⚡','🌿','💀','👑','🗝','🎵','🜂','⚜','🐍'],OMSEL={g:'',c:'#fbbf24'},MMN_SEEN='',DIS_DONE={};
+function omFor(n){try{var st=f3St(),L=st&&Array.isArray(st.omk)?st.omk:[];var k=String(n||'').trim().toLowerCase();var m=L.find(function(x){return Array.isArray(x)&&String(x[0])===k});return m&&OMG.indexOf(m[1])>=0&&/^#[0-9a-f]{6}$/i.test(m[2])?{g:m[1],c:m[2]}:null}catch(e){return null}}
+(function(){var ia=itArt;itArt=function(it,w){var s=ia.apply(this,arguments);try{var ow=it&&(it.owner||(MYI&&MYI[it.id]?PL.name:''));var m=ow&&omFor(ow);if(m&&typeof s==='string'&&s.lastIndexOf('</svg>')>0){var b='<g><circle cx="176" cy="216" r="19" fill="'+m.c+'" stroke="#0008" stroke-width="2"/><text x="176" y="223" text-anchor="middle" font-size="20">'+m.g+'</text></g>';var i=s.lastIndexOf('</svg>');s=s.slice(0,i)+b+s.slice(i)}}catch(e){}return s}})();
+function omSend(){if(!OMSEL.g){toast('Pick a sigil',true);return}plSend({kind:'omark',label:OMSEL.g+'|'+OMSEL.c});toast('⚜ Your mark is sent to the forge')}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{if(PL.name){var cur=omFor(PL.name);if(cur&&!OMSEL.g){OMSEL.g=cur.g;OMSEL.c=cur.c}h+='<details class="myi" style="margin-top:10px"><summary><b>⚜ My mark</b> '+(cur?'<span style="display:inline-block;background:'+cur.c+';border-radius:50%;width:26px;text-align:center">'+cur.g+'</span>':'')+'</summary><div class="hint">Your sigil and color, stamped on every item you carry.</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">'+OMG.map(function(g){return'<button class="nb" style="min-width:40px'+(OMSEL.g===g?';background:'+OMSEL.c:'')+'" onclick="OMSEL.g=\''+g+'\';plRender()">'+g+'</button>'}).join('')+'</div><input type="color" value="'+OMSEL.c+'" onchange="OMSEL.c=this.value;plRender()"> <button class="nb" onclick="omSend()">Save my mark</button></details>'}}catch(e){}return h}})();
+function disRoll(id){if(DIS_DONE[id])return;DIS_DONE[id]=1;var n=1+Math.floor(Math.random()*20);plSend({kind:'dhelp',item:str(id,40),nat:n});toast('🎲 You rolled '+n);try{buzz(60)}catch(e){}plRender()}
+function dpSend(id,m){plSend({kind:'dpick',item:str(id,40),sku:str(m,40)});toast('📜 Pick sent')}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  var M=st&&st.mmn&&typeof st.mmn==='object'?st.mmn:null,O=document.getElementById('mmnO');if(M&&tv){var id=str(M.id,20);if(!O){O=document.createElement('div');O.id='mmnO';O.style.cssText='position:fixed;inset:0;z-index:87;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vw;background:radial-gradient(circle at 50% 40%,'+esc(str(M.c,9))+'55,#000 75%)';document.body.appendChild(O)}if(O.dataset.id!==id){O.dataset.id=id;O.innerHTML='<div style="font-size:2rem;letter-spacing:.4em;color:#fde047">🌟 A MYTHIC MOMENT 🌟</div><div style="font-size:4.2rem;font-weight:800;color:#fff;margin:2vh 0;text-shadow:0 0 50px '+esc(str(M.c,9))+';animation:mmIn 2.5s both">'+esc(str(M.n,60))+'</div>'+(M.o?'<div style="font-size:1.6rem;color:#e7e5e4">'+esc(str(M.o,32))+'</div>':'')+'<div style="font-size:1.7rem;color:#fef3c7;max-width:70vw;margin-top:3vh;line-height:1.4">'+esc(str(M.ev,300))+'</div><div style="font-size:1.2rem;color:#d6d3d1;margin-top:3vh">'+(M.np||[]).slice(0,3).map(function(t){return'✦ '+esc(str(t,160))}).join('<br>')+'</div><style>@keyframes mmIn{from{opacity:0;transform:scale(.6);filter:blur(10px)}}</style>';try{if(window.SITE&&SITE.speak&&localStorage.getItem('grandforge.tvspk')!=='off')SITE.speak('A mythic moment. '+str(M.n,60)+'. '+str(M.ev,300),'',null,true)}catch(e){}}}else if(O)O.remove();if(M&&!tv&&MMN_SEEN!==str(M.id,20)){MMN_SEEN=str(M.id,20);toast('🌟 Mythic moment: '+str(M.n,60)+'. '+str(M.ev,200));try{buzz(200)}catch(e){}}
+  var D=st&&Array.isArray(st.dis)?st.dis:null,E=document.getElementById('disC');if(D){var did=str(D[0],20),left=Math.max(0,Math.round((num(D[5],0,9e15)-Date.now())/1000));if(!E){E=document.createElement('div');E.id='disC';E.style.cssText=tv?'position:fixed;top:8vh;left:50%;transform:translateX(-50%);z-index:86;background:#450a0aee;border:3px solid #ef4444;border-radius:16px;padding:16px 30px;font-size:1.8rem;text-align:center;animation:disSh .4s infinite alternate':'position:sticky;top:0;z-index:60;margin:0 0 10px;padding:10px;border:2px solid #ef4444;border-radius:12px;background:#450a0a;text-align:center';document.body.appendChild(E);if(!tv){var host=document.getElementById('pTabs');if(host&&host.parentNode)host.parentNode.insertBefore(E,host)}var sty=document.createElement('style');sty.textContent='@keyframes disSh{from{transform:translateX(-50%) rotate(-.6deg)}to{transform:translateX(-50%) rotate(.6deg)}}';E.appendChild(sty)}var mine=PL.name&&(D[6]||[]).indexOf(String(PL.name).trim().toLowerCase())>=0;var hh='<b>🚨 '+esc(str(D[1],40))+'!</b><div style="font-size:.8em">'+esc(str(D[2],120))+'</div><div>Saved: '+num(D[3],0,99)+' / '+num(D[4],0,99)+' · '+left+'s</div>'+(!tv&&PL.name?(mine||DIS_DONE[did]?'<div class="hint">You helped.</div>':'<button class="nb" style="margin-top:6px;font-size:1.2rem;background:#ef4444;color:#fff" onclick="disRoll(\''+did.replace(/'/g,'')+'\')">🎲 Roll to help (12+)</button>'):'');if(E.dataset.h!==hh){E.dataset.h=hh;E.innerHTML=hh}}else if(E)E.remove();
+  var F2=st&&Array.isArray(st.dft)?st.dft:null,G=document.getElementById('dftC');if(F2&&(tv||PL.name)){if(!G){G=document.createElement('div');G.id='dftC';G.style.cssText=tv?'position:fixed;right:3vw;bottom:4vh;z-index:64;background:#000d;border:2px solid #a16207;border-radius:14px;padding:12px 18px;font-size:1.3rem;max-width:40vw':'margin:0 0 10px;padding:10px;border:1px solid #a16207;border-radius:12px;background:#1c1917';if(tv)document.body.appendChild(G);else{var h2=document.getElementById('pTabs');if(h2&&h2.parentNode)h2.parentNode.insertBefore(G,h2);else document.body.prepend(G)}}var fid=str(F2[0],20),turn=str(F2[1],32),myT=!tv&&PL.name&&sameName(turn,PL.name);var hh2='<b>📜 Material draft</b> · '+(myT?'<b style="color:#fde047">your pick!</b>':esc(turn)+' is picking')+'<div style="margin-top:4px">'+(F2[2]||[]).slice(0,20).map(function(m){m=Array.isArray(m)?m:[];return myT?'<button class="nb" style="display:block;width:100%;text-align:left;margin:2px 0" onclick="dpSend(\''+fid.replace(/'/g,'')+'\',\''+str(m[0],40).replace(/'/g,'')+'\')">'+esc(str(m[1],60))+' '+esc(str(m[2],20))+'</button>':'<div style="font-size:.9em">'+esc(str(m[1],60))+' '+esc(str(m[2],20))+'</div>'}).join('')+'</div>';if(G.dataset.h!==hh2){G.dataset.h=hh2;G.innerHTML=hh2}}else if(G)G.remove();
+  }catch(e){}return r}})();
+
+// ======== J3. Skill tree, Gazette and night market on phones and TV ========
+var PSTREE=[['🔨 The Hammer', [['h1', 'Firm Grip', '+1 to every technique check', 1], ['h2', 'Heavy Blow', '+1 Forge Point on every Great result or better', 1], ['h3', 'Unbreakable', 'Once per item, a natural 1 on a technique check is only a failure', 1], ['h9', 'Measured Strike', '+2 to the first technique check of each item', 1], ['h4', 'Hammer of Ages', '+2 more to every technique check', 2], ['h5', 'Second Strike', 'Once per item, a failed technique check becomes a Basic Success', 2], ['h7', 'Precision', 'Once per item, a Basic Success becomes a Great Success', 2], ['h10', 'Tempered Rhythm', 'After a Great Success or better, +1 to your next technique check', 2], ['h6', 'Master of Steel', '+2 more to every technique check', 3], ['h8', 'Legendary Smith', '+1 Forge Point on every success', 3]]], ['🔥 The Flame', [['f1', 'Kindle', '+1 to the Awakening', 1], ['f2', 'Bright Core', '+1 Forge Point at the start of each item', 1], ['f3', 'Fireheart', '+2 more to the Awakening', 1], ['f9', 'Banked Embers', '+1 to the Awakening for each Great Success or better on the item (up to +3)', 1], ['f4', 'Cool Forge', 'The first 2 Instability each item gains is ignored', 2], ['f5', 'Blazing Finish', '+2 more to the Awakening', 2], ['f7', 'Phoenix Coals', '+1 Forge Point whenever one of your checks fails', 2], ['f6', 'Heart of the Sun', '+2 Forge Points at the start of each item and +1 to the Awakening', 3], ['f10', 'Starfire Quench', '+2 to the Awakening, and +2 more if the item has no Instability', 3], ['f8', 'Inferno', '+3 more to the Awakening', 3]]], ['✨ The Weave', [['a1', 'Attuned', 'Each item you start gains 1 essence of a random kind', 1], ['a3', 'Steady Weave', 'The first Instability each item gains is ignored', 1], ['a9', 'Resonant Weave', '+1 to checks on techniques that carry two or more essences', 1], ['a2', 'Shard Saver', 'Every 5th item you finish gives back a Star Shard', 1], ['a4', 'Arcane Flow', '+1 Forge Point on every natural 20 at the anvil', 2], ['a5', 'Essence Surge', 'Each item you start gains 2 more essences of random kinds', 2], ['a10', 'Essence Echo', 'Each failed technique check still gives the item 1 essence of a random kind', 2], ['a7', 'Essence Mastery', 'Each item you start gains 1 more essence', 2], ['a6', 'Archmage of the Forge', '+1 to every technique check and +1 to the Awakening', 3], ['a8', 'Arcane Apotheosis', '+1 to every technique check and +2 to the Awakening', 3]]], ['🛡 The Ward', [['w1', 'Steady Stance', 'The first Instability each item gains is ignored', 1], ['w2', 'Calm Breath', '+1 to your checks while Instability is 3 or less', 1], ['w3', 'Iron Will', 'Once per item, a natural 1 on your check is only a failure', 1], ['w9', 'Cooling Rune', 'Every Great Success or better removes 1 Instability', 1], ['w4', 'Bulwark', 'The next 2 Instability each item gains is ignored', 2], ['w5', 'Unshaken', '+2 to your checks while Instability is 6 or more', 2], ['w6', 'Warden\'s Calm', '+5 to your rolls when the table rolls together (disasters, rituals)', 2], ['w7', 'Aegis', 'Once per item, a failed check becomes a Basic Success', 3], ['w10', 'Last Stand', '+3 to your checks while Instability is 8 or more', 3], ['w8', 'Unbreakable Forge', 'Instability gains of 2 or more on your items are halved', 3]]], ['📜 The Sage', [['l1', 'Quick Learner', 'Your Forging skill grows 50% faster', 1], ['l9', 'Practised Hand', '+1 to checks on any technique you have used at least 3 times', 1], ['l10', 'Learn from Failure', 'After a failed technique check, +2 to your next one', 1], ['l3', 'Scholar', '+1 extra skill point', 1], ['l5', 'Natural Talent', 'Your Forging skill counts 1 rank higher', 2], ['l11', 'Deep Study', '+1 to every technique check in a forge where you have finished 5 or more items', 2], ['l7', 'Sage', '+1 more skill point', 2], ['l12', 'Master\'s Insight', 'Your Forging skill counts 1 more rank higher', 2], ['l6', 'Living Legend', '+3 to the Awakening of your items and +5 renown for every item you finish', 3], ['l13', 'Grand Design', 'Once per item, a technique roll under 10 is rolled again (keep the higher)', 3]]], ['🤝 The Guild', [['c1', 'Rally', 'Every other smith gets +1 to checks while you are connected', 1], ['c2', 'Mentor', 'When you finish an item, every connected player gains 2 Forging skill XP', 1], ['c9', 'Steady Hands', 'While you are connected, the first Instability each other smith\'s item gains is ignored', 1], ['c3', 'Shared Fire', 'Every item started at the table gets +1 Forge Point while you are connected', 1], ['c5', 'Inspiring Presence', '+1 to the Awakening of every item while you are connected', 2], ['c10', 'Spark Sharer', 'While you are connected, every other smith gets +1 Forge Point on a natural 20', 2], ['c6', 'Banner Bearer', 'Table-wide rolls (disasters, rituals) need one fewer success', 2], ['c11', 'Watchful Eye', 'While you are connected, once per item another smith\'s natural 1 is only a failure', 2], ['c8', 'Legend\'s Host', '+2 to every smith\'s checks while you are connected', 3], ['c12', 'Masterwork Guild', 'While you are connected, every smith (you too) gets +1 to technique checks and the Awakening', 3]]]];
+var PNMD=[['blood','🩸 Blood Iron','A mythic material, free','Your next finished item carries the Night Market Debt (a curse)'],['whisper','🗣 Whispered Technique','+5 to your next forge check','+3 Instability on the item'],['shard','💎 Stolen Shards','2 Star Shards','The thieves\' guild learns your name'],['ledger','📒 Devil\'s Ledger','200 coin now','300 coin is taken at the next long rest'],['soul','🕯 Soul Coal','+2 at the Awakening of your next item','10 renown, lost at once']],GZ_SEEN=(function(){try{return+localStorage.getItem('grandforge.gzseen')||0}catch(e){return 0}})(),NM_TOOK={};
+function stLearn(id){plSend({kind:'stree',sku:id});toast('🌳 Sent to the forge')}
+function nmTake(id,nm){if(NM_TOOK[nm+id])return;if(!confirm('Strike this bargain? Every gift has a price.'))return;NM_TOOK[nm+id]=1;plSend({kind:'nmkt',sku:id});toast('🌑 The bargain is struck');plRender()}
+function gzShow(I){var o=document.getElementById('gzO');if(o)o.remove();o=document.createElement('div');o.id='gzO';o.style.cssText='position:fixed;inset:0;z-index:92;background:#000c;overflow:auto;padding:4vh 4vw';o.onclick=function(){o.remove()};var H=Array.isArray(I.h)?I.h:[];o.innerHTML='<div style="background:#f5ecd7;color:#1c1917;font-family:Georgia,serif;padding:18px;border-radius:6px;max-width:820px;margin:auto"><div style="text-align:center;border-bottom:3px double #1c1917;padding-bottom:6px"><div style="font-size:2.2rem;font-weight:900">THE ANVIL GAZETTE</div><div style="font-size:.85rem">'+esc(str(I.city,40))+' · Issue '+num(I.no,0,9999)+'</div></div>'+H.slice(0,10).map(function(h){h=Array.isArray(h)?h:[];return'<div style="margin-top:10px;'+(h[0]?'':'border-top:1px solid #a8a29e;padding-top:6px')+'"><div style="font-weight:800;font-size:'+(h[0]?'1.6rem':'1.1rem')+'">'+esc(str(h[1],90))+'</div>'+(h[2]?'<div>'+esc(str(h[2],300))+'</div>':'')+'</div>'}).join('')+'<div style="text-align:center;margin-top:12px;font-size:.8rem">Tap to close</div></div>';document.body.appendChild(o)}
+// ======== Skill tree as constellations ========
+var STSEL=null,STSHP=[[[50,8],[30,20],[18,38],[30,55],[50,50],[70,55],[82,38],[70,20],[50,30],[50,80]],[[50,90],[40,72],[60,72],[30,55],[70,55],[22,36],[50,42],[78,36],[38,16],[62,10]],[[12,50],[26,30],[44,22],[60,30],[50,48],[36,62],[54,74],[72,62],[86,44],[88,20]],[[50,10],[24,22],[76,22],[16,46],[84,46],[24,68],[76,68],[38,84],[62,84],[50,52]],[[14,82],[24,62],[38,48],[30,28],[48,14],[62,30],[56,50],[72,62],[84,44],[88,16]],[[50,50],[30,34],[70,34],[50,16],[18,58],[82,58],[34,80],[66,80],[10,32],[90,32]]],STCOL=['#fbbf24','#f97316','#a78bfa','#38bdf8','#4ade80','#f472b6'];
+function stPick(b,i){STSEL=[b,i];var d=document.getElementById('stDet');if(d)d.innerHTML=stDetHtml()}
+function stDetHtml(){var st=f3St(),me=PL.name&&st&&st.str?st.str[String(PL.name).trim().toLowerCase()]:null;if(!STSEL||!me)return'<div class="hint" style="text-align:center">Tap a star to read the skill.</div>';var pts=num(me[0],-99,99),own=Array.isArray(me[1])?me[1]:[],B=PSTREE[STSEL[0]],n=B&&B[1][STSEL[1]];if(!n)return'';var i=STSEL[1],has=own.indexOf(n[0])>=0,prev=i>0?B[1][i-1]:null,open=!prev||own.indexOf(prev[0])>=0,ok=!has&&open&&pts>=n[3];return'<div style="border:1px solid '+STCOL[STSEL[0]]+';border-radius:10px;padding:8px 10px;background:#0b1020"><b style="color:'+STCOL[STSEL[0]]+'">'+n[1]+'</b> <small>'+B[0]+' · star '+(i+1)+' of 10 · '+n[3]+' point'+(n[3]>1?'s':'')+'</small><div style="margin:4px 0">'+n[2]+'</div>'+(has?'<b>✓ Learned</b>':ok?'<button class="nb" onclick="stLearn(\''+n[0]+'\')">✨ Learn this skill</button>':!open?'<small>Learn <b>'+prev[1]+'</b> first.</small>':'<small>Needs '+n[3]+' point'+(n[3]>1?'s':'')+' (you have '+pts+').</small>')+'</div>'}
+function stSky(own,pts){var h='<div style="background:radial-gradient(ellipse at 50% 0%,#1e1b4b,#020617 70%);border-radius:14px;padding:8px;margin-top:6px;position:relative;overflow:hidden"><style>@keyframes stTw{50%{opacity:.35}}@keyframes stPu{50%{r:7}}.stS{cursor:pointer}</style><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+  PSTREE.forEach(function(B,b){var P=STSHP[b%STSHP.length],c=STCOL[b%STCOL.length],cnt=B[1].filter(function(n){return own.indexOf(n[0])>=0}).length,s='<div style="text-align:center"><div style="font-size:.75rem;color:'+c+';letter-spacing:.05em">'+B[0]+' <small style="color:#94a3b8">'+cnt+'/10</small></div><svg viewBox="0 0 100 100" style="width:100%;max-width:200px">';
+    B[1].forEach(function(n,i){if(!i)return;var a=P[i-1],z=P[i],lit=own.indexOf(n[0])>=0&&own.indexOf(B[1][i-1][0])>=0;s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+z[0]+'" y2="'+z[1]+'" stroke="'+(lit?c:'#475569')+'" stroke-width="'+(lit?1.6:.7)+'" stroke-dasharray="'+(lit?'':'2 2')+'" opacity="'+(lit?.95:.6)+'"/>'});
+    B[1].forEach(function(n,i){var p=P[i],has=own.indexOf(n[0])>=0,open=i===0||own.indexOf(B[1][i-1][0])>=0,can=!has&&open&&pts>=n[3],r=2.6+n[3]*1.1,sel=STSEL&&STSEL[0]===b&&STSEL[1]===i;s+='<g class="stS" onclick="stPick('+b+','+i+')">'+(has?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+4)+'" fill="'+c+'" opacity=".25"/>':'')+(can?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+2.5)+'" fill="none" stroke="'+c+'" stroke-width=".8" style="animation:stTw 1.6s infinite"/>':'')+(sel?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+5)+'" fill="none" stroke="#fff" stroke-width=".6"/>':'')+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+(has?c:open?'#cbd5e1':'#334155')+'" stroke="'+(has?'#fff':'none')+'" stroke-width=".5"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="transparent"/></g>'});
+    h+=s+'</svg></div>'});
+  return h+'</div><div id="stDet" style="margin-top:8px">'+stDetHtml()+'</div><div class="hint" style="text-align:center;margin-top:4px">● learned · ◌ ready to learn · dim: locked (learn the star before it first)</div></div>'}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St(),me=PL.name&&st&&st.str?st.str[String(PL.name).trim().toLowerCase()]:null;if(me&&Array.isArray(me)){var pts=num(me[0],-99,99),own=Array.isArray(me[1])?me[1]:[];h+='<details class="myi" style="margin-top:10px" open><summary><b>🌳 Skill tree</b> · '+pts+' point'+(pts===1?'':'s')+' free</summary><div class="hint">One point per renown rank, plus one per 2 Forging skill ranks. Six constellations of 10 forging skills: learn each one star by star. There are more stars than points, so choose your path.</div>'+stSky(own,pts)+'</details>'}if(st&&st.gz)h+='<button class="nb" style="margin-top:10px" onclick="gzShow(f3St().gz)">📰 Read the Anvil Gazette (issue '+num(st.gz.no,0,9999)+')</button>'}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  if(st&&st.gz&&typeof st.gz==='object'){var no=num(st.gz.no,0,9999);if(no>GZ_SEEN){GZ_SEEN=no;try{localStorage.setItem('grandforge.gzseen',no)}catch(e){}if(tv){gzShow(st.gz);setTimeout(function(){var o=document.getElementById('gzO');if(o)o.remove()},25000)}else toast('📰 A new Anvil Gazette is out (Renown tab)')}}
+  var nm=st&&st.nm?num(st.nm,0,9e15):0,C=document.getElementById('nmC');if(nm&&!tv&&PL.name){if(!C){C=document.createElement('div');C.id='nmC';C.style.cssText='margin:0 0 10px;padding:10px;border:1px solid #7e22ce;border-radius:12px;background:linear-gradient(#1e1b4b,#0c0a09)';var host=document.getElementById('pTabs');if(host&&host.parentNode)host.parentNode.insertBefore(C,host);else document.body.prepend(C)}var hh='<details><summary><b>🌑 The night market is open</b></summary>'+PNMD.map(function(D0){var took=NM_TOOK[nm+D0[0]];return'<div style="margin:6px 0;'+(took?'opacity:.5':'')+'"><b>'+D0[1]+'</b><br><small>Gift: '+esc(D0[2])+'</small><br><small style="color:#fca5a5">Price: '+esc(D0[3])+'</small>'+(took?'<br><small>Taken</small>':'<br><button class="nb" onclick="nmTake(\''+D0[0]+'\','+nm+')">Strike the bargain</button>')+'</div>'}).join('')+'</details>';if(C.dataset.h!==hh){var op=C.querySelector('details')&&C.querySelector('details').open;C.dataset.h=hh;C.innerHTML=hh;if(op)C.querySelector('details').open=true}}else if(C)C.remove();
+  }catch(e){}return r}})();
+
+// ======== K1 on phones: group rolls, signature techniques, alloys, trials, secret orders ========
+var GRP_DONE={};
+function grpRoll(id){if(GRP_DONE[id])return;GRP_DONE[id]=1;var n=1+Math.floor(Math.random()*20);plSend({kind:'grp',item:str(id,40),nat:n});toast('🎲 You rolled '+n);try{buzz(60)}catch(e){}plRender()}
+function sigMake(row){var v=prompt('Name your signature technique ('+row+')');if(v===null)return;plSend({kind:'sig',label:str(row,50)+'|'+str(v,38)});toast('✍ Sent to the forge')}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St();if(st&&PL.name){var k=String(PL.name).trim().toLowerCase(),sg=st.sig&&st.sig[k],tu=st.tu&&Array.isArray(st.tu[k])?st.tu[k]:[];h+='<details class="myi" style="margin-top:10px"><summary><b>✍ Signature technique</b>'+(sg?' · '+esc(str(sg[0],40)):'')+'</summary><div class="hint">Use a technique 5 times to make it your signature: +2 to the check and +1 Forge Point on a Great or better.</div>'+(sg?'<div>Your signature: <b>'+esc(str(sg[0],40))+'</b> ('+esc(str(sg[1],60))+')</div>':'')+(tu.length?tu.map(function(t){t=Array.isArray(t)?t:[];var nm=str(t[0],60),c=num(t[1],0,9999);return'<div style="display:flex;justify-content:space-between;align-items:center;margin:3px 0"><span>'+esc(nm)+' ×'+c+'</span>'+(c>=5?'<button class="nb" onclick="sigMake(\''+nm.replace(/['\\]/g,'')+'\')">✍ Make signature</button>':'<small>'+(5-c)+' more</small>')+'</div>'}).join(''):'<div class="hint">No techniques used yet.</div>')+'</details>';
+  if(Array.isArray(st.alc)&&st.alc.length)h+='<details class="myi" style="margin-top:10px"><summary><b>⚗ Discovered alloys</b> ('+st.alc.length+')</summary>'+st.alc.map(function(a){a=Array.isArray(a)?a:[];return'<div class="hint"><b>'+esc(str(a[0],40))+'</b> '+esc(str(a[1],12))+(a[2]?' · by '+esc(str(a[2],32)):'')+'</div>'}).join('')+'</details>'}}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  var G=st&&Array.isArray(st.grp)?st.grp:null,E=document.getElementById('grpC');if(G){var gid=str(G[0],20),left=Math.max(0,Math.round((num(G[5],0,9e15)-Date.now())/1000));if(!E){E=document.createElement('div');E.id='grpC';E.style.cssText=tv?'position:fixed;top:8vh;left:50%;transform:translateX(-50%);z-index:86;background:#1e1b4bee;border:3px solid #a78bfa;border-radius:16px;padding:16px 30px;font-size:1.7rem;text-align:center;max-width:80vw':'position:sticky;top:0;z-index:60;margin:0 0 10px;padding:10px;border:2px solid #a78bfa;border-radius:12px;background:#1e1b4b;text-align:center';if(tv)document.body.appendChild(E);else{var host=document.getElementById('pTabs');if(host&&host.parentNode)host.parentNode.insertBefore(E,host);else document.body.prepend(E)}}var mine=PL.name&&(G[6]||[]).indexOf(String(PL.name).trim().toLowerCase())>=0;var hh='<b>🎲 '+esc(str(G[1],40))+'</b><div style="font-size:.8em">'+esc(str(G[2],160))+'</div><div>Successes: '+num(G[3],0,99)+' / '+num(G[4],0,99)+' · '+left+'s · '+num(G[7],1,30)+'+</div>'+(!tv&&PL.name?(mine||GRP_DONE[gid]?'<div class="hint">You rolled.</div>':'<button class="nb" style="margin-top:6px;font-size:1.2rem;background:#7c3aed;color:#fff" onclick="grpRoll(\''+gid.replace(/'/g,'')+'\')">🎲 Roll</button>'):'');if(E.dataset.h!==hh){E.dataset.h=hh;E.innerHTML=hh}}else if(E)E.remove();
+  var N=document.getElementById('k1N'),bits=[];if(st&&Array.isArray(st.dtr))st.dtr.forEach(function(t){t=Array.isArray(t)?t:[];bits.push('⚡ <b>'+esc(str(t[0],50))+'</b> demands an item of '+esc(str(t[1],20))+' and '+esc(str(t[2],20))+' ('+num(t[3],-9,99)+' session'+(num(t[3],-9,99)===1?'':'s')+' left)')});if(st&&Array.isArray(st.vcm))bits.push('🕵 A hooded buyer offers <b>'+num(st.vcm[0],0,99999)+' coin</b> for a '+esc(str(st.vcm[1],30))+' item carrying '+esc(str(st.vcm[2],20))+'. No questions asked.');
+  if(bits.length&&(tv||PL.name)){if(!N){N=document.createElement('div');N.id='k1N';N.style.cssText=tv?'position:fixed;left:3vw;bottom:4vh;z-index:63;background:#000c;border:1px solid #a16207;border-radius:12px;padding:10px 16px;font-size:1.1rem;max-width:45vw':'margin:0 0 10px;padding:8px 10px;border:1px solid #a16207;border-radius:12px;background:#1c1917;font-size:.85rem';if(tv)document.body.appendChild(N);else{var h2=document.getElementById('pTabs');if(h2&&h2.parentNode)h2.parentNode.insertBefore(N,h2);else document.body.prepend(N)}}var hh2=bits.join('<br>');if(N.dataset.h!==hh2){N.dataset.h=hh2;N.innerHTML=hh2}}else if(N)N.remove();
+  }catch(e){}return r}})();
+
+// ======== K2 on phones: specializations, stories, rivalries, cards, dreams ========
+var PSPECS=[['weapon','⚔ Weaponwright','+2 to your checks at the Weapon and Ranged forges, and your weapons gain +1 to damage rolls'],['rune','ᚱ Runesmith','+2 to the Awakening, and +1 to your checks at the Arcane Focus, Jewelry and Tattoo forges'],['alch','⚗ Alchemist-smith','Each item you start gains 1 essence, and the first Instability it gains is ignored'],['artif','⚙ Artificer','+2 to your checks at the Armor and Instrument forges, and +1 Forge Point at the start of each item']],DRM_SEEN=(function(){try{return+localStorage.getItem('grandforge.drmseen')||0}catch(e){return 0}})(),PST_SEEN=-1;
+function specPick(id){if(!confirm('Choose this specialization? Only the DM can reset it.'))return;plSend({kind:'spec',sku:id});toast('🎓 Sent to the forge')}
+function rivlAsk(){var t=prompt('Challenge which player to a friendly rivalry?');if(!t)return;plSend({kind:'rivl',label:str(t,32)});toast('⚔ Challenge sent')}
+function cpOpen(){plSend({kind:'cpack'});toast('🃏 Opening a pack…');try{buzz(40)}catch(e){}}
+function cardHtml(c,n){c=Array.isArray(c)?c:[];var col=/^#[0-9a-f]{3,8}$/i.test(c[3])?c[3]:'#a1a1aa',t=num(c[4],0,20),fr=t>=10?'linear-gradient(135deg,#fde047,#f472b6,#60a5fa)':t>=7?'#f59e0b':t>=5?'#a78bfa':t>=3?'#60a5fa':'#93939c';return'<div style="display:inline-block;width:96px;margin:3px;padding:3px;border-radius:9px;background:'+fr+';vertical-align:top"><div style="background:#0c0a09;border-radius:7px;padding:6px 4px;min-height:92px;text-align:center"><div style="width:36px;height:36px;margin:2px auto;border-radius:50%;background:'+col+';box-shadow:0 0 12px '+col+'"></div><div style="font-size:.7rem;font-weight:700;line-height:1.15">'+esc(str(c[1],40))+'</div><div style="font-size:.6rem;color:#a8a29e">'+esc(str(c[2],20))+(n>1?' ×'+n:'')+'</div></div></div>'}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{var st=f3St();if(st&&PL.name){var k=String(PL.name).trim().toLowerCase();
+  var sp=st.spc&&st.spc[k];if(Array.isArray(sp)){var cur=PSPECS.find(function(s){return s[0]===sp[0]});h+='<details class="myi" style="margin-top:10px"'+(!cur&&num(sp[1],0,20)>=5?' open':'')+'><summary><b>🎓 Specialization</b>'+(cur?' · '+cur[1]:'')+'</summary>'+(cur?'<div>'+esc(cur[2])+'</div>':num(sp[1],0,20)>=5?'<div class="hint">You can choose one now:</div>'+PSPECS.map(function(s){return'<div style="margin:4px 0"><b>'+s[1]+'</b><br><small>'+esc(s[2])+'</small><br><button class="nb" onclick="specPick(\''+s[0]+'\')">Choose</button></div>'}).join(''):'<div class="hint">Reach Forging skill +5 (Journeyman) to choose: '+PSPECS.map(function(s){return s[1]}).join(', ')+'.</div>')+'</details>'}
+  var P=st.pst2&&st.pst2[k];if(Array.isArray(P)){var ch=Array.isArray(P[1])?P[1]:[];h+='<details class="myi" style="margin-top:10px"><summary><b>📖 My story:</b> <i>'+esc(str(P[0],40))+'</i> · chapter '+ch.length+' of 3</summary>'+ch.map(function(t,i){return'<p style="margin:6px 0"><b>Chapter '+(i+1)+'.</b> '+esc(str(t,300))+'</p>'}).join('')+(ch.length<3?'<div class="hint">The next chapter unlocks after '+num(P[3],0,99)+' finished items (you have '+num(P[2],0,999)+').</div>':'<div class="hint">Your story is complete. Its gift: '+esc(str(P[4],200))+'</div>')+'</details>'}
+  var R=Array.isArray(st.rvl)?st.rvl:null,ask=st.rva||{};h+='<details class="myi" style="margin-top:10px"'+(R?' open':'')+'><summary><b>⚔ Friendly rivalry</b>'+(R?' · '+esc(str(R[0],32))+' '+num(R[1],0,999)+' : '+num(R[3],0,999)+' '+esc(str(R[2],32)):'')+'</summary>'+(R?'<div class="hint">Points for every success at the anvil this session.</div>':'<div class="hint">Challenge another player: it starts when they challenge you back.</div>'+Object.keys(ask).filter(function(a){return ask[a]===k}).map(function(a){return'<div>'+esc(a)+' has challenged you! <button class="nb" onclick="plSend({kind:\'rivl\',label:\''+esc(a).replace(/'/g,'')+'\'});toast(\'⚔ Accepted\')">Accept</button></div>'}).join('')+'<button class="nb" onclick="rivlAsk()">⚔ Challenge someone</button>')+(st.brag?'<div class="hint">Bragging rights: <b>'+esc(str(st.brag,32))+'</b></div>':'')+'</details>';
+  var pl=Array.isArray(st.cpl)?st.cpl:[],mine=st.ccd&&Array.isArray(st.ccd[k])?st.ccd[k]:[],pk=st.cpk?num(st.cpk[k],0,999):0;if(pl.length){var have=pl.filter(function(c){return Array.isArray(c)&&mine.indexOf(String(c[0]))>=0});h+='<details class="myi" style="margin-top:10px"><summary><b>🃏 Item cards</b> · '+have.length+' / '+pl.length+(pk?' · '+pk+' pack'+(pk>1?'s':''):'')+'</summary>'+(pk?'<button class="nb" style="margin:4px 0" onclick="cpOpen()">🃏 Open a pack (3 cards)</button>':'<div class="hint">You earn a pack for every item you finish and one each session.</div>')+'<div>'+have.map(function(c){return cardHtml(c,1)}).join('')+'</div></details>'}}}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();if(tv||!PL.name||!st)return r;var k=String(PL.name).trim().toLowerCase(),D=st.drm&&st.drm[k];if(Array.isArray(D)&&num(D[2],0,9e15)>DRM_SEEN){DRM_SEEN=num(D[2],0,9e15);try{localStorage.setItem('grandforge.drmseen',DRM_SEEN)}catch(e){}var o=document.createElement('div');o.id='drmO';o.style.cssText='position:fixed;inset:0;z-index:91;display:flex;align-items:center;justify-content:center;padding:8vw;background:radial-gradient(circle at 50% 35%,#312e81,#020617 75%);text-align:center;color:#e0e7ff;font-family:Georgia,serif';o.onclick=function(){o.remove()};o.innerHTML='<div><div style="font-size:3.5rem">'+esc(str(D[0],4))+'</div><div style="letter-spacing:.3em;font-size:.8rem;color:#a5b4fc;margin:8px 0">A DREAM VISION</div><div style="font-size:1.25rem;line-height:1.5;font-style:italic">'+esc(str(D[1],300))+'</div><div style="font-size:.75rem;color:#818cf8;margin-top:18px">Tap to wake</div></div>';document.body.appendChild(o);try{buzz(120)}catch(e){}}var P=st.pst2&&st.pst2[k];if(Array.isArray(P)&&Array.isArray(P[1])){var n=P[1].length;if(PST_SEEN>=0&&n>PST_SEEN)toast('📖 A new chapter of your story: '+str(P[1][n-1],120));PST_SEEN=n}}catch(e){}return r}})();
+
+// ======== K3 on phones and TV: announcements, the smith shop, items waking in combat ========
+var ANN_SEEN='',SRG_SEEN='';
+function sbBuy(id,hag){plSend({kind:'sbuy',sku:str(id,40),mode:hag?'haggle':'buy'});toast(hag?'🗣 Haggling…':'🏪 Buying…')}
+(function(){var mh=mmHtml;mmHtml=function(){var h=mh.apply(this,arguments);try{var st=f3St(),H=st&&Array.isArray(st.shp)?st.shp:null;if(H){h='<div style="margin:0 0 12px;padding:10px;border:1px solid #a16207;border-radius:12px;background:#1c1917"><b>🏪 '+esc(str(H[0],40))+'</b><div class="hint">Run by '+esc(str(H[1],20))+', '+esc(str(H[2],60))+'</div>'+(Array.isArray(H[3])?H[3]:[]).slice(0,12).map(function(it){it=Array.isArray(it)?it:[];var left=num(it[3],0,99),id=str(it[0],40).replace(/'/g,'');return'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0"><span>'+esc(str(it[1],40))+' '+esc(str(it[4],12))+'<br><small>'+num(it[2],0,9999)+' coin · '+left+' left</small></span>'+(left&&PL.name?'<span><button class="nb" onclick="sbBuy(\''+id+'\')">Buy</button> <button class="nb" onclick="sbBuy(\''+id+'\',1)">Haggle</button></span>':'')+'</div>'}).join('')+'</div>'+h}}catch(e){}return h}})();
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  var A=st&&Array.isArray(st.ann)?st.ann:null,O=document.getElementById('annO');if(A&&tv){if(!O){O=document.createElement('div');O.id='annO';O.style.cssText='position:fixed;left:0;right:0;top:30vh;z-index:88;text-align:center;padding:3vh 6vw;background:linear-gradient(90deg,transparent,#000d 20%,#000d 80%,transparent);font-size:3rem;font-weight:800;color:#fde68a;text-shadow:0 0 30px #f59e0b';document.body.appendChild(O)}var t='📣 '+esc(str(A[1],200));if(O.innerHTML!==t)O.innerHTML=t}else if(O)O.remove();if(A&&!tv&&ANN_SEEN!==str(A[0],20)){ANN_SEEN=str(A[0],20);toast('📣 '+str(A[1],200));try{buzz(100)}catch(e){}}
+  var G=st&&Array.isArray(st.srg)?st.srg:null,Q=document.getElementById('srgO');if(G&&tv){if(!Q){Q=document.createElement('div');Q.id='srgO';Q.style.cssText='position:fixed;inset:0;z-index:87;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vw;pointer-events:none';document.body.appendChild(Q)}var c=/^#[0-9a-f]{3,8}$/i.test(G[5])?G[5]:'#fbbf24',hh='<div style="font-size:1.6rem;letter-spacing:.4em;color:'+c+'">⚡ AN ITEM WAKES ⚡</div><div style="font-size:4rem;font-weight:800;color:#fff;text-shadow:0 0 40px '+c+';animation:mmIn 1.2s both">'+esc(str(G[1],60))+'</div><div style="font-size:1.5rem;color:#e7e5e4">in '+esc(str(G[2],32))+'\'s hands, it '+esc(str(G[3],200))+'</div>'+(G[4]?'<div style="font-size:1.4rem;font-style:italic;color:#fef3c7;margin-top:2vh">"'+esc(str(G[4],160))+'"</div>':'')+'<style>@keyframes mmIn{from{opacity:0;transform:scale(.6);filter:blur(10px)}}</style>';if(Q.dataset.h!==hh){Q.dataset.h=hh;Q.innerHTML=hh}}else if(Q)Q.remove();if(G&&!tv&&SRG_SEEN!==str(G[0],20)){SRG_SEEN=str(G[0],20);if(PL.name&&String(PL.name).trim().toLowerCase()===String(G[2]).trim().toLowerCase()){toast('⚡ Your '+str(G[1],60)+' wakes: it '+str(G[3],200));try{buzz([80,60,200])}catch(e){}}}
+  }catch(e){}return r}})();
+
+// ======== K4 on TV and phones: soundscape, forge cam, finale, ticker, festivals, caravans, heist ========
+var AMB={ctx:null,on:false,nodes:null,t:null},FCV={n:-1,parts:[],hit:0,raf:0},FIN_V={};
+function ambBuild(){var C=AMB.ctx,len=C.sampleRate*2,buf=C.createBuffer(1,len,C.sampleRate),d=buf.getChannelData(0),last=0;for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}var src=C.createBufferSource();src.buffer=buf;src.loop=true;var bp=C.createBiquadFilter();bp.type='lowpass';bp.frequency.value=700;var fg=C.createGain();fg.gain.value=.25;src.connect(bp);bp.connect(fg);var osc=C.createOscillator();osc.type='sawtooth';osc.frequency.value=55;var lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;var og=C.createGain();og.gain.value=.05;osc.connect(lp);lp.connect(og);var lfo=C.createOscillator();lfo.frequency.value=.15;var lg2=C.createGain();lg2.gain.value=.03;lfo.connect(lg2);lg2.connect(og.gain);var mg=C.createGain();mg.gain.value=.6;fg.connect(mg);og.connect(mg);mg.connect(C.destination);src.start();osc.start();lfo.start();AMB.nodes={bp:bp,fg:fg,osc:osc,og:og,mg:mg}}
+function ambClink(){if(!AMB.on||!AMB.ctx)return;var C=AMB.ctx,o=C.createOscillator(),g=C.createGain();o.type='triangle';o.frequency.value=1800+Math.random()*900;g.gain.setValueAtTime(.08,C.currentTime);g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+.6);o.connect(g);g.connect(C.destination);o.start();o.stop(C.currentTime+.65)}
+function ambTune(a){if(!AMB.nodes||!Array.isArray(a))return;var f={weapon:55,ranged:62,armor:49,arcane:110,jewelry:131,instrument:98,tattoo:73}[str(a[0],12)]||55,I=Math.max(0,Math.min(1,+a[1]||0)),N=AMB.nodes,t=AMB.ctx.currentTime;N.osc.frequency.setTargetAtTime(f*(1+I*.08),t,.8);N.bp.frequency.setTargetAtTime(500+I*1600,t,.8);N.fg.gain.setTargetAtTime(.18+I*.35,t,.8);N.og.gain.setTargetAtTime(.04+I*.06,t,.8);AMB.I=I}
+function ambLoop(){clearTimeout(AMB.t);if(!AMB.on)return;ambClink();AMB.t=setTimeout(ambLoop,(AMB.I>.5?900:2200)+Math.random()*2500)}
+function ambStart(){try{if(!AMB.ctx){AMB.ctx=new(window.AudioContext||window.webkitAudioContext)();ambBuild()}AMB.ctx.resume();AMB.on=true;AMB.nodes.mg.gain.setTargetAtTime(.6,AMB.ctx.currentTime,.5);ambLoop();var b=document.getElementById('ambB');if(b)b.remove()}catch(e){}}
+function ambStop(){AMB.on=false;clearTimeout(AMB.t);try{if(AMB.nodes)AMB.nodes.mg.gain.setTargetAtTime(0,AMB.ctx.currentTime,.4)}catch(e){}}
+function fcamDraw(){var cv=document.getElementById('fcamC');if(!cv){FCV.raf=0;return}var g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);var gr=g.createRadialGradient(W/2,H*.75,10,W/2,H*.75,W*.6);gr.addColorStop(0,'rgba(249,115,22,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#292524';g.fillRect(W*.3,H*.62,W*.4,H*.08);g.fillRect(W*.42,H*.7,W*.16,H*.14);g.fillRect(W*.34,H*.84,W*.32,H*.05);g.beginPath();g.moveTo(W*.3,H*.62);g.lineTo(W*.18,H*.64);g.lineTo(W*.3,H*.68);g.fill();FCV.hit=Math.max(0,FCV.hit-.06);var ang=-1.1+(1-FCV.hit)*.0+(FCV.hit>0?-.0:0),sw=FCV.hit>0?(1-FCV.hit)*1.2-1.1+1.1:-1.1+Math.sin(Date.now()/600)*.08;g.save();g.translate(W*.72,H*.35);g.rotate(sw);g.fillStyle='#78716c';g.fillRect(-4,-4,8,H*.3);g.fillStyle='#a8a29e';g.fillRect(-22,H*.28,44,18);g.restore();FCV.parts=FCV.parts.filter(function(p){return p.l>0});FCV.parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=p.smoke?-.02:.15;p.l-=p.smoke?.006:.018;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill()});g.globalAlpha=1;FCV.raf=requestAnimationFrame(fcamDraw)}
+function fcamBurst(o,c){var cv=document.getElementById('fcamC');if(!cv)return;var W=cv.width,H=cv.height,n=o==='nat20'?120:o==='legendary'?70:o==='great'?45:o==='basic'?25:o==='nat1'?30:10,smoke=o==='nat1'||o==='fail';FCV.hit=1;for(var i=0;i<n;i++){var a=-Math.PI/2+(Math.random()-.5)*2.6,v=smoke?.5+Math.random():2+Math.random()*(o==='nat20'?7:4);FCV.parts.push({x:W*.5,y:H*.62,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:smoke?6+Math.random()*10:1.5+Math.random()*2.5,l:1,c:smoke?'#57534e':(o==='nat20'?(Math.random()<.5?'#fde047':'#fff7ed'):c),smoke:smoke})}if(!FCV.raf)fcamDraw()}
+function finVote(i,id){FIN_V[id]=i;plSend({kind:'fvote',item:str(id,40),nat:i});toast('🗳 Vote cast');plRender()}
+function cvGive(id){var v=prompt('How much coin do you put into the caravan? (up to 500)','50');if(!v)return;plSend({kind:'cvfund',item:str(id,40),gp:Math.max(1,Math.min(500,Math.round(+v||0)))});toast('🐪 Sent to the forge')}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{var st=f3St(),tv=f3Tv();
+  if(tv){var a=st&&st.amb;if(a){if(!AMB.on&&!document.getElementById('ambB')){var b=document.createElement('button');b.id='ambB';b.textContent='🔊 Sound';b.style.cssText='position:fixed;top:12px;right:12px;z-index:95;padding:10px 16px;font-size:1.1rem;border-radius:10px;border:1px solid #a16207;background:#1c1917;color:#fde68a';b.onclick=ambStart;document.body.appendChild(b)}if(AMB.on)ambTune(a)}else{if(AMB.on)ambStop();var bb=document.getElementById('ambB');if(bb)bb.remove()}
+   var fc=st&&st.fcam,cv=document.getElementById('fcamC');if(Array.isArray(fc)&&st.on!==false){if(!cv){cv=document.createElement('canvas');cv.id='fcamC';cv.width=320;cv.height=220;cv.style.cssText='position:fixed;left:2vw;bottom:10vh;width:22vw;max-width:340px;z-index:60;border-radius:14px;background:radial-gradient(#1c1917,#0c0a09);border:1px solid #44403c;opacity:.95';document.body.appendChild(cv);fcamDraw()}var n=num(fc[0],0,1e9);if(FCV.n>=0&&n>FCV.n)fcamBurst(str(fc[1],12),/^#[0-9a-f]{3,8}$/i.test(fc[2])?fc[2]:'#fbbf24');FCV.n=n}else if(cv)cv.remove();
+   var tk=st&&Array.isArray(st.tick)?st.tick:null,T=document.getElementById('tickB');if(tk&&tk.length){if(!T){T=document.createElement('div');T.id='tickB';T.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:62;background:#0c0a09ee;border-top:1px solid #a16207;overflow:hidden;white-space:nowrap;font-size:1.3rem;padding:8px 0;color:#fde68a';T.innerHTML='<div id="tickI" style="display:inline-block;padding-left:100%;animation:tickA 60s linear infinite"></div><style>@keyframes tickA{to{transform:translateX(-100%)}}</style>';document.body.appendChild(T)}var txt=tk.slice(0,12).map(function(x){return esc(str(x,120))}).join('  ✦  ');var I=document.getElementById('tickI');if(I&&I.dataset.t!==txt){I.dataset.t=txt;I.innerHTML=txt;I.style.animationDuration=Math.max(30,txt.length/6)+'s'}}else if(T)T.remove()}
+  var Fi=st&&Array.isArray(st.fin)?st.fin:null,FE=document.getElementById('finC');if(Fi){var fid=str(Fi[0],30),noms=Array.isArray(Fi[2])?Fi[2]:[],rev=Fi[3]==='rev',win=num(Fi[4],-1,9);if(!FE){FE=document.createElement('div');FE.id='finC';FE.style.cssText=tv?'position:fixed;inset:0;z-index:89;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#422006,#000 75%);text-align:center':'margin:0 0 10px;padding:10px;border:2px solid #fde047;border-radius:12px;background:#1c1917';if(tv)document.body.appendChild(FE);else{var h3=document.getElementById('pTabs');if(h3&&h3.parentNode)h3.parentNode.insertBefore(FE,h3);else document.body.prepend(FE)}}var hh=tv?'<div style="font-size:1.6rem;letter-spacing:.4em;color:#fde047">THE SEASON FINALE</div><div style="font-size:3.4rem;font-weight:800;color:#fff;margin:2vh 0">'+esc(str(Fi[1],50))+'</div><div style="display:flex;gap:2vw;flex-wrap:wrap;justify-content:center">'+noms.map(function(N,i){N=Array.isArray(N)?N:[];var w=rev&&i===win;return'<div style="min-width:16vw;padding:2vh 2vw;border-radius:16px;border:3px solid '+(w?'#fde047':'#44403c')+';background:'+(w?'#713f12':'#1c1917')+';font-size:1.5rem;'+(rev&&!w?'opacity:.4':'')+'">'+(w?'🏆<br>':'')+'<b>'+esc(str(N[0],70))+'</b>'+(N[1]&&N[1]!==N[0]?'<div style="font-size:1.1rem;color:#d6d3d1">'+esc(str(N[1],32))+'</div>':'')+'</div>'}).join('')+'</div>'+(rev?'':'<div style="margin-top:3vh;font-size:1.3rem;color:#a8a29e">Vote on your phone!</div>'):'<b>🎬 '+esc(str(Fi[1],50))+'</b>'+(rev?'<div>🏆 '+esc(str((noms[win]||[])[0],70))+'</div>':noms.map(function(N,i){N=Array.isArray(N)?N:[];return'<button class="nb" style="display:block;width:100%;text-align:left;margin:3px 0'+(FIN_V[fid]===i?';border-color:#fde047':'')+'" onclick="finVote('+i+',\''+fid.replace(/'/g,'')+'\')">'+(FIN_V[fid]===i?'✓ ':'')+esc(str(N[0],70))+(N[1]&&N[1]!==N[0]?' · '+esc(str(N[1],32)):'')+'</button>'}).join(''));if(FE.dataset.h!==hh){FE.dataset.h=hh;FE.innerHTML=hh}}else if(FE)FE.remove();
+  if(!tv&&PL.name){var bits=[];if(Array.isArray(st&&st.fest))bits.push('🎪 The <b>'+esc(str(st.fest[0],40))+'</b> is on in '+esc(str(st.fest[1],40))+': festival stalls in the market, a guest smith and a contest!');if(Array.isArray(st&&st.cvf)){var cf=st.cvf;bits.push('🐪 A caravan to <b>'+esc(str(cf[1],40))+'</b> is looking for funds'+(Array.isArray(cf[2])&&cf[2].length?' ('+cf[2].map(function(x){return esc(str(x[0],32))+' '+num(x[1],0,9999)}).join(', ')+')':'')+'. <button class="nb" onclick="cvGive(\''+str(cf[0],20).replace(/'/g,'')+'\')">Put in coin</button>')}if(Array.isArray(st&&st.cvs))st.cvs.forEach(function(c){c=Array.isArray(c)?c:[];bits.push('🐪 Caravan to '+esc(str(c[0],40))+' ('+num(c[1],0,99999)+' coin) back in '+num(c[2],0,99)+' market day(s)')});if(Array.isArray(st&&st.hst))bits.push('🐉 Heist on the hoard of <b>'+esc(str(st.hst[0],40))+'</b>: stage '+(num(st.hst[1],0,3)+1)+' of 3, alarm '+num(st.hst[2],0,3)+'/3');var W2=document.getElementById('k4N');if(bits.length){if(!W2){W2=document.createElement('div');W2.id='k4N';W2.style.cssText='margin:0 0 10px;padding:8px 10px;border:1px solid #0e7490;border-radius:12px;background:#082f49;font-size:.85rem';var h4=document.getElementById('pTabs');if(h4&&h4.parentNode)h4.parentNode.insertBefore(W2,h4);else document.body.prepend(W2)}var hx=bits.join('<br>');if(W2.dataset.h!==hx){W2.dataset.h=hx;W2.innerHTML=hx}}else if(W2)W2.remove()}
+  }catch(e){}return r}})();
+
+// ======== L2.5 Phones show one clear next step ========
+var NXS_HIDE='';
+function nxsList(){var st=f3St(),k=String(PL.name||'').trim().toLowerCase(),L=[];if(!PL.name||!st)return L;
+  var pc=document.getElementById('pCall');if(pc&&pc.offsetParent&&pc.textContent.trim().length>3)L.push(['🎲','The DM is waiting for your roll','pCall']);
+  var gc=document.getElementById('grpC');if(gc&&gc.offsetParent&&/Roll/.test(gc.textContent))L.push(['🎲','Roll for the group','grpC']);
+  var fc=document.getElementById('finC');if(fc&&fc.offsetParent&&fc.querySelector('button')&&!/✓/.test(fc.textContent))L.push(['🗳','Vote in the season finale','finC']);
+  var pk=st.cpk?num(st.cpk[k],0,999):0;if(pk)L.push(['🃏','Open your card pack ('+pk+')','ren']);
+  var me=st.str?st.str[k]:null;if(Array.isArray(me)&&num(me[0],-99,99)>0)L.push(['🌳','You have '+num(me[0],-99,99)+' skill point'+(num(me[0],-99,99)>1?'s':'')+' to spend','ren']);
+  return L}
+function nxsGo(t){if(t==='ren'){try{ptab('ren')}catch(e){}plRender();return}var e=document.getElementById(t);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{if(f3Tv())return r;var L=nxsList(),B=document.getElementById('nxS');if(L.length&&L[0][1]!==NXS_HIDE){if(!B){B=document.createElement('div');B.id='nxS';B.style.cssText='position:sticky;top:0;z-index:70;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,#a16207,#78350f);color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px #0008';var h=document.getElementById('pTabs');if(h&&h.parentNode)h.parentNode.insertBefore(B,h);else document.body.prepend(B)}var t=L[0],hx='<span style="font-size:1.3rem">'+t[0]+'</span><b style="flex:1">'+esc(t[1])+'</b><button class="nb" style="background:#fff;color:#78350f" onclick="nxsGo(\''+t[2]+'\')">Go</button><button class="nb" style="background:transparent;color:#fff;border-color:#fff8" title="Hide" onclick="NXS_HIDE=decodeURIComponent(\''+encodeURIComponent(t[1]).replace(/'/g,'%27')+'\');plRender()">✕</button>';if(B.dataset.h!==hx){B.dataset.h=hx;B.innerHTML=hx}}else if(B)B.remove()}catch(e){}return r}})();
+// ======== M1.6 Take back a roll (5 seconds) ========
+var HOLD={r:null,t:0,tm:null};
+function holdOn(){var v=localStorage.getItem('grandforge.rollhold');return v?v!=='off':!navigator.webdriver}
+function holdBar(){var b=document.getElementById('holdB');if(!HOLD.r){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='holdB';b.setAttribute('role','status');b.style.cssText='position:fixed;left:8px;right:8px;bottom:64px;z-index:9700;background:#1c1917;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;color:#fafaf9;box-shadow:0 4px 18px #000a';document.body.appendChild(b)}var left=Math.max(0,Math.ceil((HOLD.t-Date.now())/1000)),r=HOLD.r;b.innerHTML='<span style="flex:1">🎲 <b>'+esc(String(r.total!=null?r.total:r.nat))+'</b>'+(r.label?' · '+esc(r.label):'')+' <small style="color:#a8a29e">sends in '+left+'s</small></span><button class="nb" onclick="holdCancel()">↶ Take back</button><button class="nb" onclick="holdSend()">Send now</button>'}
+function holdSend(){var r=HOLD.r;if(!r)return;clearInterval(HOLD.tm);HOLD.r=null;holdBar();r._now=1;plSend(r)}
+function holdCancel(){if(!HOLD.r)return;clearInterval(HOLD.tm);HOLD.r=null;holdBar();toast('Roll taken back: the DM never saw it')}
+(function(){var ps=plSend;plSend=function(r){if(r&&r.kind==='free'&&!r._now&&holdOn()){if(HOLD.r)holdSend();HOLD.r=r;HOLD.t=Date.now()+5000;holdBar();HOLD.tm=setInterval(function(){if(!HOLD.r){clearInterval(HOLD.tm);return}if(Date.now()>=HOLD.t)holdSend();else holdBar()},250);return}if(r)delete r._now;return ps.apply(this,arguments)}})();
+(function(){var dh=dispHtml;dispHtml=function(){return dh.apply(this,arguments)+'<div class="fl">Rolls</div><label class="tg"><input type="checkbox" style="width:auto" '+(holdOn()?'checked':'')+' onchange="localStorage.setItem(\'grandforge.rollhold\',this.checked?\'on\':\'off\')"> Wait 5 seconds before sending a roll, so I can take it back</label>'}})();
+// ======== M1.8 What's new (players) ========
+var PWHATSNEW=[[15,['🔨 Hammer duet: when the DM calls you and another player, keep the rhythm together for Forge Points.','🧠 Materials you use three times reveal a hidden property.','⏳ Watch for ancient methods and legendary events: they can now appear on their own.']],[14,['↶ Rolled by mistake? You have 5 seconds to take a roll back (turn it off in Display).','🔊 Separate volume for music, effects and voices (Display).','📖 Your items show their D&D rarity and attunement under the 2024 rules.','♿ Clearer text, and every button works with the keyboard and screen readers.']],[13,['📍 A bar at the bottom shows what to do next.','🌌 The skill tree is now a sky of constellations.']]];
+function plWhatsNew(){var seen=+localStorage.getItem('grandforge.pwnSeen')||0,L=PWHATSNEW.filter(function(w){return w[0]>seen});if(!L.length)return;localStorage.setItem('grandforge.pwnSeen',String(PWHATSNEW[0][0]));var t=[].concat.apply([],L.map(function(w){return w[1]}));var o=document.createElement('div');o.id='pwnO';o.setAttribute('role','dialog');o.setAttribute('aria-label','What\'s new');o.style.cssText='position:fixed;inset:auto 8px 70px 8px;z-index:9650;background:#1c1917;border:1px solid #a16207;border-radius:12px;padding:12px;color:#fafaf9;box-shadow:0 6px 24px #000c';o.innerHTML='<b>✨ New on the forge</b><ul style="margin:6px 0;padding-left:20px">'+t.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="nb" onclick="this.parentNode.remove()">Got it</button>';document.body.appendChild(o)}
+setTimeout(function(){try{if(/[?&]tv\b/.test(location.search)||navigator.webdriver)return;if(!localStorage.getItem('grandforge.pname')){localStorage.setItem('grandforge.pwnSeen',String(PWHATSNEW[0][0]));return}plWhatsNew()}catch(e){}},3000);
+// ======== M2.12 Sound channels: effects, music and soundscape, voices ========
+var SCH={fx:+(localStorage.getItem('grandforge.volfx')||100),mus:+(localStorage.getItem('grandforge.volmus')||70),voice:+(localStorage.getItem('grandforge.volvoice')||100),cur:'fx',bus:{}};
+function schBus(ctx,ch){var k=ch+'|',B=SCH.bus;if(!ctx.__sch){ctx.__sch={}}if(!ctx.__sch[ch]){var g=ctx.createGain();g.__schBus=1;AudioNode.prototype.__gfConnect.call(g,ctx.destination);ctx.__sch[ch]=g}ctx.__sch[ch].gain.value=Math.max(0,Math.min(1.5,SCH[ch]/100));return ctx.__sch[ch]}
+(function(){if(!window.AudioNode||AudioNode.prototype.__gfConnect)return;var c=AudioNode.prototype.connect;AudioNode.prototype.__gfConnect=c;AudioNode.prototype.connect=function(t){try{if(t&&this.context&&t===this.context.destination&&!this.__schBus)return c.call(this,schBus(this.context,this.__ch||SCH.cur),arguments[1],arguments[2]),t}catch(e){}return c.apply(this,arguments)}})();
+function schAs(ch,fn){return function(){var was=SCH.cur;SCH.cur=ch;var si=window.setInterval,st=window.setTimeout;window.setInterval=function(f,ms){return si(function(){var w=SCH.cur;SCH.cur=ch;try{f()}finally{SCH.cur=w}},ms)};window.setTimeout=function(f,ms){if(typeof f!=='function')return st(f,ms);return st(function(){var w=SCH.cur;SCH.cur=ch;try{f()}finally{SCH.cur=w}},ms)};try{return fn.apply(this,arguments)}finally{window.setInterval=si;window.setTimeout=st;SCH.cur=was}}}
+['musStart','musTick','ambStart','ambBuild','ambClink','ambTune','ambAccent','ambLevel'].forEach(function(n){if(typeof window[n]==='function')window[n]=schAs('mus',window[n])});
+if(typeof SND!=='undefined'&&document.getElementById('amb')==null&&typeof ambLoop==='function')ambLoop=schAs('mus',ambLoop);
+(function(){if(!window.speechSynthesis)return;var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){try{u.volume=Math.max(0,Math.min(1,(u.volume==null?1:u.volume)*SCH.voice/100))}catch(e){}if(SCH.voice<=0)return;return sp(u)}}catch(e){}})();
+function schSet(ch,v){SCH[ch]=Math.max(0,Math.min(150,+v||0));try{localStorage.setItem('grandforge.vol'+ch,String(SCH[ch]))}catch(e){}try{[window.SND&&SND.ctx,window.AMB&&AMB.ctx].forEach(function(cx){if(cx&&cx.__sch&&cx.__sch[ch])cx.__sch[ch].gain.value=SCH[ch]/100})}catch(e){}var l=document.getElementById('sch_'+ch);if(l)l.textContent=SCH[ch]+'%'}
+function schHtml(){return'<div class="fl">Sound channels</div>'+[['fx','🔨 Effects (dice, hammer, chimes)'],['mus','🎵 Music and soundscape'],['voice','🗣 Spoken voices']].map(function(c){return'<label style="display:block;margin:6px 0"><span>'+c[1]+': <b id="sch_'+c[0]+'">'+SCH[c[0]]+'%</b></span><input type="range" min="0" max="150" step="5" value="'+SCH[c[0]]+'" aria-label="'+c[1]+' volume" style="width:100%" oninput="schSet(\''+c[0]+'\',this.value)"'+(c[0]==='fx'?' onchange="try{sfx(\'chime\')}catch(e){}"':'')+'></label>'}).join('')+'<div class="hint">100% is the normal level; use up to 150% for a quiet room. 0% mutes that channel only.</div>'}
+// ======== M2.9 Accessibility ========
+(function(){var css=document.createElement('style');css.textContent='.sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}:focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px}[role=button]{cursor:pointer}';document.head.appendChild(css)})();
+var A11Y={last:{},busy:false};
+function a11yName(el){return((el.getAttribute('aria-label')||'')+(el.getAttribute('aria-labelledby')?'x':'')+el.textContent).trim()}
+function a11yFix(root){if(A11Y.busy)return;A11Y.busy=true;try{root=root&&root.querySelectorAll?root:document;
+ root.querySelectorAll('button:not([aria-label])').forEach(function(b){if(!a11yName(b)&&b.title)b.setAttribute('aria-label',b.title)});
+ root.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(function(i){if(i.closest('label'))return;if(i.id&&document.querySelector('label[for="'+i.id+'"]'))return;var p=i.previousElementSibling,t=i.placeholder||i.title||(p&&/\bfl\b/.test(p.className)&&p.textContent)||(i.type==='checkbox'&&i.parentNode&&i.parentNode.textContent);if(t)i.setAttribute('aria-label',String(t).trim().slice(0,80))});
+ root.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(summary):not(option):not([role]):not(.ov):not(body)').forEach(function(e){if(e.querySelector('button,a,input,select,textarea,[role=button]'))return;e.setAttribute('role','button');if(!e.hasAttribute('tabindex'))e.tabIndex=0});
+ root.querySelectorAll('canvas:not([aria-hidden]):not([role])').forEach(function(c){c.setAttribute('aria-hidden','true')});
+}catch(e){}A11Y.busy=false}
+function a11yOv(o){var vis=o.classList.contains('vi'),id=o.id;if(vis&&!A11Y.last[id]){o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');var t=o.querySelector('h2,h3,[id$="T"]');if(t){if(!t.id)t.id=id+'_t';o.setAttribute('aria-labelledby',t.id)}A11Y.last[id]=document.activeElement||document.body;setTimeout(function(){if(!o.classList.contains('vi')||o.contains(document.activeElement))return;if(!o.hasAttribute('tabindex'))o.tabIndex=-1;try{o.focus({preventScroll:true})}catch(e){}},60)}else if(!vis&&A11Y.last[id]){var back=A11Y.last[id];delete A11Y.last[id];if(back&&back.focus&&document.contains(back))try{back.focus({preventScroll:true})}catch(e){}}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var L=[].slice.call(document.querySelectorAll('.ov.vi'));if(!L.length)return;L.sort(function(a,b){return(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)});var top=L[L.length-1];try{closeO(top.id)}catch(x){top.classList.remove('vi')}e.preventDefault();return}
+ if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName)){e.preventDefault();e.target.click()}
+ if(e.key==='Tab'){var o=[].slice.call(document.querySelectorAll('.ov.vi')).pop();if(!o)return;var F=[].slice.call(o.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});if(!F.length)return;var a=F[0],z=F[F.length-1];if(!o.contains(document.activeElement)){e.preventDefault();a.focus();return}if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+(function(){var q=null;function soon(){if(q)return;q=setTimeout(function(){q=null;a11yFix(document)},120)}try{new MutationObserver(function(M){var ov=false;M.forEach(function(m){if(m.type==='attributes'&&m.target.classList&&m.target.classList.contains('ov'))a11yOv(m.target);else if(m.type==='childList')ov=true});if(ov)soon()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}catch(e){}setTimeout(function(){a11yFix(document)},300)})();
+(function(){var dh=dispHtml;dispHtml=function(){return dh.apply(this,arguments)+schHtml()}})();
+
+// ---- N1: hammer duet requests reach only the two chosen players ----
+(function(){var o=myReq;myReq=function(dm){var q=o.apply(this,arguments);try{if(q&&q.duet&&Array.isArray(q.pair)&&q.pair.map(function(n){return str(n,32)}).indexOf(PL.name)<0)return null}catch(e){}return q}})();
+// ---- Batch O3 (phone): holo cards, player bounties, in-character journal, spectator view ----
+// 13 Holo cards: rare and better items shimmer as the phone tilts (or the finger moves).
+var HOLOR=['rare','very-rare','legendary','artifact'];
+(function(){var st=document.createElement('style');st.textContent='.myi.holo>summary{position:relative;overflow:hidden;border-radius:10px}.myi.holo>summary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,80,200,.22) 40%,rgba(80,255,255,.22) 50%,rgba(255,255,120,.22) 60%,transparent 75%);background-size:250% 250%;background-position:var(--hx,50%) var(--hy,50%);mix-blend-mode:screen}.myi.holo.h-legendary>summary:after,.myi.holo.h-artifact>summary:after{background-image:linear-gradient(115deg,transparent 20%,rgba(255,215,0,.32) 38%,rgba(255,80,200,.28) 50%,rgba(80,255,255,.3) 62%,transparent 80%)}#wbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(10,10,12,.9);border-top:1px solid #333;z-index:50}#wbar button{font-size:1.5rem;background:none;border:0;cursor:pointer;padding:2px 6px}#wcnt{position:fixed;top:8px;right:10px;background:rgba(0,0,0,.6);border-radius:12px;padding:2px 10px;font-size:.85rem;z-index:50}';document.head.appendChild(st)})();
+function o3Holo(x,y){var r=document.documentElement;r.style.setProperty('--hx',Math.max(0,Math.min(100,x)).toFixed(0)+'%');r.style.setProperty('--hy',Math.max(0,Math.min(100,y)).toFixed(0)+'%')}
+if(!RM){addEventListener('deviceorientation',function(e){if(e.gamma==null)return;o3Holo(50+e.gamma*1.6,50+((e.beta||45)-45)*1.2)});addEventListener('pointermove',function(e){o3Holo(e.clientX/innerWidth*100,e.clientY/innerHeight*100)},{passive:true})}
+(function(){var r0=plRender;plRender=function(){var r=r0.apply(this,arguments);try{document.querySelectorAll('.myi[data-id]').forEach(function(el){var it=MYI[el.getAttribute('data-id')];if(it&&HOLOR.indexOf(it.rar)>=0){el.classList.add('holo','h-'+it.rar)}})}catch(e){}return r}})();
+// 14 Player bounties: post a job for the rest of the party.
+function pbtyPost(){var t=(document.getElementById('pbT')||{}).value||'',g=num((document.getElementById('pbG')||{}).value||0,0,1e5);t=str(t,90).trim();if(!t){toast('Write what you need first');return}plSend({kind:'pbty',label:t,gp:g,who:PL.name||''});toast('📌 Bounty sent to the DM');plRender()}
+// 15 In-character journal: kept on this phone only. A line is added when an item arrives.
+var CJRN=[];try{CJRN=JSON.parse(localStorage.getItem('grandforge.cjournal')||'[]');if(!Array.isArray(CJRN))CJRN=[]}catch(e){CJRN=[]}
+var JPROMPTS=['What did your character feel the first time they held it?','Who would your character never let touch it?','What does it smell like?','Which memory does it bring back?','What will your character do with it that no one else would?','What did the smith say, and did your character believe it?','Where does your character keep it at night?'];
+function jrnSave(){try{localStorage.setItem('grandforge.cjournal',JSON.stringify(CJRN.slice(0,300)))}catch(e){}}
+function jrnAdd(t,auto){t=str(t,1200).trim();if(!t)return;CJRN.unshift({t:t,ts:Date.now(),a:auto?1:0});jrnSave()}
+function jrnWrite(){var el=document.getElementById('jrnT');if(!el||!el.value.trim())return;jrnAdd(el.value,0);el.value='';toast('📔 Written in your journal');plRender()}
+function jrnCopy(){var t=CJRN.slice().reverse().map(function(e){return new Date(e.ts).toLocaleDateString()+': '+e.t}).join('\n\n');try{navigator.clipboard.writeText(t);toast('📔 Journal copied')}catch(e){toast('Could not copy')}}
+function jrnHtml(){var p=JPROMPTS[Math.floor(Date.now()/86400000)%JPROMPTS.length];return'<details class="myi" style="margin-top:10px"><summary><b>📔 '+esc(PL.name||'Your')+'\'s journal</b> <small style="color:var(--muted)">('+CJRN.length+')</small></summary><div class="hint" style="margin:6px 0">In character, on this phone only. Today\'s prompt: <i>'+esc(p)+'</i></div><textarea id="jrnT" rows="3" maxlength="1200" placeholder="Write as your character..." style="width:100%;background:#0b0b0d;color:inherit;border:1px solid var(--bdr);border-radius:8px;padding:8px;font:inherit;font-size:.88rem"></textarea><div class="callrow" style="margin:6px 0"><button class="b sm" onclick="jrnWrite()">Write it</button>'+(CJRN.length?'<button class="b sm" onclick="jrnCopy()">Copy all</button>':'')+'</div>'+CJRN.slice(0,30).map(function(e){return'<div style="border-left:2px solid '+(e.a?'#475569':'#fbbf24')+';padding:2px 8px;margin:6px 0;font-size:.86rem'+(e.a?';color:var(--muted)':'')+'"><small style="color:var(--muted)">'+new Date(e.ts).toLocaleDateString()+'</small><br>'+esc(e.t)+'</div>'}).join('')+'</details>'}
+(function(){var g=gotItem;gotItem=function(msg){var before=Object.keys(MYI).length,had={};Object.keys(MYI).forEach(function(k){had[k]=1});var r=g.apply(this,arguments);try{Object.keys(MYI).forEach(function(k){if(!had[k]&&before>=0){var it=MYI[k];if(it&&!CJRN.some(function(e){return e.id===k})){CJRN.unshift({t:'Received '+it.name+'.',ts:Date.now(),a:1,id:k});jrnSave()}}})}catch(e){}return r}})();
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{var st=f3St(),B=st&&Array.isArray(st.pbt)?st.pbt:[];
+ h+='<details class="myi" style="margin-top:10px"><summary><b>📌 Party bounties</b>'+(B.filter(function(b){return!b[3]}).length?' <small style="color:#fde68a">('+B.filter(function(b){return!b[3]}).length+' open)</small>':'')+'</summary>'+B.map(function(b){return'<div style="margin:6px 0;font-size:.88rem'+(b[3]?';opacity:.6':'')+'"><b>'+esc(str(b[0],32))+'</b>: '+esc(str(b[1],90))+(num(b[2],0,1e5)?' · <b>'+num(b[2],0,1e5)+' gp</b>':'')+(b[3]?' ✓ '+esc(str(b[4],32)):'')+'</div>'}).join('')+'<div class="fl">Post a bounty</div><input type="text" id="pbT" maxlength="90" placeholder="e.g. Bring me a wyvern scale" style="text-align:left"><div class="callrow" style="margin:6px 0"><input type="number" id="pbG" min="0" max="100000" placeholder="Reward (gp)" style="width:9em"><button class="b sm" onclick="pbtyPost()">Post</button></div><div class="hint">The DM approves it first.</div></details>';
+ h+=jrnHtml()}catch(e){}return h}})();
+// 11 Spectator view: the table display with a reaction bar. It joins the table as a watcher, never as a player.
+var WATCH=/[?&#]watch\b/.test(location.search+location.hash)&&document.body.classList.contains('tv');var WRX=[];
+function watchPres(){if(!WATCH||!NET.room)return;NET.room.presence({role:'watch',pid:myPid(),name:'Spectator',rolls:WRX.slice(-10)}).catch(function(){})}
+function watchReact(e){if(!WATCH)return;if(Date.now()-(window.__wrt||0)<1200)return;window.__wrt=Date.now();WRX.push({id:rid(),ts:Date.now(),kind:'react',e:e,who:'Spectator'});WRX=WRX.slice(-10);floatEmoji(e);watchPres()}
+if(WATCH){(function(){var p0=plPresence;plPresence=function(){var r=p0.apply(this,arguments);watchPres();return r}})();
+ addEventListener('DOMContentLoaded',function(){var t=document.querySelector('.ptag');if(t)t.textContent='Watching';var b=document.createElement('div');b.id='wbar';b.innerHTML=['🔥','😱','👏','😂','💀','✨','🐉','💎','🤯','🍀'].map(function(e){return'<button onclick="watchReact(\''+e+'\')" aria-label="React '+e+'">'+e+'</button>'}).join('');document.body.appendChild(b)});
+ setInterval(watchPres,15000)}
+(function(){var r0=plRender;plRender=function(){var r=r0.apply(this,arguments);try{if(document.body.classList.contains('tv')){var st=f3St(),n=st&&num(st.wch||0,0,999),el=document.getElementById('wcnt');if(n){if(!el){el=document.createElement('div');el.id='wcnt';document.body.appendChild(el)}el.textContent='👀 '+n+' watching'}else if(el)el.remove()}}catch(e){}return r}})();
+// ---- Batch O4 (phone): session zero questions ----
+function szKey(st){return'grandforge.sz.'+String((st.sz[0]||[]).join('|').length)+'.'+(PL.name||'')}
+function szSend(){var st=f3St();if(!st||!Array.isArray(st.sz))return;var Q=st.sz[0]||[],V=st.sz[1]||[],n=0;
+ Q.slice(0,8).forEach(function(q,i){var el=document.getElementById('szA'+i),v=el?str(el.value,90).trim():'';if(v){plSend({kind:'szq',sc:i,label:v,who:PL.name||''});n++}});
+ var vs=[];V.slice(0,10).forEach(function(v,i){var el=document.getElementById('szV'+i);if(el&&el.checked)vs.push(i)});plSend({kind:'szq',sc:99,label:vs.join(','),who:PL.name||''});
+ try{localStorage.setItem(szKey(st),'1')}catch(e){}toast('🧭 Sent to the DM. Thank you!');plRender()}
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{var st=f3St();if(st&&Array.isArray(st.sz)&&PL.name){var done=localStorage.getItem(szKey(st));var Q=(st.sz[0]||[]).slice(0,8),V=(st.sz[1]||[]).slice(0,10);
+ var f='<details class="myi"'+(done?'':' open')+' style="margin-bottom:10px;border-color:#fbbf24"><summary><b>🧭 Session zero</b>'+(done?' <small style="color:var(--muted)">(sent)</small>':' <small style="color:#fde68a">(the DM asks)</small>')+'</summary><div class="hint" style="margin:6px 0">Short answers about '+esc(PL.name)+'. Only the DM sees them.</div>'+
+  Q.map(function(q,i){return'<div class="fl">'+esc(str(q,200))+'</div><input type="text" id="szA'+i+'" maxlength="90" style="text-align:left">'}).join('')+
+  '<div class="fl">Leave these out of our game (only the DM sees your choice)</div>'+V.map(function(v,i){return'<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:.88rem"><input type="checkbox" id="szV'+i+'" style="width:auto"> '+esc(str(v,120))+'</label>'}).join('')+
+  '<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="szSend()">Send to the DM</button></div></details>';h=f+h}}catch(e){}return h}})();
+// ---- Batch O5 (phone): How the forge works in two minutes ----
+var HOWTO=[
+ ['🔥','The forge makes one item at a time','The DM runs the forging on their screen. An item goes through steps: a material, then techniques, sometimes an event, and finally the Awakening, where it becomes what it is.'],
+ ['🎲','You roll when the DM calls','When it is your turn a roll call appears at the top. Your bonuses are already added. Roll here or with real dice and type the number. Higher is better: a natural 20 is the best result there is.'],
+ ['✦','Essences give the item its powers','Every material and technique carries essences such as Flame or Frost. Good rolls add more: 1 on a Basic Success, 2 on a Great, 3 on a Legendary, 4 on a natural 20. At 3, 5, 8, 11 and 14 an essence reaches levels I to V and adds a power.'],
+ ['⚠','Instability is the risk','Bold choices and failures add Instability. Too much and the item gains flaws or cracks. Careful choices are safer; reckless ones are stronger.'],
+ ['✨','The Awakening decides the tier','At the end everyone can help: the total of the whole forging plus the last roll sets the tier, from Masterwork up to Mythic. Then the item gets its name.'],
+ ['⚔','Your items live on this phone','Finished items appear in your Items tab with every power, their D&D stats and a picture. They grow with deeds, age with you and can be reforged. Your renown and perks grow too.']];
+var HOW=null;
+function howStart(){HOW={i:0};howShow()}
+function howEnd(){HOW=null;var o=document.getElementById('howO');if(o)o.remove();try{localStorage.setItem('grandforge.howSeen','1')}catch(e){}}
+function howPractice(){var n=1+Math.floor(Math.random()*20),t=n+3,oc=n===20?['✦ Natural 20!','#fde68a']:n===1?['✖✖ Natural 1','#f87171']:t>=25?['★ Legendary Success','#fbbf24']:t>=20?['✔✔ Great Success','#86efac']:t>=15?['✔ Basic Success','#a7f3d0']:['✖ Failure','#fca5a5'];var el=document.getElementById('howR');if(el)el.innerHTML='You rolled <b>'+n+'</b> + 3 = <b>'+t+'</b> against DC 15: <b style="color:'+oc[1]+'">'+oc[0]+'</b>'}
+function howShow(){if(!HOW)return;var i=HOW.i,s=HOWTO[i],last=i===HOWTO.length-1,o=document.getElementById('howO');if(!o){o=document.createElement('div');o.id='howO';o.setAttribute('role','dialog');o.setAttribute('aria-label','How the forge works');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(o)}
+ o.innerHTML='<div style="background:#16161a;border:1px solid #fbbf24;border-radius:14px;max-width:420px;width:100%;padding:18px"><div style="display:flex;gap:4px;margin-bottom:12px">'+HOWTO.map(function(_,k){return'<i style="flex:1;height:4px;border-radius:2px;background:'+(k<=i?'#fbbf24':'#333')+'"></i>'}).join('')+'</div><div style="font-size:2.2rem">'+s[0]+'</div><h3 style="margin:6px 0">'+esc(s[1])+'</h3><p style="line-height:1.5;margin:0 0 12px">'+esc(s[2])+'</p>'+
+  (i===1?'<div class="inc" style="margin:0 0 12px"><button class="b sm" onclick="howPractice()">🎲 Try a practice roll (+3)</button><div id="howR" class="hint" style="margin-top:6px">Nothing is sent to the DM.</div></div>':'')+
+  '<div style="display:flex;gap:8px;justify-content:space-between"><button class="b sm" onclick="howEnd()">'+(last?'Close':'Skip')+'</button><span><span class="hint" style="margin-right:8px">'+(i+1)+' / '+HOWTO.length+'</span>'+(i?'<button class="b sm" onclick="HOW.i--;howShow()">Back</button> ':'')+(last?'<button class="b sm" onclick="howEnd()">Let\'s forge</button>':'<button class="b sm" onclick="HOW.i++;howShow()">Next</button>')+'</span></div></div>'}
+(function(){var dh=dispHtml;dispHtml=function(){var h=dh.apply(this,arguments);return h+'<div class="fl" style="margin-top:12px">How the forge works</div><button class="b sm" onclick="closeO(\'dispO\');howStart()">▶ The two-minute tour</button>'}})();
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{if(!localStorage.getItem('grandforge.howSeen')&&!document.body.classList.contains('tv'))h='<div class="inc" style="margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span>New to the forge? <b>Two minutes</b> and you know how it works.</span><span><button class="b sm" onclick="howStart()">▶ Show me</button> <button class="b sm" onclick="howEnd();plRender()" aria-label="Hide">✕</button></span></div>'+h}catch(e){}return h}})();
+
+// ---- Forge spells on phones: kept from the DM's item payload, listed on the card and in the codex ----
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fame))it.fame=[str(o.fame[0],30),str(o.fame[1],200)]}catch(e){}return it}})();
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fsp))it.fsp=o.fsp.slice(0,8).map(function(r){return[str(r&&r[0],60),str(r&&r[1],460)]}).filter(function(r){return r[0]&&r[1]})}catch(e){}return it}})();
+(function(){if(typeof kwFlat!=='function')return;var kf=kwFlat;kwFlat=function(){var a=kf.apply(this,arguments);try{if(typeof fsScan==='function')a=a.map(function(e){return e.t?{g:e.g,n:e.n,also:e.also,t:fsScan(e.t,'',9)}:e});var seen={};Object.keys(MYI||{}).forEach(function(k){var it=MYI[k];(it&&it.fsp||[]).forEach(function(s){if(!seen[s[0]]){seen[s[0]]=1;a.push({g:'✦ Forge spells on your items',n:s[0],also:'',t:s[1]+' (On '+it.name+'.)'})}})})}catch(e){}return a}})();
+(function(){var gi=gotItem;gotItem=function(){var r=gi.apply(this,arguments);try{KWX=null}catch(e){}return r}})();
+
+// ---- The party's collection, read-only (sent by the DM) ----
+var PCLG={loot:'🏆 Trophies',harv:'🦴 Monster parts',exp:'🧭 Expedition materials',myth:'✦ Mythic materials',gift:'🎁 Patron gifts'},PCLK={lt:'✦ Legendary techniques',mt:'📜 Master techniques',an:'⏳ Ancient methods',sg:'✍ Signature techniques',bp:'📐 Blueprints'};
+function colHtml(){var st=f3St();var C=st&&st.col;if(!C||typeof C!=='object')return'';var M=Array.isArray(C.m)?C.m:[],T=Array.isArray(C.t)?C.t:[];if(!M.length&&!T.length&&!C.f)return'';
+ var bm={},bt={};M.forEach(function(r){var g=PCLG[r&&r[1]]?r[1]:'loot';(bm[g]=bm[g]||[]).push(r)});T.forEach(function(r){var k=PCLK[r&&r[0]]?r[0]:'mt';(bt[k]=bt[k]||[]).push(r)});
+ var h='<details class="pcard" style="margin:8px 0;padding:10px"><summary><b>📦 The party\'s collection</b> <span class="hint">'+M.reduce(function(a,r){return a+num(r[2],0,999)},0)+' materials · '+T.length+' methods</span></summary>';
+ if(C.on)h+='<div style="color:#fde68a;margin-top:6px">✦ In this forging: '+esc(str(C.on,50))+'</div>';
+ Object.keys(PCLG).forEach(function(g){if(!bm[g])return;h+='<div class="fl" style="margin-top:8px">'+PCLG[g]+'</div>'+bm[g].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[0],50))+'</b> ×'+num(r[2],0,999)+' '+esc(str(r[3],20))+(r[4]?'<div class="hint" style="margin:0">'+esc(str(r[4],140))+'</div>':'')+'</div>'}).join('')});
+ Object.keys(PCLK).forEach(function(k){if(!bt[k])return;h+='<div class="fl" style="margin-top:8px">'+PCLK[k]+'</div>'+bt[k].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[1],50))+'</b><div class="hint" style="margin:0">'+esc(str(r[2],180))+'</div></div>'}).join('')});
+ h+='<div class="hint" style="margin-top:8px">Legendary fragments: '+num(C.f,0,3)+' of 3. Only the DM can use or hand out these.</div></details>';return h}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{h+=colHtml()}catch(e){}return h}})();
+
+// ---- Search boxes keep focus and the cursor when their panel redraws while you type ----
+(function(){function key(e){return e.id?'#'+e.id:(e.getAttribute('placeholder')||'')}
+ document.addEventListener('input',function(ev){var t=ev.target;if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|color|file)$/.test(t.type))return;var k=key(t);if(!k)return;var pos=null;try{pos=t.selectionStart}catch(e){}
+  function back(){if(document.activeElement&&document.activeElement!==document.body&&document.activeElement!==t&&document.body.contains(document.activeElement))return;if(document.body.contains(t)&&document.activeElement===t)return;var n=null;if(k.charAt(0)==='#')n=document.getElementById(k.slice(1));else{var L=document.querySelectorAll('input,textarea');for(var i=0;i<L.length;i++)if(L[i].getAttribute('placeholder')===k&&L[i].offsetParent){n=L[i];break}}if(!n||n===t&&document.activeElement===t)return;try{n.focus();var p=pos==null?n.value.length:Math.min(pos,n.value.length);n.setSelectionRange(p,p)}catch(e){}}
+  setTimeout(back,0);setTimeout(back,400)},true)})();
+
+// ---- TV: cinematic replays, villain reveals, seasonal colours (sent by the DM) ----
+var Q3P={rpl:0,vrev:0,sea:''},SEALOOKP={spring:'--accent:#22c55e;--accent2:#15803d',summer:'--accent:#f59e0b;--accent2:#b45309',autumn:'--accent:#ea580c;--accent2:#9a3412',winter:'--accent:#38bdf8;--accent2:#0369a1'};
+function q3Over(id,html,ms){var o=document.getElementById(id);if(!o){o=document.createElement('div');o.id=id;o.style.cssText='position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#000d 0,#000 80%);color:#fef3c7;text-align:center;padding:24px;cursor:pointer;font-family:Georgia,serif';o.onclick=function(){o.remove()};document.body.appendChild(o)}o.innerHTML=html;clearTimeout(o.__t);o.__t=setTimeout(function(){try{o.remove()}catch(e){}},ms)}
+setInterval(function(){try{var st=f3St();if(!st)return;var tv=document.body.classList.contains('tv');
+ var sea=SEALOOKP[st.sea]?st.sea:'';if(sea!==Q3P.sea){Q3P.sea=sea;var e=document.getElementById('q3Sea');if(!e){e=document.createElement('style');e.id='q3Sea';document.head.appendChild(e)}e.textContent=sea?':root{'+SEALOOKP[sea]+'}':''}
+ var R=st.rpl;if(tv&&R&&typeof R==='object'&&+R.t&&+R.t!==Q3P.rpl){Q3P.rpl=+R.t;var L=(Array.isArray(R.L)?R.L:[]).slice(0,8),k=0;var show=function(){if(k>=L.length){q3Over('q3Rpl','<div style="font-size:4vh;color:#fde68a">'+esc(str(R.n,80))+'</div><div style="font-size:6vh;margin-top:2vh;color:#f59e0b">'+esc(str(R.tier,30))+'</div>',6000);return}var l=L[k++]||[];q3Over('q3Rpl','<div style="font-size:2.6vh;opacity:.7;letter-spacing:.2em;text-transform:uppercase">'+esc(str(l[0],40))+'</div><div style="font-size:4.4vh;margin-top:2vh;max-width:80vw">'+esc(str(l[1],120))+'</div>',4200);setTimeout(show,3200)};show()}
+ var V=st.vrev;if(tv&&V&&typeof V==='object'&&+V.t&&+V.t!==Q3P.vrev){Q3P.vrev=+V.t;q3Over('q3Vrev','<div style="font-size:2.6vh;letter-spacing:.3em;color:#f87171">THE RIVAL FORGE ANSWERS</div><div style="font-size:5.5vh;margin-top:2vh;color:#fecaca">'+esc(str(V.n,80))+'</div><div style="font-size:3vh;margin-top:1.5vh;opacity:.8">'+esc(str(V.tier,30))+' · made to break '+esc(str(V.a,60))+'</div>',9000)}
+}catch(e){}},1000);
+
+// ======== Batch R1: cosmetics on phones and the TV ========
+var HAMMERS=[['🔨','Smith\'s hammer'],['⚒','Twin hammers'],['🪓','Axe-hammer'],['🔱','Trident maul'],['⚔','Blade-hammer'],['🪄','Rune mallet'],['☄','Star hammer'],['🦴','Bone club'],['💎','Crystal hammer'],['🔥','Flame hammer']];
+var ANVILS=[['Iron anvil','#71717a'],['Gilded anvil','#f59e0b'],['Obsidian anvil','#3f3f46'],['Crystal anvil','#67e8f9'],['Bone anvil','#e7e5d0'],['Dragon-skull anvil','#b91c1c'],['Star-metal anvil','#818cf8'],['Mossy stone anvil','#4d7c0f']];
+function lookMine(){try{var v=JSON.parse(localStorage.getItem('grandforge.look')||'[0,0]');return[num(v[0],0,HAMMERS.length-1),num(v[1],0,ANVILS.length-1)]}catch(e){return[0,0]}}
+function lookSet(k,v){var L=lookMine();L[k]=num(v,0,k?ANVILS.length-1:HAMMERS.length-1);try{localStorage.setItem('grandforge.look',JSON.stringify(L))}catch(e){}try{NET.room&&NET.room.presence({look:L})}catch(e){}toast('🔨 Saved: '+HAMMERS[L[0]][1]+' on a '+ANVILS[L[1]][0].toLowerCase());plRender()}
+setTimeout(function(){try{if(NET.room&&!f3Tv())NET.room.presence({look:lookMine()})}catch(e){}},4000);
+// items keep their tier, engraving and second material
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{it.ti=o.ti==null?-1:num(o.ti,-1,20);it.mt2=str(o.mt2||'',20);if(o.eng&&typeof o.eng==='object')it.eng={r:(Array.isArray(o.eng.r)?o.eng.r:[]).slice(0,5).map(function(n){return num(n,0,15)}),p:IART_ENGP[o.eng.p]?o.eng.p:'',t:str(o.eng.t||'',24)}}catch(e){}return it}})();
+itArt=function(it,w){var r=it.rar||'';return itemPic({tx:it.tx,forge:it.forge,key:iartKey(it.forge,it.wt,it.mt||it.name),mat:it.mt||it.name,mat2:it.mt2||'',text:[it.wt,it.mt].join(' '),ess:iartEss(it.c),cols:iartCols(it.c),frac:IART_RAR[r]!=null?IART_RAR[r]:.3,seed:+it.id||7,w:w||'200px',ti:it.ti,eng:it.eng||null})};
+// phone card: hammer, anvil and engraving my items
+var PENG={id:'',r:[],p:'',t:''};
+function pengPick(id){var it=MYI[id];PENG={id:id,r:it&&it.eng?it.eng.r.slice():[],p:it&&it.eng?it.eng.p:'',t:it&&it.eng?it.eng.t:''};plRender()}
+function pengRune(k){var j=PENG.r.indexOf(k);if(j>=0)PENG.r.splice(j,1);else if(PENG.r.length<5)PENG.r.push(k);plRender()}
+function pengSend(){if(!PENG.id)return;try{NET.room.presence({eng:{d:PENG.id,e:{r:PENG.r,p:PENG.p,t:String(PENG.t||'').slice(0,24)},n:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}});toast('✒ Sent to the forge to engrave')}catch(e){toast('Not connected')}}
+function lookHtml(){if(!PL.name||f3Tv())return'';var L=lookMine(),ids=Object.keys(MYI),sel='background:#0c0a09;color:#e7e5e4;border:1px solid #44403c;border-radius:8px;padding:6px;width:100%';var h='<details class="myi" style="margin-top:10px"><summary><b>🔨 My hammer, anvil and engravings</b> '+HAMMERS[L[0]][0]+'</summary><div style="font-size:.88rem;line-height:1.6"><div class="fl">Hammer (shown on the TV when it\'s your strike)</div><select style="'+sel+'" onchange="lookSet(0,this.value)">'+HAMMERS.map(function(x,i){return'<option value="'+i+'"'+(i===L[0]?' selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>'}).join('')+'</select><div class="fl" style="margin-top:6px">Anvil</div><select style="'+sel+'" onchange="lookSet(1,this.value)">'+ANVILS.map(function(x,i){return'<option value="'+i+'"'+(i===L[1]?' selected':'')+'>'+esc(x[0])+'</option>'}).join('')+'</select>';
+ if(ids.length){h+='<div class="fl" style="margin-top:10px">Engrave one of my items</div><select style="'+sel+'" onchange="pengPick(this.value)"><option value="">Choose an item…</option>'+ids.map(function(id){return'<option value="'+esc(id)+'"'+(PENG.id===id?' selected':'')+'>'+esc(MYI[id].name)+'</option>'}).join('')+'</select>';
+  if(PENG.id&&MYI[PENG.id]){var it=MYI[PENG.id];h+='<div style="text-align:center;margin:6px 0">'+itemPic({tx:it.tx,forge:it.forge,key:iartKey(it.forge,it.wt,it.mt||it.name),mat:it.mt||it.name,mat2:it.mt2||'',text:[it.wt,it.mt].join(' '),ess:iartEss(it.c),cols:iartCols(it.c),frac:.6,seed:+it.id||7,w:'170px',eng:{r:PENG.r,p:PENG.p,t:PENG.t}})+'</div><div style="display:flex;flex-wrap:wrap;gap:3px">'+IART_ENGR.split('').map(function(g,k){return'<button class="nb'+(PENG.r.indexOf(k)>=0?' on':'')+'" style="min-width:30px" onclick="pengRune('+k+')">'+g+'</button>'}).join('')+'</div><select style="'+sel+';margin-top:6px" onchange="PENG.p=this.value;plRender()">'+Object.keys(IART_ENGP).map(function(k){return'<option value="'+k+'"'+(PENG.p===k?' selected':'')+'>'+(k?IART_ENGP[k][0]+' '+k:'No pattern')+'</option>'}).join('')+'</select><input id="pengT" maxlength="24" placeholder="Words to engrave" value="'+esc(PENG.t||'')+'" oninput="PENG.t=this.value.slice(0,24)" onchange="plRender()" style="'+sel+';margin-top:6px"><button class="nb on" style="margin-top:6px" onclick="pengSend()">✒ Send to the forge</button>'}}
+ return h+'</div></details>'}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{h+=lookHtml()}catch(e){}return h}})();
+// TV: skin, holidays, face, hammer, trophy wall, display case, Awakening scenes per tier
+(function(){var x=document.createElement('style');x.textContent='@keyframes r1Ham{0%,60%,100%{transform:rotate(-35deg)}75%{transform:rotate(25deg)}}@keyframes r1Spin{to{transform:rotate(360deg)}}@keyframes r1Ring{from{transform:scale(.2);opacity:1}to{transform:scale(3.2);opacity:0}}@keyframes r1Ray{from{opacity:0;transform:rotate(0) scale(.6)}30%{opacity:1}to{opacity:0;transform:rotate(40deg) scale(1.4)}}@keyframes r1Crack{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}@keyframes r1Flash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}@keyframes r1Black{0%,55%{opacity:1}100%{opacity:0}}@keyframes r1Puff{from{transform:translateY(20px) scale(.6);opacity:.9}to{transform:translateY(-120px) scale(2);opacity:0}}@keyframes r1Turn{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}@keyframes r1Shake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}#r1Cut{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center}#r1Cut>*{position:absolute}';document.head.appendChild(x)})();
+function r1CutFx(ti){var R=IART_RUNES||'ᚠᚢᚦ',g=ti<=1?0:ti<=3?1:ti<=5?2:ti===6?3:ti===7?4:ti<=10?5:ti<=12?6:7,h='';
+ if(g===0)for(var i=0;i<5;i++)h+='<div style="width:180px;height:180px;border-radius:50%;background:radial-gradient(#78716caa,transparent 70%);left:'+(30+i*9)+'%;bottom:20%;animation:r1Puff 3s ease-out '+(i*.3)+'s both"></div>';
+ if(g===1)h='<svg viewBox="-100 -100 200 200" style="width:70vh;height:70vh">'+Array.from({length:24},function(_,i){var a=i*15*Math.PI/180;return'<circle cx="'+Math.cos(a)*60+'" cy="'+Math.sin(a)*60+'" r="2.5" fill="#fbbf24"><animate attributeName="r" values="0;3;0" dur="1.6s" begin="'+(i*.05)+'s" repeatCount="2"/></circle>'}).join('')+'</svg>';
+ if(g===2)h='<div style="width:62vh;height:62vh;border:2px solid #a78bfa88;border-radius:50%;animation:r1Spin 9s linear infinite;display:flex;align-items:flex-start;justify-content:center;font-size:4vh;color:#c4b5fd;text-shadow:0 0 12px #8b5cf6">'+R.slice(0,12).split('').map(function(c,i){return'<span style="position:absolute;transform:rotate('+(i*30)+'deg) translateY(-30vh)">'+c+'</span>'}).join('')+'</div>';
+ if(g===3)h='<div style="width:150vmax;height:150vmax;background:repeating-conic-gradient(#fde68a55 0 6deg,transparent 6deg 20deg);animation:r1Ray 4s ease-out both"></div>';
+ if(g===4)h='<svg viewBox="0 0 100 60" preserveAspectRatio="none" style="width:100%;height:100%"><g stroke="#fff" stroke-width=".6" fill="none" style="filter:drop-shadow(0 0 2px #fde68a)">'+['M50 30L20 5L8 0','M50 30L80 8L96 2','M50 30L15 50L0 58','M50 30L85 52L100 60','M50 30L50 0','M50 30L55 60'].map(function(d,i){return'<path d="'+d+'" stroke-dasharray="400" style="animation:r1Crack 1.4s ease-out '+(i*.15)+'s both"/>'}).join('')+'</g></svg><div style="inset:0;background:#fff;animation:r1Flash 1.2s 1.2s both"></div>';
+ if(g===5)h='<div style="width:70vh;height:70vh;border:3px dashed #fbbf24aa;border-radius:50%;animation:r1Spin 6s linear infinite"></div><div style="width:50vh;height:50vh;border:2px solid #f0abfcaa;border-radius:50%;animation:r1Spin 4s linear infinite reverse"></div><div style="inset:0;background:radial-gradient(#fff,transparent 60%);animation:r1Flash 1.4s both"></div>';
+ if(g===6)h=[0,.4,.8,1.2].map(function(d){return'<div style="width:30vh;height:30vh;border:4px solid #fde68a;border-radius:50%;animation:r1Ring 1.8s ease-out '+d+'s both"></div>'}).join('');
+ if(g===7)h='<div style="inset:0;background:#000;animation:r1Black 2.4s ease-in both;z-index:3"></div><div style="inset:0;background:radial-gradient(#fff,#fde68a 30%,transparent 70%);animation:r1Flash 2s 1.3s both;z-index:4"></div><div style="width:160vmax;height:160vmax;background:repeating-conic-gradient(#ffffff66 0 4deg,transparent 4deg 14deg);animation:r1Ray 4s 1.3s ease-out both;z-index:2"></div>';
+ return{h:h,shake:g>=6}}
+(function(){var tc=tvCut;tvCut=function(it){var r=tc.apply(this,arguments);try{var st=f3St()||{};if(st.r1&&!st.r1.cut)return r;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return r;var nm=str(it&&it.name||'',90).split(',')[0],tries=0;(function go(){var o=document.getElementById('tvCutO');if(!o||(nm&&o.textContent.indexOf(nm)<0)){if(++tries<40)setTimeout(go,250);return}var ti=iartTierIdx(it&&it.tier);if(ti<0)ti=it&&it.frac>=.85?7:it&&it.frac>=.6?5:2;var F=r1CutFx(ti),d=document.getElementById('r1Cut');if(d)d.remove();d=document.createElement('div');d.id='r1Cut';d.innerHTML=F.h;o.insertBefore(d,o.firstChild);if(F.shake)try{o.animate([{transform:'none'},{transform:'translate(-9px,4px)'},{transform:'translate(8px,-5px)'},{transform:'none'}],{duration:500,iterations:3})}catch(e){}setTimeout(function(){try{d.remove()}catch(e){}},6500)})()}catch(e){}return r}})();
+function r1El(id,css){var e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.style.cssText=css;document.body.appendChild(e)}return e}
+function r1Tv(){var st=f3St();if(!st)return;try{gfSkinApply(st.skin||'')}catch(e){}try{gfHoliday(st.hol||'',!st.hol)}catch(e){}if(!f3Tv())return;
+ var F=document.getElementById('r1Face');if(Array.isArray(st.face)){F=r1El('r1Face','position:fixed;left:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:10px;background:#0c0a09cc;border:1px solid #44403c;border-radius:16px;padding:6px 14px 6px 6px;color:#e7e5e4;font-size:1.1rem');var lk=Array.isArray(st.look)?st.look:null,k=st.face.join('|')+'|'+(lk?lk.join(','):'');if(F.dataset.k!==k){F.dataset.k=k;var H=lk?HAMMERS[num(lk[0],0,HAMMERS.length-1)]:null,A=lk?ANVILS[num(lk[1],0,ANVILS.length-1)]:null;F.innerHTML=smithFace(str(st.face[0],40),str(st.face[1],10),80)+'<div><b>'+esc(str(st.face[0],40))+'</b>'+(H?'<div style="font-size:.85rem;color:#a8a29e"><span style="display:inline-block;font-size:1.6rem;transform-origin:80% 80%;animation:r1Ham 1.4s ease-in-out infinite">'+H[0]+'</span> '+esc(H[1])+' · <span style="color:'+A[1]+'">▬</span> '+esc(A[0])+'</div>':'')+'</div>'}}else if(F)F.remove();
+ var W=document.getElementById('r1Wall');if(Array.isArray(st.wall)&&st.wall.length){W=r1El('r1Wall','position:fixed;top:0;left:0;right:0;z-index:55;display:flex;gap:8px;justify-content:center;padding:6px;background:linear-gradient(#1c1917ee,#1c191700);pointer-events:none;flex-wrap:wrap');var k2=JSON.stringify(st.wall);if(W.dataset.k!==k2){W.dataset.k=k2;W.innerHTML=st.wall.slice(0,10).map(function(t){return'<div style="background:linear-gradient(#78350f,#451a03);border:1px solid #a16207;border-radius:6px;padding:2px 8px;font-size:.75rem;color:#fde68a;box-shadow:0 2px 6px #000">🏆 '+esc(str(t[0],30))+(num(t[1],0,99)>1?' ×'+num(t[1],0,99):'')+'</div>'}).join('')}}else if(W)W.remove();
+ var C=document.getElementById('r1Case');if(Array.isArray(st.cs)&&st.cs.length){C=r1El('r1Case','position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 50% 30%,#292524,#0c0a09 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e7e5e4');var k3=JSON.stringify(st.cs.map(function(x){return[x.d,x.n,x.e]}));if(C.dataset.k!==k3){C.dataset.k=k3;C.innerHTML='<div style="font-size:2rem;letter-spacing:.2em;color:#fbbf24;margin-bottom:2vh">THE PARTY\'S FINEST</div><div style="display:flex;gap:3vw;flex-wrap:wrap;justify-content:center;perspective:900px">'+st.cs.slice(0,6).map(function(x,i){var e=x.e&&typeof x.e==='object'?{r:(x.e.r||[]).slice(0,5),p:str(x.e.p||'',10),t:str(x.e.t||'',24)}:null;return'<div style="text-align:center;width:22vh"><div style="animation:r1Turn '+(14+i*2)+'s linear infinite;transform-style:preserve-3d">'+itemPic({forge:x.f,key:iartKey(x.f,x.w,x.m),mat:str(x.m,60),mat2:str(x.m2||'',20),text:[x.w,x.m].join(' '),ess:iartEss(x.c),cols:iartCols(x.c),frac:.6,seed:+x.d||7,w:'20vh',ti:num(x.ti,-1,20),eng:e})+'</div><div style="height:10px;margin:4px 8% 0;background:linear-gradient(#a16207,#451a03);border-radius:3px;box-shadow:0 6px 12px #000"></div><div style="margin-top:6px;font-size:.95rem">'+esc(str(x.n,60))+'</div><div style="font-size:.8rem;color:#a8a29e">'+esc(IART_TIERS[num(x.ti,0,14)]||'')+'</div></div>'}).join('')+'</div>'}}else if(C)C.remove();
+}
+setInterval(r1Tv,1000);
+// ======== Batch R2: gameplay on phones and the TV ========
+var PSIGE=[['reroll','Reroll the next check'],['plus5','+5 to the next check'],['calm','Remove 2 Instability'],['fp','+2 Forge Points'],['aw','+3 at the Awakening']];
+function psigSend(){var n=str((document.getElementById('psgN')||{}).value||'',32).trim(),e=(document.getElementById('psgE')||{}).value||'reroll';if(!n){toast('Give your move a name');return}try{NET.room.presence({sigm:[n,e]});toast('🌟 Sent to the forge')}catch(x){toast('Not connected')}}
+function r2PHtml(){if(f3Tv())return'';var st=f3St();if(!st)return'';var h='';
+ if(Array.isArray(st.fcond))h+='<div class="pcard" style="margin:8px 0;padding:8px 10px"><b>'+esc(str(st.fcond[0],60))+'</b><div style="font-size:.85rem;color:var(--muted)">'+esc(str(st.fcond[1],200))+'</div></div>';
+ if(Array.isArray(st.pch))h+='<div class="pcard" style="margin:8px 0;padding:8px 10px">⏱ <b>Party forge challenge</b>: '+Math.max(0,Math.ceil((num(st.pch[0],0,9e15)-Date.now())/60000))+' min left · '+num(st.pch[2],0,9999)+' of '+num(st.pch[1],0,9999)+'</div>';
+ if(Array.isArray(st.ibty)&&st.ibty.length)h+='<details class="myi" style="margin-top:10px"><summary><b>🎯 Item bounties</b> ('+st.ibty.length+')</summary><div style="font-size:.88rem;line-height:1.6">'+st.ibty.map(function(b){return'<div>• '+esc(str(b[0],120))+' → <b>'+esc(str(b[1],60))+'</b></div>'}).join('')+'</div></details>';
+ if(PL.name){var me=st.sigm&&st.sigm[pkey(PL.name)];h+='<details class="myi" style="margin-top:10px"><summary><b>🌟 My signature move</b>'+(me?' · '+esc(str(me.n,32)):'')+'</summary><div style="font-size:.88rem;line-height:1.6"><div class="hint">Once per forging, the DM can use your move when you\'re at the anvil. Its name flashes on the TV.</div><input id="psgN" maxlength="32" placeholder="Name it, e.g. Thunderclap Fold" value="'+esc(me?str(me.n,32):'')+'" style="width:100%;margin:4px 0"><select id="psgE" style="width:100%">'+PSIGE.map(function(e){return'<option value="'+e[0]+'"'+(me&&me.e===e[0]?' selected':'')+'>'+esc(e[1])+'</option>'}).join('')+'</select><button class="nb on" style="margin-top:6px" onclick="psigSend()">Save my move</button></div></details>'}
+ if(Array.isArray(st.flv)&&num(st.flv[0],1,10)>1)h+='<div style="font-size:.8rem;color:var(--muted);margin-top:6px">🏰 '+esc(str(st.flv[1]||'The forge',40))+' · level '+num(st.flv[0],1,10)+'</div>';
+ return h}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{h+=r2PHtml()}catch(e){}return h}})();
+function r2Tv(){if(!f3Tv())return;var st=f3St();if(!st)return;
+ var D=document.getElementById('r2Duel'),I=st.idl;if(I&&typeof I==='object'&&Array.isArray(I.rd)){D=r1El('r2Duel','position:fixed;inset:12% 18%;z-index:75;background:radial-gradient(#3f1d0bee,#0c0a09f5);border:2px solid #b45309;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fde68a;text-align:center;box-shadow:0 0 60px #000');var k=String(I.t);if(D.dataset.k!==k){D.dataset.k=k;D.innerHTML='<div style="font-size:1.1rem;letter-spacing:.3em;color:#fbbf24">ITEM DUEL</div><div style="font-size:1.7rem;margin:1vh 0"><b>'+esc(str(I.a,50))+'</b> <span style="color:#f87171">vs</span> <b>'+esc(str(I.b,50))+'</b></div>'+I.rd.slice(0,3).map(function(r,i){return'<div style="font-size:1.3rem;opacity:0;animation:tvStepIn .5s '+(1+i*1.4)+'s forwards">Round '+(i+1)+': '+num(r[0],0,99)+' – '+num(r[1],0,99)+'</div>'}).join('')+'<div style="font-size:2rem;margin-top:2vh;opacity:0;animation:tvStepIn .6s '+(1.5+I.rd.length*1.4)+'s forwards">🏆 '+esc(str(I.w,50))+'</div>'}}else if(D)D.remove();
+ var B=document.getElementById('r2Sig');if(Array.isArray(st.sigb)){B=r1El('r2Sig','position:fixed;left:0;right:0;top:38%;z-index:80;text-align:center;pointer-events:none');var k2=st.sigb.join('|');if(B.dataset.k!==k2){B.dataset.k=k2;B.innerHTML='<div style="display:inline-block;padding:2vh 6vw;background:linear-gradient(90deg,transparent,#7c2d12ee,transparent);animation:tvResPop 3s ease-out both"><div style="font-size:1rem;letter-spacing:.3em;color:#fdba74">'+esc(str(st.sigb[0],32))+'\'S SIGNATURE MOVE</div><div style="font-size:3rem;color:#fde68a;text-shadow:0 0 20px #f97316">🌟 '+esc(str(st.sigb[1],32))+'</div></div>'}}else if(B)B.remove();
+ var P=document.getElementById('r2Pch');if(Array.isArray(st.pch)){P=r1El('r2Pch','position:fixed;right:14px;top:14px;z-index:60;background:#0c0a09dd;border:1px solid #b45309;border-radius:14px;padding:8px 14px;color:#fde68a;font-size:1.2rem');var s=Math.max(0,Math.round((num(st.pch[0],0,9e15)-Date.now())/1000));P.innerHTML='⏱ '+Math.floor(s/60)+':'+('0'+s%60).slice(-2)+' <span style="font-size:.85rem;color:#a8a29e">· '+num(st.pch[2],0,9999)+' / '+num(st.pch[1],0,9999)+'</span>'}else if(P)P.remove();
+ var C=document.getElementById('r2Fc');if(Array.isArray(st.fcond)){C=r1El('r2Fc','position:fixed;right:14px;bottom:14px;z-index:55;background:#0c0a09cc;border:1px solid #44403c;border-radius:12px;padding:6px 12px;color:#e7e5e4;font-size:.9rem;max-width:32vw');var k3=st.fcond.join('|');if(C.dataset.k!==k3){C.dataset.k=k3;C.innerHTML='<b>'+esc(str(st.fcond[0],60))+'</b><div style="font-size:.8rem;color:#a8a29e">'+esc(str(st.fcond[1],200))+'</div>'}}else if(C)C.remove();
+ var H=document.getElementById('r2Heat');if(Array.isArray(st.heat)){H=r1El('r2Heat','position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:55;width:34vw;background:#0c0a09cc;border-radius:10px;padding:6px 10px;color:#e7e5e4;font-size:.85rem;text-align:center');var hv=num(st.heat[0],0,100),hz=num(st.heat[1],0,100);H.innerHTML='🌡 Heat<div style="position:relative;height:12px;margin-top:4px;border-radius:6px;background:linear-gradient(90deg,#1e3a8a,#f59e0b,#dc2626)"><div style="position:absolute;top:-2px;bottom:-2px;left:'+hz+'%;width:20%;border:2px solid #86efac;border-radius:4px"></div><div style="position:absolute;top:-4px;left:calc('+hv+'% - 3px);width:6px;height:20px;background:#fff;border-radius:3px"></div></div>'}else if(H)H.remove();
+}
+setInterval(r2Tv,1000);
+// ======== Batch S1: looks on phones and the TV ========
+var S1P={rt:0,emb:0,nmb:0};
+GF_OUTFIT=function(n){var st=f3St();return st&&Array.isArray(st.face)&&st.face[0]===n?num(st.face[2],0,9):0};
+(function(){var ia=itArt;itArt=function(it,w){var h=ia.apply(this,arguments);try{if(h&&it)h=gfCuWrap(h,it.name,it.tier,it.eng&&it.eng.t||'',iartFrame(it.ti))}catch(e){}return h}})();
+function s1pEmbers(){if(RM)return;var L=document.createElement('div');L.id='s1Emb';L.setAttribute('aria-hidden','true');L.style.cssText='position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden';var h='';for(var i=0;i<46;i++){var x=Math.random()*100,d=1.8+Math.random()*2.2,c=['#f97316','#fbbf24','#fde68a','#ef4444'][i%4];h+='<i style="position:absolute;left:'+x+'%;bottom:-10px;width:'+(3+Math.random()*5)+'px;height:'+(3+Math.random()*5)+'px;border-radius:50%;background:'+c+';box-shadow:0 0 8px '+c+';animation:s1Emb '+d+'s ease-out '+(Math.random()*1.5)+'s both"></i>'}L.innerHTML=h;var o=document.getElementById('s1Emb');if(o)o.remove();document.body.appendChild(L);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}setTimeout(function(){L.remove()},5200)}
+function s1pRunes(col){if(RM)return;for(var i=0;i<6;i++){var d=document.createElement('div');d.className='s1rune';d.textContent=IART_ENGR[Math.floor(Math.random()*IART_ENGR.length)];d.style.cssText='left:'+(40+Math.random()*20)+'vw;top:'+(50+Math.random()*15)+'vh;color:'+col+';text-shadow:0 0 10px '+col+';font-size:2.2rem;animation-delay:'+(i*.12)+'s';document.body.appendChild(d);setTimeout(function(x){return function(){x.remove()}}(d),2600)}}
+(function(){var ts=tvSparks;tvSparks=function(col){var r=ts.apply(this,arguments);try{var st=f3St();if(st&&st.pcol)ts.call(this,str(st.pcol,30))}catch(e){}return r}})();
+var S1PETS={sal:'🦎',raven:'🐦‍⬛',drake:'🐉',cat:'🐈‍⬛',owl:'🦉',toad:'🐸'};
+function s1Tv(){var st=f3St();if(!st)return;var L=st.s1||{};GF_LOOK.frame=L.f===0?0:1;GF_LOOK.heat=L.h===0?0:1;GF_LOOK.sil=L.s===0?0:1;GF_LOOK.outfit=L.o===0?0:1;try{gfPicsApply(str(L.p||'',8))}catch(e){}
+ var et=Array.isArray(st.emb)?num(st.emb[1],0,9e15):0;if(et&&et!==S1P.emb){var first=!S1P.emb0;S1P.emb=et;if(!first||Date.now()-et<15000)s1pEmbers()}S1P.emb0=1;
+ var tv=f3Tv(),night=L.n&&(function(){var h=new Date().getHours();return h>=21||h<6})(),N=document.getElementById('s1Night');if(night&&!N){N=r1El('s1Night','position:fixed;inset:0;z-index:35;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,transparent 35%,#000000aa 100%);'+(RM?'':'animation:s1Flick 3.2s ease-in-out infinite'))}else if(!night&&N)N.remove();
+ if(!tv)return;
+ var rt=num(st.rt||0,0,9e15);if(rt&&rt!==S1P.rt&&L.r!==0){S1P.rt=rt;s1pRunes(str(st.pcol||'#fbbf24',30))}
+ var P=document.getElementById('s1Pet');if(Array.isArray(st.pet)&&S1PETS[st.pet[0]]){P=r1El('s1Pet','position:fixed;left:18px;bottom:110px;z-index:61;font-size:3.6rem;pointer-events:none;filter:drop-shadow(0 0 8px #f9731688)');var m=str(st.pet[1],8);if(P.dataset.k!==st.pet.join('|')){P.dataset.k=st.pet.join('|');P.className='s1pet s1pet-'+(RM?'idle':m);P.innerHTML=S1PETS[st.pet[0]]+(m==='hide'?'<span style="font-size:1.4rem">💦</span>':m==='joy'?'<span style="font-size:1.4rem">✨</span>':'')}}else if(P)P.remove();
+ var W=document.getElementById('s1Win');if(Array.isArray(st.wx)&&typeof winSvgP==='function'){W=r1El('s1Win','position:fixed;left:14px;top:56px;width:130px;height:104px;z-index:54;pointer-events:none');var hr=new Date().getHours(),k=st.wx.join('|')+'|'+(hr>=20||hr<6?'n':hr<8||hr>=18?'d':'y');if(W.dataset.k!==k){W.dataset.k=k;W.innerHTML=winSvgP(str(st.wx[0],20),str(st.wx[1],30),hr)}}else if(W)W.remove();
+ var G=document.getElementById('s1Sign');if(L.g&&Array.isArray(st.flv)){G=r1El('s1Sign','position:fixed;left:50%;transform:translateX(-50%);top:44px;z-index:56;pointer-events:none;text-align:center');var lv=num(st.flv[0],1,10),nm=str(st.flv[1]||'',40)||'The Forge',k2=lv+'|'+nm;if(G.dataset.k!==k2){G.dataset.k=k2;G.innerHTML='<div style="display:inline-block;position:relative;padding:6px 26px;background:linear-gradient(#92400e,#451a03);border:3px solid '+(lv>=8?'#facc15':'#78350f')+';border-radius:8px;box-shadow:0 6px 18px #000a'+(lv>=8?',0 0 18px #facc1566':'')+';font-family:Georgia,serif;color:#fde68a;font-size:1.5rem;letter-spacing:.06em">'+(lv>=10?'<div style="position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:1.6rem">👑</div>':'')+(lv>=5?'<span style="position:absolute;left:-22px;top:4px">🏮</span><span style="position:absolute;right:-22px;top:4px">🏮</span>':'')+esc(nm)+'<div style="font-size:.8rem;color:#fbbf24">'+'★'.repeat(lv)+'</div></div>'}}else if(G)G.remove();
+ var nb=Array.isArray(st.nmb)?num(st.nmb[2],0,9e15):0;if(nb&&nb!==S1P.nmb&&L.b!==0){S1P.nmb=nb;var B=document.getElementById('s1Ban');if(B)B.remove();B=r1El('s1Ban','position:fixed;left:0;right:0;top:20%;z-index:82;text-align:center;pointer-events:none');B.innerHTML='<div style="display:inline-flex;align-items:center;'+(RM?'':'animation:s1Unroll 1.4s ease-out both')+';transform-origin:center"><span style="width:18px;height:120px;border-radius:9px;background:linear-gradient(90deg,#78350f,#d97706,#78350f)"></span><div style="background:linear-gradient(#fef3c7,#fde68a);color:#451a03;padding:16px 46px;min-height:88px;font-family:Georgia,serif;box-shadow:0 8px 30px #000"><div style="font-size:2.6rem;font-weight:bold">'+esc(str(st.nmb[0],50))+'</div><div style="font-size:1.1rem;color:#92400e">'+esc(str(st.nmb[1],40))+'</div></div><span style="width:18px;height:120px;border-radius:9px;background:linear-gradient(90deg,#78350f,#d97706,#78350f)"></span></div>';setTimeout(function(){B.remove()},7000)}
+ var R=document.getElementById('r1Wall');if(R&&Array.isArray(st.wall)){[].forEach.call(R.children,function(c,i){var g=st.wall[i]&&num(st.wall[i][2],0,2);if(g&&c.dataset.lit!==String(g)){c.dataset.lit=g;c.style.boxShadow=g>1?'0 0 16px #fde68a,0 0 4px #fbbf24 inset':'0 0 9px #fbbf2488';if(!RM)c.style.animation='s1Lit '+(g>1?1.6:2.6)+'s ease-in-out infinite'}})}}
+setInterval(s1Tv,800);
+(function(){var c=document.createElement('style');c.textContent='.s1rune{position:fixed;z-index:62;pointer-events:none;font-weight:bold;animation:s1Rune 2.2s ease-out both}@keyframes s1Rune{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-160px) scale(1.3) rotate(20deg)}}@keyframes s1Emb{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translate(20px,-105vh)}}@keyframes s1Flick{50%{opacity:.82}}@keyframes s1Unroll{0%{transform:scaleX(.05);opacity:.4}100%{transform:scaleX(1);opacity:1}}@keyframes s1Lit{50%{filter:brightness(1.35)}}.s1pet-idle{animation:s1Bob 3s ease-in-out infinite}.s1pet-joy{animation:s1Jump .6s ease-in-out 4}.s1pet-hide{transform:scale(.7) translateX(-20px);opacity:.75}.s1pet-watch{transform:rotate(-8deg) scale(1.08)}.s1pet-worry{animation:s1Shiver .25s linear infinite}@keyframes s1Bob{50%{transform:translateY(-6px)}}@keyframes s1Jump{50%{transform:translateY(-36px) rotate(-10deg)}}@keyframes s1Shiver{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}';document.head.appendChild(c)})();
+
+
+
