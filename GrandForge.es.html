@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="dm/7731dcd7a8c491a6.js"></script>
+<script>
+/* Grand Forge storage layer: big saves are compressed with lz-string (MIT License, Copyright (c) 2013 pieroxy, https://github.com/pieroxy/lz-string), and a second copy is kept in IndexedDB. */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
+(function(){try{var P=Storage.prototype,g0=P.getItem,s0=P.setItem,TAG='\u0001Z',MIN=4096;
+ function mine(st,k){return st===window.localStorage&&typeof k==='string'&&k.indexOf('grandforge')===0}
+ P.getItem=function(k){var v=g0.call(this,k);if(v&&v.charCodeAt(0)===1&&v.charAt(1)==='Z'){try{var d=LZString.decompressFromUTF16(v.slice(2));if(d!=null)return d}catch(e){}}return v};
+ var Q={},T=0,db=null,dbq=[],PACK=false,CHK=0;
+ function packOn(){var t=Date.now();if(t-CHK>20000){CHK=t;try{PACK=GFS.stored()>GFS.limit}catch(e){}}return PACK}
+ function packAll(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),raw=k&&k.indexOf('grandforge')===0?g0.call(localStorage,k):null;if(raw&&raw.length>MIN&&raw.charCodeAt(0)!==1){var c=TAG+LZString.compressToUTF16(raw);if(c.length<raw.length*0.85)s0.call(localStorage,k,c)}}}catch(e){}}
+ function idb(f){if(db){f(db);return}if(!window.indexedDB)return;dbq.push(f);if(dbq.length>1)return;try{var r=indexedDB.open('grandforge-mirror',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){db=r.result;var q=dbq;dbq=[];q.forEach(function(x){try{x(db)}catch(e){}})};r.onerror=function(){dbq=[]}}catch(e){dbq=[]}}
+ function flush(){T=0;var q=Q;Q={};idb(function(d){try{var tx=d.transaction('kv','readwrite'),os=tx.objectStore('kv');Object.keys(q).forEach(function(k){if(q[k]===null)os.delete(k);else os.put({v:q[k],t:Date.now()},k)});os.put({v:String(Date.now()),t:Date.now()},'__at')}catch(e){}})}
+ function later(k,v){Q[k]=v;if(!T)T=setTimeout(flush,2500)}
+ P.setItem=function(k,v){v=String(v);var out=v,me=mine(this,k);
+  if(me&&v.length>MIN&&packOn()){try{var c=TAG+LZString.compressToUTF16(v);if(c.length<v.length*0.85)out=c}catch(e){}}
+  try{s0.call(this,k,out)}catch(e){var ok=false;if(me&&out===v&&v.length>MIN){try{PACK=true;CHK=Date.now();packAll();s0.call(this,k,TAG+LZString.compressToUTF16(v));ok=true}catch(e2){}}
+   if(!ok){if(me){later(k,v);GFS.full=Date.now();try{window.dispatchEvent(new Event('gf-full'))}catch(_){} }throw e}}
+  if(me)later(k,v)};
+ var r0=P.removeItem;P.removeItem=function(k){if(mine(this,k))later(k,null);return r0.call(this,k)};
+ window.GFS={full:0,limit:2.5e6,packNow:function(){PACK=true;CHK=Date.now();packAll()},
+  raw:function(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('grandforge')===0)n+=((localStorage.getItem(k)||'').length+k.length)*2}return n},
+  stored:function(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('grandforge')===0)n+=((g0.call(localStorage,k)||'').length+k.length)*2}return n},
+  mirrorInfo:function(cb){idb(function(d){try{var tx=d.transaction('kv','readonly'),os=tx.objectStore('kv'),rq=os.getAllKeys(),at=os.get('__at');tx.oncomplete=function(){cb({n:(rq.result||[]).filter(function(k){return k!=='__at'}).length,at:at.result?+at.result.v:0})}}catch(e){cb(null)}});if(!window.indexedDB)cb(null)},
+  restore:function(cb){idb(function(d){try{var tx=d.transaction('kv','readonly'),os=tx.objectStore('kv'),rq=os.getAll(),rk=os.getAllKeys();tx.oncomplete=function(){var n=0;(rk.result||[]).forEach(function(k,i){if(k==='__at')return;try{localStorage.setItem(k,rq.result[i].v);n++}catch(e){}});cb(n)}}catch(e){cb(-1)}})},
+  flush:flush,
+  // first run on this version: copy existing saves into the second copy
+  seed:function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('grandforge')===0)Q[k]=localStorage.getItem(k)}flush()}catch(e){}}};
+ setTimeout(function(){try{if(!g0.call(localStorage,'grandforge.mirrorSeeded')){GFS.seed();s0.call(localStorage,'grandforge.mirrorSeeded','1')}}catch(e){}},4000);
+ setTimeout(function(){try{if(packOn())packAll()}catch(e){}},6000);
+ window.addEventListener('pagehide',function(){if(T){clearTimeout(T);flush()}});
+}catch(e){}})();
+</script>
+<script>if(location.hash==='#tv')location.replace('Player.html?tv')</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DnD Forge</title>
+<style>
+:root{--bg:#09090b;--panel:#121215;--card:#1a1a1f;--card2:#24242a;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#93939c;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#2e2e35;--gold:#fbbf24;--ora:#f97316;--glow:#e11d48}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2a31;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+/* nav */
+nav{background:linear-gradient(180deg,#17171b,#111114);padding:0 16px;min-height:58px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--bdr);box-shadow:0 1px 0 var(--glow),0 6px 30px -10px var(--glow);flex-shrink:0;flex-wrap:wrap;position:relative;z-index:5;transition:box-shadow .6s}
+.brand{font-family:Georgia,serif;font-size:1.25rem;letter-spacing:3px;white-space:nowrap}.brand span{color:var(--glow);text-shadow:0 0 14px var(--glow);transition:.6s}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--bdr);color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.8rem;font-weight:600;transition:.15s}
+.tab:hover{color:var(--text);border-color:#52525b}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 14px -2px var(--accent)}
+.navr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{background:#000;color:var(--text);border:1px solid var(--bdr);border-radius:6px;padding:6px 8px;font-size:.78rem}
+.nb{background:var(--card);border:1px solid var(--bdr);color:var(--text);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600}
+.nb:hover{border-color:var(--gold);color:var(--gold)}
+/* layout */
+main{display:flex;flex:1;overflow:hidden;position:relative}
+main.shake{animation:shk .45s cubic-bezier(.36,.07,.19,.97)}
+main.shake2{animation:shk2 .7s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shk{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(3px,1px)}30%,50%,70%{transform:translate(-5px,-1px)}40%,60%{transform:translate(5px,1px)}}
+@keyframes shk2{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(6px,-2px)}30%,50%,70%{transform:translate(-9px,2px)}40%,60%{transform:translate(9px,-1px)}}
+.lp{width:380px;min-width:380px;background:var(--panel);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden;z-index:2}
+.lps{overflow-y:auto;flex:1;padding:12px}
+.rp{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.ts{overflow:auto;flex:1;padding:16px 18px;position:relative;z-index:1}
+/* stage track */
+.track{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--bdr);overflow-x:auto;flex-shrink:0}
+.sd{min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--card);border:2px solid #3c3c44;display:flex;align-items:center;justify-content:center;font-size:.66rem;color:var(--dim);flex-shrink:0;font-weight:700;transition:.25s}
+.sd.ev{border-radius:5px;border-style:dashed}
+.sd.ac{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 12px var(--accent);transform:scale(1.08)}
+.sd.dn{background:#064e3b;border-color:var(--ok);color:#d1fae5}
+.sd.dn.bd{background:#7f1d1d;border-color:var(--bad);color:#fecaca}
+.sd.dn.my{background:#78350f;border-color:var(--gold);color:#fef3c7;box-shadow:0 0 8px rgba(251,191,36,.5)}
+/* cards */
+.cd{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px;margin-bottom:10px}
+.ch{font-size:.66rem;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt{background:#000;border:1px solid var(--bdr);border-radius:9px;padding:8px 10px}
+.mt .l{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800}
+.mt .v{font-family:ui-monospace,monospace;font-size:1.5rem;font-weight:800;transition:transform .2s}
+.mt .s{font-size:.68rem;color:var(--muted)}
+.bar{height:6px;background:#202024;border-radius:3px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .35s,background .35s}
+.mrow{display:flex;gap:8px;margin-top:8px}
+.mrow .mt{flex:1;display:flex;justify-content:space-between;align-items:center}
+.pips{display:flex;gap:5px}
+.pip{width:13px;height:13px;border-radius:50%;border:2px solid var(--gold);background:var(--gold);box-shadow:0 0 6px rgba(251,191,36,.5)}
+.pip.u{background:transparent;box-shadow:none;border-color:#45454d}
+.mom{display:flex;gap:3px}
+.mom i{width:9px;height:16px;border-radius:5px 5px 3px 3px;background:#27272a;transition:.3s}
+.mom i.on{background:linear-gradient(0deg,#f97316,#fde047);box-shadow:0 0 8px #f97316}
+.mom.zone i.on{background:linear-gradient(0deg,#8b5cf6,#f0abfc);box-shadow:0 0 10px #c084fc}
+/* essences */
+.esg{display:flex;gap:10px;align-items:center}
+.esg .sg{flex-shrink:0}
+.esg .bars{flex:1;min-width:0}
+.er{display:flex;align-items:center;gap:6px;font-size:.72rem;margin-bottom:3px}
+.er .n{width:60px;font-weight:700;white-space:nowrap}
+.er .t{flex:1;height:7px;background:#202024;border-radius:4px;position:relative;overflow:hidden}
+.er .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .35s}
+.er .t b{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.28)}
+.er .c{width:30px;text-align:right;font-family:ui-monospace,monospace;color:var(--muted);font-size:.68rem}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:.66rem;font-weight:700;border:1px solid;white-space:nowrap;margin:1px 2px 1px 0}
+.ln{font-size:.72rem;padding:5px 8px;border-radius:7px;margin-top:5px;line-height:1.35}
+.ln.d{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);color:#fdba74}
+.ln.p{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.4);color:#ddd6fe}
+.ln.f{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.3);color:#a5f3fc}
+.ln.u{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.3);color:#fde68a}
+.ln.n{background:#000;border:1px dashed #33333a;color:var(--muted)}
+.empty{font-size:.76rem;color:var(--dim);font-style:italic}
+/* controls */
+.b{background:#33333a;color:#fff;border:1px solid #47474f;padding:9px;border-radius:8px;cursor:pointer;transition:.15s;font-size:.84rem;font-weight:700;width:100%}
+.b:hover:not(:disabled){background:#45454d;transform:translateY(-1px)}
+.b:active:not(:disabled){transform:translateY(1px)}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b.pr{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#f43f5e;box-shadow:0 4px 18px -6px #e11d48}.b.pr:hover:not(:disabled){filter:brightness(1.1)}
+.b.gd{background:linear-gradient(180deg,#fcd34d,#f59e0b);border-color:#fcd34d;color:#000;box-shadow:0 4px 22px -6px #fbbf24}
+.b.gh{background:transparent;border-color:transparent;color:var(--dim);font-size:.74rem;padding:6px;margin-top:4px}
+.b.gh:hover:not(:disabled){color:var(--text);background:transparent}
+.b.sm{font-size:.72rem;padding:6px}
+.row{display:flex;gap:6px;margin-bottom:8px;align-items:stretch}
+.row>*{flex:1}
+.seg{display:flex;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;margin-bottom:6px}
+.seg button{flex:1;background:#000;color:var(--muted);border:none;padding:7px 4px;font-size:.72rem;font-weight:700;cursor:pointer;border-right:1px solid var(--bdr)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--card2);color:var(--text)}
+.seg button.on.c{color:#93c5fd;box-shadow:inset 0 -2px 0 #60a5fa}.seg button.on.s{box-shadow:inset 0 -2px 0 #a1a1aa}.seg button.on.r{color:#fca5a5;box-shadow:inset 0 -2px 0 #ef4444}
+.fl{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800;margin-bottom:3px}
+input[type=number],input[type=text]{width:100%;padding:8px;background:#000;color:#fff;border:1px solid #33333a;border-radius:8px;font-family:ui-monospace,monospace;font-size:1rem;text-align:center}
+input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(225,29,72,.2)}
+.hint{font-size:.72rem;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.sel{background:#000;border:1px solid var(--bdr);border-radius:9px;padding:9px 10px;margin-bottom:8px}
+.sel .nm{font-weight:800;font-size:.98rem}
+.sel .sb{font-size:.72rem;color:var(--muted);margin-top:3px}
+.pv{font-family:ui-monospace,monospace;font-size:.76rem;background:#000;border:1px dashed #33333a;border-radius:8px;padding:7px 9px;margin-bottom:8px;color:var(--muted);line-height:1.55}
+.pv b{color:var(--text)}
+.oc{border-radius:9px;padding:10px 12px;margin-bottom:8px;border:1px solid;animation:pop .4s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.oc .ot{font-size:.64rem;text-transform:uppercase;letter-spacing:1.3px;font-weight:900}
+.oc .oe{font-size:.92rem;margin-top:3px;line-height:1.4;font-weight:600}
+.oc .ol{font-size:.74rem;margin-top:4px;line-height:1.45;font-style:italic;opacity:.8}
+.oc .om{font-size:.68rem;margin-top:6px;opacity:.7;font-family:ui-monospace,monospace}
+.cat{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.cat button{flex:1;min-width:88px;background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.3);color:#fde68a;border-radius:8px;padding:6px 4px;font-size:.68rem;font-weight:800;cursor:pointer}
+.cat button.on{background:rgba(251,191,36,.25);border-color:var(--gold);box-shadow:0 0 12px -3px var(--gold)}
+.cat button:disabled{opacity:.3;cursor:not-allowed}
+.man{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px}
+.man button{font-size:.64rem;padding:5px 2px}
+details summary{cursor:pointer;font-size:.72rem;color:var(--dim);margin-top:4px}
+.bh{display:flex;flex-wrap:wrap;gap:3px;margin:-2px 0 8px}
+/* log */
+.lc{background:#000;border:1px solid #222227;border-radius:8px;max-height:190px;overflow-y:auto;padding:7px;font-family:ui-monospace,monospace;font-size:.7rem}
+.le{margin-bottom:4px;border-bottom:1px solid #151518;padding-bottom:3px;color:#7d7d86}
+.le.go{color:#34d399}.le.bd{color:#f87171}.le.my{color:#c4b5fd;font-weight:700}.le.au{color:#fcd34d}.le.bo{color:#fbbf24}
+/* tables */
+.sh{max-width:1320px;margin:0 auto 12px}
+.sh h2{margin:0;font-family:Georgia,serif;font-weight:400;font-size:1.6rem;letter-spacing:1px}
+.sh p{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.tw{max-width:1320px;margin:0 auto 22px;overflow-x:auto;border:1px solid var(--bdr);border-radius:12px;background:rgba(26,26,31,.92);backdrop-filter:blur(3px)}
+table{width:100%;border-collapse:collapse}
+th{background:#101013;color:var(--muted);padding:8px;text-align:left;font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--bdr);position:sticky;top:0;white-space:nowrap;z-index:1}
+td{padding:8px;border-bottom:1px solid #26262c;font-size:.78rem;vertical-align:top;line-height:1.35}
+tbody tr:last-child td{border-bottom:none}
+tr.ck{cursor:pointer}tr.ck:hover td{background:#25252b}
+tr.ar td{background:rgba(16,185,129,.1)}tr.ar td:first-child{box-shadow:inset 4px 0 0 var(--ok);color:#6ee7b7}
+tr.hit td{background:rgba(251,191,36,.1)}tr.hit td:first-child{box-shadow:inset 4px 0 0 var(--gold);color:#fde68a}
+tr.rng td{background:rgba(139,92,246,.07)}
+td.oh{outline:2px solid var(--gold);outline-offset:-2px;background:rgba(251,191,36,.12)!important}
+td.nm{font-weight:800;white-space:nowrap}
+.tb{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;white-space:normal;max-width:220px}
+.bd2{display:inline-block;font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap;letter-spacing:.3px}
+.bd2.s{color:#fcd34d;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+.bd2.r{color:#fdba74;border-color:rgba(249,115,22,.45);background:rgba(249,115,22,.08)}
+.bd2.l{color:var(--dim);border-color:#33333a}
+.cn{color:#fca5a5}.cf{color:#fecaca}.cb{color:#d1fae5}.cg{color:#a7f3d0}.cl{color:#c4b5fd}.cm{color:#fde68a}
+.sy{color:#fcd34d}.rk{color:#fdba74}
+.fmv{font-family:ui-monospace,monospace;font-weight:700}
+.ess-up{font-size:.6rem;color:var(--gold);display:block;margin-top:2px}
+/* modals */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
+.ov.vi{display:flex}
+#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO,#altO,#pyO{z-index:110}
+.bench{padding:10px 12px 2px}.bnr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bt{display:inline-flex;border:1px solid var(--bdr);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.3)}.bt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.bt button{background:none;border:0;color:inherit;font:inherit;font-size:.8rem;padding:6px 9px;cursor:pointer}.bt button small{color:var(--muted);margin-left:4px}.bt .x{border-left:1px solid var(--bdr);color:var(--muted);padding:6px 8px}.bwr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}.bwr input{flex:1;min-width:110px;font-size:.82rem;padding:5px 8px;text-align:left}#xrO{z-index:105}#askO,#cpO{z-index:120}
+.mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
+@keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;flex-wrap:wrap}@media(max-width:640px){.mh{padding:10px 12px;gap:6px}.mh h3{flex:1 1 100%;margin:0}.mh .nb,.mh .mx{padding:6px 9px}}
+.mh h3{margin:0;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;flex:1}
+.mx{background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+.mb{overflow-y:auto;padding:16px 18px;flex:1}
+/* result */
+.ih{padding:22px 24px 20px;position:relative;display:flex;align-items:center;gap:22px;overflow:hidden;flex-shrink:0}
+.ih .sh2{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);background-size:250% 100%;animation:shine 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+.ih .tx{flex:1;text-align:center;min-width:0}
+.it{font-family:Georgia,serif;font-size:2.3rem;margin:4px 0 0;letter-spacing:4px}
+.iin{font-size:1.15rem;color:rgba(255,255,255,.9);letter-spacing:1.5px;margin-top:6px;font-family:Georgia,serif;font-style:italic}
+.isub{font-size:.72rem;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+.is{display:inline-block;margin-top:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);padding:4px 10px;border-radius:8px;font-family:ui-monospace,monospace;font-size:.74rem;color:rgba(255,255,255,.85)}
+.ibd{display:flex;flex:1;overflow:hidden}
+.il{padding:18px 20px;overflow-y:auto;flex:3;border-right:1px solid var(--bdr)}
+.ir{padding:18px 20px;overflow-y:auto;flex:2;background:#0b0b0d;min-width:240px}
+.idb{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.12);border-radius:9px;padding:12px 14px;margin-bottom:16px;font-size:.86rem;line-height:1.6;color:#d4d4d8}
+.idb p{margin:0 0 4px}
+.stl{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:1.6px;margin:18px 0 8px;display:flex;align-items:center;gap:7px}
+.stl:first-child{margin-top:0}
+.stl::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2}
+.ei{padding:8px 11px;margin-bottom:5px;border-radius:7px;font-size:.84rem;line-height:1.42;display:flex;justify-content:space-between;gap:8px;animation:fs .35s ease both;border-left:3px solid}
+@keyframes fs{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.ei b.tt{display:block;font-size:.88rem;margin-bottom:1px}
+.ei i.lo{display:block;font-size:.74rem;opacity:.62;margin-top:3px}
+.ei small{display:block;font-size:.62rem;margin-top:3px;opacity:.7;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.pb{flex-shrink:0;align-self:flex-start;font-family:ui-monospace,monospace;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+.e-b{background:rgba(16,185,129,.05);border-color:var(--ok);color:#d1fae5}
+.e-d{background:rgba(239,68,68,.05);border-color:var(--bad);color:#fecaca}
+.e-s{background:rgba(251,191,36,.05);border-color:var(--gold);color:#fef3c7}
+.e-r{background:rgba(249,115,22,.05);border-color:var(--ora);color:#fed7aa}
+.e-p{background:rgba(139,92,246,.07);border-color:var(--myth);color:#ede9fe}
+.e-x{background:#111114;border-color:#3f3f46;color:#8b8b94}
+.hl{list-style:none;padding:0;margin:0;font-size:.76rem}
+.hl li{padding:5px 0;border-bottom:1px solid #1c1c20}
+.hl .hs{color:var(--dim);font-weight:800;font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;display:block}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#000;font-weight:800;padding:8px 16px;border-radius:8px;z-index:300;font-size:.82rem;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.vi{opacity:1}
+/* fx */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:240}
+#splash .sp{font-family:Georgia,serif;font-size:4.2rem;letter-spacing:8px;font-weight:700;opacity:0;text-transform:uppercase;text-align:center}
+#splash .ss{font-size:1rem;letter-spacing:4px;text-transform:uppercase;opacity:0;margin-top:6px;font-weight:700}
+#splash.go .sp{animation:spl 1.3s cubic-bezier(.16,1,.3,1) both}
+#splash.go .ss{animation:spl 1.3s .08s cubic-bezier(.16,1,.3,1) both}
+@keyframes spl{0%{opacity:0;transform:scale(1.8);filter:blur(8px)}18%{opacity:1;transform:scale(1);filter:none}75%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(.96) translateY(-14px)}}
+#dice{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:230;pointer-events:none}
+#dice.vi{display:flex}
+#dice .dd{width:150px;height:150px;position:relative;animation:dspin .7s cubic-bezier(.3,1.4,.5,1)}
+#dice .dd svg{position:absolute;inset:0;filter:drop-shadow(0 0 24px rgba(225,29,72,.6))}
+#dice .dn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:3.1rem;font-weight:700;color:#fff;text-shadow:0 2px 10px #000}
+@keyframes dspin{from{transform:rotate(-540deg) scale(.2)}to{transform:none}}
+.sigil .spin{transform-origin:50% 50%;animation:rot 40s linear infinite}
+.sigil .spin2{transform-origin:50% 50%;animation:rot 26s linear infinite reverse}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* codex */
+.ctabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.cx h4{margin:16px 0 6px;font-size:.95rem;color:var(--gold)}
+.cx p,.cx li{font-size:.85rem;line-height:1.6;color:#d4d4d8}
+.cx code{background:#000;padding:1px 5px;border-radius:4px;font-size:.8rem;color:#fde68a}
+.cx table{border:1px solid var(--bdr);border-radius:8px;overflow:hidden;background:var(--card)}
+.cx table td,.cx table th{font-size:.76rem}
+.ae{border:1px solid var(--bdr);border-radius:9px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.ae .at{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.at>div:first-child{flex:1 1 260px;min-width:0}.arb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:640px){.arb{justify-content:flex-start;width:100%}.arb .nb{padding:6px 8px}}.armart{max-width:300px;margin:0 auto 8px}
+.ae pre{white-space:pre-wrap;font-size:.74rem;background:#000;padding:10px;border-radius:6px;margin:8px 0 0;max-height:340px;overflow:auto;color:#d4d4d8}
+/* living forge */
+.sky{display:flex;gap:6px;margin-top:8px}
+.sky>div{flex:1;background:#000;border:1px solid var(--bdr);border-radius:9px;padding:6px 9px;min-width:0;cursor:help}
+.sky .l{font-size:.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800}
+.sky .v{font-size:.78rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sky .s{font-size:.64rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.pgrid button{background:#000;border:1px solid var(--bdr);border-radius:8px;padding:7px 4px;color:var(--muted);cursor:pointer;font-size:.68rem;font-weight:700;line-height:1.25}
+.pgrid button b{display:block;font-size:1.05rem}
+.pgrid button.on{color:var(--text);box-shadow:0 0 14px -4px currentColor}
+.pdesc{font-size:.72rem;line-height:1.45;color:var(--muted);background:#000;border:1px solid var(--bdr);border-radius:8px;padding:7px 9px;margin-bottom:8px}
+.pdesc b{color:var(--text)}
+.boon{border:1px solid;border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:.72rem;line-height:1.4;background:rgba(0,0,0,.4)}
+.boon .bt{font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:.62rem;margin-bottom:3px}
+.boon button{margin-top:6px}
+.boon .wh{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.boon .wh button{margin:0;background:#000;border:1px solid #333;border-radius:999px;padding:2px 8px;cursor:pointer;font-size:.66rem;font-weight:700}
+.heir{max-height:150px;overflow:auto;margin-top:6px}
+.heir button{display:flex;align-items:center;gap:8px;width:100%;background:#000;border:1px solid var(--bdr);border-radius:8px;padding:4px 8px;margin-bottom:4px;color:var(--text);cursor:pointer;text-align:left;font-size:.72rem}
+.heir button.on{border-color:var(--gold);box-shadow:0 0 10px -3px var(--gold)}
+.rhy{background:#0d0d10;border:1px solid var(--bdr);border-radius:16px;padding:22px 26px;width:min(620px,94vw);text-align:center;animation:cr .4s cubic-bezier(.16,1,.3,1)}
+.rhy .rt{font-family:Georgia,serif;font-size:1.6rem;letter-spacing:3px;color:var(--gold)}
+.rhy .rs{font-size:.8rem;color:var(--muted);margin:6px 0 18px}
+.rbar{position:relative;height:34px;background:linear-gradient(90deg,#1a1a1f,#232329,#1a1a1f);border:1px solid #33333a;border-radius:17px;overflow:hidden;cursor:pointer}
+.rz{position:absolute;top:0;bottom:0;background:rgba(16,185,129,.22);border-left:1px solid #10b981;border-right:1px solid #10b981}
+.rz2{position:absolute;top:0;bottom:0;background:rgba(251,191,36,.45);box-shadow:0 0 18px #fbbf24}
+.rm{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 14px #fff,0 0 30px #f97316}
+.rbeats{display:flex;justify-content:center;gap:12px;margin-top:16px;min-height:40px}
+.rbeats span{font-weight:900;font-size:.8rem;letter-spacing:1px;padding:8px 14px;border-radius:8px;border:1px solid #33333a;color:var(--dim);min-width:96px}
+.rbeats span.perfect{color:#fde68a;border-color:#fbbf24;background:rgba(251,191,36,.12)}
+.rbeats span.good{color:#a7f3d0;border-color:#10b981;background:rgba(16,185,129,.1)}
+.rbeats span.miss{color:#fca5a5;border-color:#ef4444;background:rgba(239,68,68,.08)}
+.rres{margin-top:12px;font-weight:800;min-height:22px}
+/* crafting minigames */
+.mg{width:min(680px,96vw)}
+.mga{position:relative;min-height:120px}
+.mgt{height:5px;border-radius:3px;background:#27272a;overflow:hidden;margin:0 0 10px}.mgt i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24);width:100%}
+.qbar{background:linear-gradient(90deg,#fffbe6,#fde047 18%,#f97316 38%,#dc2626 58%,#7f1d1d 78%,#1c1917)!important;overflow:visible!important;margin-top:26px!important}
+.qbar .rz2{background:rgba(253,224,71,.28);border:4px solid #fde047;border-radius:7px;top:-7px!important;bottom:-7px!important;height:auto!important;box-shadow:0 0 0 2px #1c1917,0 0 22px 6px #fbbf24;animation:qpulse 1s ease-in-out infinite;z-index:1}
+.qbar .rz2::before{content:'▼';position:absolute;left:50%;top:-24px;transform:translateX(-50%);color:#fde047;font-size:16px;text-shadow:0 0 8px #f59e0b}
+@keyframes qpulse{50%{box-shadow:0 0 0 2px #1c1917,0 0 34px 12px #fde047}}
+.aimf{position:relative;height:230px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#1f2937,#0b0b0d 70%);border:1px solid #33333a;overflow:hidden;cursor:crosshair;touch-action:none}
+.aimf .tg{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
+.aimf .xh{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #f4f4f5;border-radius:50%;box-shadow:0 0 12px rgba(255,255,255,.4)}
+.aimf .xh::before,.aimf .xh::after{content:'';position:absolute;background:#f4f4f5}.aimf .xh::before{left:15px;top:-8px;width:2px;height:46px}.aimf .xh::after{top:15px;left:-8px;height:2px;width:46px}
+.aimf .shot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:330px;margin:0 auto}
+.rgrid button{aspect-ratio:1;border-radius:14px;border:1px solid #33333a;background:#111114;color:#a1a1aa;font-size:2rem;cursor:pointer;transition:.12s}
+.rgrid button.lit{background:#4c1d95;color:#fff;border-color:#c4b5fd;box-shadow:0 0 22px #a78bfa;transform:scale(1.05)}
+.rgrid button.ok{background:#064e3b;color:#d1fae5;border-color:#10b981}
+.rgrid button.bad{background:#7f1d1d;color:#fecaca;border-color:#ef4444}
+.rivf,.essf{position:relative;height:250px;border-radius:14px;background:#0b0b0d;border:1px solid #33333a;overflow:hidden;touch-action:none}
+.riv{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #94a3b8;background:radial-gradient(circle at 35% 30%,#e5e7eb,#475569);color:#0b0b0d;font-weight:900;cursor:pointer;font-size:1rem}
+.riv.set{background:radial-gradient(circle at 35% 30%,#fde68a,#b45309);border-color:#fbbf24;color:#1c1208;transform:scale(.85)}
+.riv.bad{animation:shk .3s}
+.mote{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:none;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;color:#000;font-weight:900}
+.essbar{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font-size:.9rem}
+.polf{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;border-radius:14px;overflow:hidden;border:1px solid #33333a;touch-action:none;cursor:grab;user-select:none;background:linear-gradient(135deg,#e5e7eb,#94a3b8 40%,#f8fafc 60%,#64748b)}
+.polf div{aspect-ratio:1.4;background:#3f3a36;transition:background .15s,opacity .25s}
+.polf div.d2{background:#57504a}.polf div.d1{background:#7a736c}.polf div.d0{opacity:0}
+.belf{position:relative;height:48px;border-radius:24px;background:#18181b;border:1px solid #33333a;overflow:hidden}
+.belf .band{position:absolute;top:0;bottom:0;background:rgba(251,191,36,.25);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24}
+.belf .heat{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7f1d1d,#f97316,#fde047);border-radius:24px 0 0 24px}
+.belb{display:block;margin:12px auto 0;width:150px;height:150px;border-radius:50%;border:2px solid #f97316;background:radial-gradient(circle at 40% 35%,#7c2d12,#1c0a05);color:#fdba74;font-weight:900;font-size:1rem;cursor:pointer;touch-action:none;user-select:none}
+.belb.on{background:radial-gradient(circle at 40% 35%,#f97316,#7c2d12);color:#fff;box-shadow:0 0 30px #f97316;transform:scale(.96)}
+/* minigames: juice */
+.mg{position:relative;overflow:hidden}
+.mg::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 70% at 50% 120%,var(--mgc,#f97316),transparent 60%)}
+.mg.shk{animation:shk .35s}
+.mgcd{display:flex;align-items:center;justify-content:center;height:150px;font-family:Georgia,serif;font-size:4.5rem;color:#fde68a;text-shadow:0 0 30px #f59e0b;animation:cdp .38s cubic-bezier(.16,1,.3,1)}
+@keyframes cdp{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+.mgf{position:absolute;pointer-events:none;font-weight:900;letter-spacing:1px;font-size:1rem;transform:translate(-50%,-50%);animation:mgf .9s ease-out forwards;text-shadow:0 2px 8px #000;white-space:nowrap;z-index:5}
+@keyframes mgf{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+.mgcombo{position:absolute;right:16px;top:14px;font-weight:900;color:#fbbf24;font-size:.9rem;letter-spacing:1px;opacity:0;transition:.2s}
+.mgcombo.on{opacity:1}
+.mggr{display:flex;align-items:center;justify-content:center;gap:14px;animation:cdp .45s cubic-bezier(.16,1,.3,1)}
+.mggr b{font-family:Georgia,serif;font-size:3rem;line-height:1}
+.mgt.low i{background:linear-gradient(90deg,#ef4444,#f97316);animation:blink .5s infinite}
+.mgi{text-align:left;font-size:.9rem;line-height:1.55;color:#d4d4d8}.mgi p{margin:4px 0 8px;font-size:1rem;color:#f4f4f5}.mgi ul{margin:0 0 6px;padding-left:18px}.mgi li{margin-bottom:4px}.mgi .b{width:100%}
+.anvs{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 6px}
+.anvs .ham{transform-box:view-box;transform-origin:262px 104px;transform:rotate(28deg);transition:transform .18s ease-in}
+.anvs .ham.hit{transform:rotate(-2deg);transition:transform .06s ease-out}
+.anvs .bl{transition:fill .3s}
+.fire{position:relative;height:130px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
+.fire i{display:block;width:120px;border-radius:50% 50% 20% 20%/70% 70% 30% 30%;background:radial-gradient(circle at 50% 80%,#fff7d6,#fde047 25%,#f97316 55%,#b91c1c 85%,transparent 90%);filter:blur(1px);transition:height .12s,width .12s;animation:flk .18s infinite alternate}
+.fire.cold i{background:radial-gradient(circle at 50% 80%,#fed7aa,#f97316 30%,#7c2d12 70%,transparent 80%)}
+.fire.over i{background:radial-gradient(circle at 50% 80%,#fff,#fef9c3 30%,#facc15 50%,#ef4444 80%,transparent 90%)}
+@keyframes flk{from{transform:scaleX(1) skewX(-2deg)}to{transform:scaleX(.94) skewX(3deg)}}
+.fire .coal{position:absolute;bottom:0;width:200px;height:16px;border-radius:8px;background:linear-gradient(90deg,#1c1917,#7c2d12,#1c1917)}
+.qs{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 6px}
+.qs .qb{transform-box:view-box;transition:transform .22s cubic-bezier(.5,0,.75,0)}
+.qs .qb.dip{transform:translateY(58px)}
+.aimf .tgw{position:absolute;width:0;height:0}
+.aimf svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.essf .mote.gold{width:48px;height:48px;margin:-24px 0 0 -24px;font-size:1.4rem;animation:spinm 1.2s linear infinite}
+@keyframes spinm{to{filter:hue-rotate(40deg)}}
+.polf{position:relative}
+.polf::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;opacity:0}
+.polf.shine::after{opacity:1;animation:shine 1.6s linear infinite}
+.riv.pop{animation:cdp .25s}
+.rnd{font-size:.8rem;color:#c4b5fd;text-align:center;margin-bottom:6px;font-weight:800;letter-spacing:1px}
+/* crossroads, commissions, shards, naming */
+.xr{background:radial-gradient(120% 80% at 50% 0,#2a1f0f,#0d0d10 70%);border:1px solid #78350f;border-radius:16px;padding:22px 24px;width:min(620px,94vw);animation:cr .5s cubic-bezier(.16,1,.3,1)}
+.xr .xk{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:#fdba74;font-weight:900}
+.xr h3{font-family:Georgia,serif;font-weight:400;font-size:1.7rem;margin:4px 0 8px;color:#fde68a}
+.xr p{color:#d4d4d8;line-height:1.6;font-size:.95rem;margin:0 0 16px;font-style:italic}
+.xo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xo button{text-align:left;background:#111114;border:1px solid #3f3f46;border-radius:12px;padding:12px 14px;color:#f4f4f5;cursor:pointer;font-family:inherit;transition:.15s}
+.xo button:hover{border-color:#fbbf24;box-shadow:0 0 18px -6px #fbbf24;transform:translateY(-2px)}
+.xo button b{display:block;font-size:.95rem;margin-bottom:4px}
+.xo button span{display:block;font-size:.76rem;color:#a1a1aa;line-height:1.45}
+.xo button i{display:block;font-style:normal;font-size:.7rem;color:#fdba74;margin-top:6px;font-weight:700}
+.xv{margin-top:12px;font-size:.8rem;color:#a5f3fc;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmn{border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:rgba(251,191,36,.04);font-size:.76rem;line-height:1.45}
+.cmn b{color:#fde68a}.cmn small{display:block;color:var(--muted)}
+.cmn.on{border-color:#fbbf24;background:rgba(251,191,36,.12);box-shadow:0 0 14px -6px #fbbf24}
+.cmn button{margin-top:6px}
+.shd{display:inline-flex;align-items:center;gap:4px;color:#c4b5fd;font-weight:800}
+.nm2{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.nm2 button{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-family:Georgia,serif;font-style:italic;font-size:.85rem}
+.nm2 button:hover{border-color:#fde68a}
+.nm2 input{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;padding:5px 12px;font-size:.85rem;text-align:left;width:220px;font-family:Georgia,serif}
+/* forge hands */
+.npc{display:flex;gap:10px;align-items:flex-start;border:1px solid #33333a;border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#0d0d10;font-size:.76rem;line-height:1.4}
+.npc.on{border-color:#a78bfa;background:rgba(167,139,250,.08);box-shadow:0 0 14px -6px #a78bfa}
+.npc .ng{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;color:#0b0b0d;font-weight:900}
+.npc b{color:#f4f4f5;font-size:.82rem}.npc small{display:block;color:var(--muted)}
+.npc .tr2{color:#f9a8d4;letter-spacing:1px}
+.npc button{margin-top:5px}
+.help{border:1px solid rgba(167,139,250,.5);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(167,139,250,.06);font-size:.76rem}
+.help .fl{color:#c4b5fd}
+.help .say{display:block;font-style:italic;color:#ddd6fe;margin:3px 0}
+/* campaign layer */
+.ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ws div{border:1px solid #33333a;border-radius:10px;padding:10px 12px;background:#0d0d10;font-size:.8rem;line-height:1.45}
+.ws div.own{border-color:#10b981;background:rgba(16,185,129,.06)}
+.ws b{display:block;font-size:.9rem;margin-bottom:2px}
+.coin{color:#fbbf24;font-weight:900}
+.rv{font-size:.74rem;line-height:1.45}
+.rv .rl{max-height:96px;overflow:auto;margin-top:4px;color:var(--muted)}
+.gr{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.gr .nb{padding:3px 8px;font-size:.7rem}
+.lvl{display:inline-block;padding:1px 7px;border-radius:999px;background:#4c1d95;color:#ede9fe;font-size:.66rem;font-weight:800;margin-left:6px}
+.pw{font-size:.78rem;line-height:1.5;color:#d4d4d8;max-height:180px;overflow:auto;background:#000;border:1px solid #27272a;border-radius:8px;padding:8px 10px}.pw div{margin-bottom:3px}.pw b{color:#fde68a}.pw .bad,.pw .bad b{color:#fca5a5}
+.dcr{font-family:ui-monospace,monospace;font-size:.78rem;font-weight:800;color:#fde68a;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.07);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.dcsum{max-width:1320px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.84rem;color:var(--muted);background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.25);border-radius:10px;padding:9px 14px}
+.dcsum b{color:#fde68a;font-family:ui-monospace,monospace;font-size:1rem}
+.easy{display:inline-block;margin-left:5px;font-size:.6rem;font-weight:900;letter-spacing:.5px;color:#052e16;background:#34d399;border-radius:4px;padding:1px 5px;vertical-align:middle}
+.rc{white-space:pre-wrap;font-size:.8rem;background:#000;border:1px solid #33333a;border-radius:8px;padding:12px;max-height:55vh;overflow:auto;color:#d4d4d8;font-family:ui-monospace,monospace}
+.voice{font-family:Georgia,serif;font-style:italic;font-size:1rem;color:#fde68a;border-left:3px solid var(--gold);padding:4px 12px;margin:0 0 14px}
+.ech{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;margin-bottom:6px;border-radius:8px;border:1px dashed #44444c;background:#0d0d10;font-size:.82rem;line-height:1.4}
+.ech.done{border-style:solid;background:rgba(251,191,36,.06)}
+.ech .eg{font-size:1.2rem;line-height:1}
+.ech .et{font-weight:800}
+.ech .tr{font-size:.74rem;color:var(--muted);margin-top:2px}
+.ech .tr b{color:#d4d4d8}
+.ech input{margin-top:3px;accent-color:#fbbf24;width:16px;height:16px;cursor:pointer}
+.ech.lock .rw{opacity:.55}
+/* connected table: DM side */
+.net .st{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#52525b;flex-shrink:0}
+.dot.on{background:#10b981;box-shadow:0 0 8px #10b981}
+.dot.wait{background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.pl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.pl span{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#000;border:1px solid #33333a}
+.feed{max-height:200px;overflow:auto}
+.fr{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid #1c1c20;font-size:.74rem}
+.fr .tot{font-family:ui-monospace,monospace;font-weight:900;font-size:1rem;min-width:34px;text-align:right}
+.fr .tot.c20{color:#fbbf24;text-shadow:0 0 10px #fbbf24}.fr .tot.c1{color:#ef4444}
+.fr .who{font-weight:800}.fr .lb{color:var(--muted)}.fr .dd2{color:var(--dim);font-family:ui-monospace,monospace;font-size:.66rem}
+.fr.fresh{animation:fresh 1.6s ease}
+@keyframes fresh{from{background:rgba(251,191,36,.25)}to{background:transparent}}
+.ask{border:1px dashed rgba(34,211,238,.5);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(34,211,238,.04)}
+.ask .fl{color:#67e8f9}
+.ask .row{margin:6px 0 0}
+.ask select{flex:0 0 auto;max-width:44%}
+.pend{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#a5f3fc}
+.inc{border:1px solid var(--gold);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(251,191,36,.07);font-size:.78rem}
+.invb{border-color:#22d3ee!important;color:#a5f3fc!important;box-shadow:0 0 14px -6px #22d3ee}
+.invb:hover{color:#fff!important}
+.invb b{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#22d3ee;color:#000;font-size:.7rem}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}
+.inv ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.inv li{counter-increment:s;position:relative;padding:0 0 16px 40px;font-size:.88rem;line-height:1.55;color:#d4d4d8}
+.inv li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#164e63;color:#a5f3fc;font-weight:800;display:flex;align-items:center;justify-content:center}
+.inv li b{color:#fff}
+.inv .big{display:flex;gap:6px;margin-top:8px}
+.inv .big input{font-size:.85rem;text-align:left;padding:10px}
+.inv .big .b{width:auto;padding:10px 16px}
+.qr{background:#fff;border-radius:12px;padding:11px;width:190px;height:190px;display:flex;align-items:center;justify-content:center;color:#52525b;font-size:.75rem;text-align:center}
+.qr svg{width:168px;height:168px}
+.warnbox{border:1px solid rgba(249,115,22,.5);background:rgba(249,115,22,.08);color:#fed7aa;border-radius:10px;padding:10px 12px;font-size:.84rem;line-height:1.5;margin-bottom:14px}
+.warnbox a{color:#fdba74}
+@media(max-width:640px){.inv{grid-template-columns:minmax(0,1fr)}.qr{margin:0 auto}}
+.renb b{display:inline-block;margin-left:4px;color:var(--gold)}
+.rk{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.rk .rg{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:radial-gradient(circle at 35% 30%,#fde68a,#b45309);color:#1c1208;box-shadow:0 0 30px -6px #fbbf24}
+.rk .rn{font-family:Georgia,serif;font-size:1.5rem}
+.rk .rx{font-size:.8rem;color:var(--muted)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ach{border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;background:#0d0d10;font-size:.78rem;line-height:1.4;color:var(--dim)}
+.ach b{display:block;font-size:.86rem;color:var(--muted)}
+.ach.on{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.06);color:#d4d4d8}
+.ach.on b{color:#fde68a}
+.solo{border-color:rgba(34,211,238,.5);background:linear-gradient(160deg,rgba(34,211,238,.08),transparent)}
+.solo input{font-size:.95rem;text-align:left;padding:7px 9px}
+.dct td.on,.dct th.on{background:rgba(225,29,72,.14);color:#fff}
+.lnk{display:flex;gap:5px;margin-top:6px}.lnk input{font-size:.7rem;text-align:left;padding:6px}
+.tg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);cursor:pointer;margin:4px 0}
+.tg input{accent-color:#22d3ee;width:15px;height:15px}
+.enc{margin-top:10px;border-top:1px solid #26262c;padding-top:10px}
+.enc .row{margin:6px 0 0}
+.ini{list-style:none;margin:6px 0 0;padding:0}
+.ini li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:.8rem;border:1px solid transparent}
+.ini li b{font-family:ui-monospace,monospace;min-width:26px;text-align:right}
+.ini li.now{border-color:var(--gold);background:rgba(251,191,36,.1);box-shadow:0 0 14px -6px var(--gold)}
+.ini li.npc span{color:#fca5a5}
+.ini li .x{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:.9rem}
+.ans{font-size:.74rem;color:var(--muted);margin-top:4px}
+.ans b{color:var(--text)}
+@media(max-width:900px){
+  nav{padding:6px 10px;gap:6px;min-height:0}
+  .brand{font-size:1rem;letter-spacing:2px}
+  .tabs,.navr{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar,.navr::-webkit-scrollbar{display:none}
+  .tab,.nb,.navr label{white-space:nowrap;flex:0 0 auto}
+  .tw table{min-width:880px}
+  .ts{padding:10px}
+  .b,.nb,.seg button,.tab{min-height:40px}
+  .xo{grid-template-columns:minmax(0,1fr)}
+  .mo{max-height:92vh}
+}
+@media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:62vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}.ih{flex-direction:column}#splash .sp{font-size:2.4rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Foldable panels: click a panel's title to fold it. */
+.lp .cd>.ch{cursor:pointer;user-select:none}
+.lp .cd>.ch::after{content:'▾';margin-left:auto;color:var(--dim);font-size:.8rem;padding-left:6px}
+.lp .cd.fold>.ch::after{content:'▸'}
+.lp .cd.fold>.ch{margin-bottom:0}
+.lp .cd.fold>:not(.ch){display:none!important}
+
+/* Color-blind friendly mode: shapes and outlines as well as colors */
+body.cbm .chip{border-style:dashed!important;font-weight:800}
+body.cbm td.fl,body.cbm td.n1,body.cbm .fr .bad{text-decoration:underline wavy}
+body.cbm .ei{border-left-width:5px!important}
+body.cbm td.cn:not(:first-child)::before{content:'✖✖ '}body.cbm td.cf:not(:first-child)::before{content:'✖ '}body.cbm td.cb:not(:first-child)::before{content:'✔ '}body.cbm td.cg:not(:first-child)::before{content:'✔✔ '}body.cbm td.cl:not(:first-child)::before{content:'★ '}body.cbm td.cm:not(:first-child)::before{content:'✦ '}
+body.cb-de,body.cb-pr{--ok:#3d9bff;--bad:#ff7a1a}body.cb-de .cn,body.cb-pr .cn{color:#ffb27a}body.cb-de .cf,body.cb-pr .cf{color:#ffd59e}body.cb-de .cb,body.cb-pr .cb{color:#cfe8ff}body.cb-de .cg,body.cb-pr .cg{color:#9ccfff}body.cb-de .cl,body.cb-pr .cl{color:#f5c2e7}body.cb-de .cm,body.cb-pr .cm{color:#fff3a0}
+body.cb-tr{--ok:#14b8a6;--bad:#ff4d4d}body.cb-tr .cb,body.cb-tr .cg{color:#99f6e4}body.cb-tr .cl{color:#ffb3ec}body.cb-tr .cm{color:#fff}
+body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:#a3a3a3;text-decoration:underline wavy}body.cb-mono .cb,body.cb-mono .cg,body.cb-mono .cl,body.cb-mono .cm{color:#fff;font-weight:800}
+.menu{position:relative;display:inline-block}
+.menu .mdrop{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:120;min-width:220px;background:#0f0f12;border:1px solid var(--bdr);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);flex-direction:column;gap:4px}
+.menu.open .mdrop{display:flex}
+.menu .mdrop .nb{width:100%;text-align:left;justify-content:flex-start;margin:0}
+.menu.open .mbtn{border-color:var(--gold);color:var(--gold)}
+@media(max-width:1100px){.navr{flex-wrap:wrap!important;overflow:visible!important}#lpJump{display:flex!important}}
+#lpJump{display:none;position:fixed;right:14px;bottom:40px;z-index:80;border-radius:999px;padding:10px 14px;background:#1c1917;border:1px solid var(--gold);color:var(--gold);font-weight:800;box-shadow:0 8px 24px #000;cursor:pointer}
+.rpls{border-left:3px solid #3f3f46;padding:6px 10px;margin:4px 0;background:#111114;border-radius:6px;animation:cr .5s ease}
+#dmpcP{position:fixed;top:0;right:0;bottom:0;width:440px;z-index:90;background:#0b0b10;border-left:2px solid #22d3ee;display:none;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.5)}body.dmpcOn #dmpcP{display:flex}body.dmpcOn{padding-right:440px}body.dmpcOn.dmpcW #dmpcP{width:min(760px,60vw)}body.dmpcOn.dmpcW{padding-right:min(760px,60vw)}#dmpcP .ph{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid #1f2937;flex-wrap:wrap}#dmpcP .ph b{color:#67e8f9;margin-right:auto}#dmpcP .ph .b{width:auto;flex:0 0 auto;margin:0}#dmpcP iframe{flex:1;border:0;width:100%;background:#0b0b10}@media(max-width:900px){body.dmpcOn{padding-right:0}body.dmpcOn #dmpcP,body.dmpcOn.dmpcW #dmpcP{width:100vw}}
+.rp{flex-direction:row}.dmart{flex:0 0 auto;width:190px;padding:12px 14px 12px 4px;position:relative;z-index:2;overflow:auto}.dmart:empty{display:none}.dmart.off{width:auto}@media(max-width:900px){.rp{flex-direction:column}.dmart{order:-1;width:auto;max-width:140px;align-self:flex-end;padding:6px 10px 0}}.dmarth{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fbbf24;gap:4px}.dmartb{padding:1px 7px!important;font-size:.75rem}.dmartr{text-align:center;font-weight:900;font-size:1.05rem;animation:dmResPop 2.6s ease-out forwards}@keyframes dmResPop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.25);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:.4}}@media(max-width:700px){.dmart{width:120px}}.mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 10px}
+.mkt>div{border:1px solid #2a2a33;border-radius:10px;padding:9px 10px;background:#0d0d10;display:flex;flex-direction:column;gap:5px;font-size:.84rem}
+.mkt b{color:#fde68a}
+.mkt small{color:#a1a1aa;line-height:1.4;flex:1}
+.mkt .b,.mkt .nb{width:100%}
+.ngrp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ngm{padding:0 6px;border-left:1px solid var(--bdr);border-right:1px solid var(--bdr)}
+.nstat{margin-left:auto;order:5}.nstat .nb,.nstat .dcr{font-size:.74rem}.nstat .nb{padding:6px 9px}@media(max-width:1600px){#feeBar .fdet{display:none}}nav>.navr{order:9;flex-basis:100%;margin-left:0;padding-bottom:8px}
+.menu .mdrop.mm{position:fixed;flex-direction:row;align-items:flex-start;gap:6px;min-width:0;max-width:calc(100vw - 16px);max-height:calc(100vh - 90px);overflow:auto}
+.mcol{display:flex;flex-direction:column;gap:3px;width:220px;flex:0 0 auto}
+.ngm>.menu>.mbtn{padding-left:9px;padding-right:9px}.ngm{gap:4px}
+.mh6{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:.85;padding:6px 8px 3px;font-weight:800}
+.mcol .nb{display:block;text-align:left;padding:7px 10px;border-color:transparent;background:transparent}
+.mcol .nb:hover{background:#1c1c22;border-color:var(--bdr)}
+.mcol .nb[title]::after{content:attr(title);display:block;font-size:.68rem;font-weight:400;color:var(--muted);margin-top:2px;white-space:normal;line-height:1.3}
+.mset{display:flex;flex-direction:column;gap:6px;padding:4px 8px 8px}.mset label{display:flex;justify-content:space-between;align-items:center;gap:8px}.mset select{width:130px}
+body.simple .mcol:not(:has(>.nb:not(.adv))){display:none}
+@media(max-width:760px){.menu .mdrop.mm{flex-direction:column}.mcol{width:auto}.ngm{border:none;padding:0}}
+#findO .fres{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;margin-top:8px}#findO .fres .nb{text-align:left;display:block}#findO .fres .nb small{display:block;color:var(--muted);font-weight:400}#findO .fres .nb.on{border-color:var(--gold)}
+.myl{margin:4px 0 8px;padding-left:18px;font-size:.82rem;line-height:1.45}.myl li{margin:2px 0}
+</style>
+</head>
+<body>
+<div id="rescue" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;background:#1c1917;border:2px solid #f87171;border-radius:12px;padding:14px 18px;max-width:460px;color:#fde68a;font:15px system-ui,sans-serif;box-shadow:0 10px 40px #000">⚠ <b>The forge did not finish loading.</b><div style="color:#d6d3d1;margin:6px 0 10px;font-size:13px">Reset clears only the forging in progress. Your Armory, renown, purses, finds and settings stay.</div><a href="?reset" style="display:inline-block;background:#f59e0b;color:#000;font-weight:800;padding:8px 14px;border-radius:8px;text-decoration:none">⟲ Reset the forging in progress</a> <a href="javascript:location.reload()" style="color:#a8a29e;margin-left:10px">Reload</a></div>
+<a href="?reset" title="Clears only the forging in progress if the forge gets stuck" style="position:fixed;right:10px;bottom:8px;z-index:9998;font:12px system-ui,sans-serif;color:#93939c;text-decoration:none;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px">⟲ Stuck? Reset</a>
+<nav>
+  <div class="brand">THE GRAND <span>FORGE</span></div>
+  <div class="tabs" id="tabs"></div>
+      <div class="ngrp nstat" id="nstat"><button class="nb" id="partyB" onclick="openParties()" title="Parties: switch between your groups. Each has its own players, items, table code and Discord">👥 <b id="partyN">Party</b></button><span class="dcr" id="dcR" title="The lowest and highest check DC in this forge at the stage and difficulty you picked"></span><button class="nb renb" id="renB" onclick="openRenown()" title="Renown: your smith rank and achievements"><b id="renN"></b></button><button class="nb" id="starB" onclick="openAltar()" title="Star Altar: spend Star Shards on rare effects" style="border-color:#a78bfa;color:#ddd6fe">✧ <span id="starN" style="font-family:ui-monospace,monospace">0</span></button><button class="nb" onclick="openWorkshop()" title="Workshop: spend coin on forge upgrades">🔨 <span class="coin" id="coinN"></span></button><button class="nb" id="sndB" onclick="toggleSound()" title="Sound on or off (forge ambience shows ♫)"></button></div>
+  <div class="navr">
+    <div class="ngrp"><button class="nb" onclick="undo()" title="Take back the last step (Ctrl+Z)">↶ Undo</button><button class="nb" onclick="newForging()" title="Drop the forging in progress on this bench and start a new item">⟲ New forging</button><button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button><button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button><button class="nb" id="spBtn" onclick="openSpirit()" title="The Forge Spirit's mood">😐 Calm</button></div>
+    <div class="ngrp ngm"><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🛠 Forge ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">This forging</div><button class="nb" onclick="openLegends()" title="Call down a rare legendary event on this forging">🌘 Legends</button><button class="nb" onclick="openColl()" title="Every material, method and relic the party has, with search and filters">📦 Everything collected</button><button class="nb" onclick="openSplit()" title="Shaper, enchanter and finisher: three smiths share one item">🤝 Split the work</button><button class="nb" onclick="openTwin()" title="Forge an item bound to one already in the Armory">👯 Twin forging</button><button class="nb" onclick="openSealProph()" title="Seal a secret prediction of the Awakening before the work begins">🔮 Sealed prophecy</button><button class="nb" onclick="openSJ()" title="A written page for every item each smith forged, ready to print">📜 Smith's journals</button><button class="nb" onclick="openPBudget()" title="Each player's forged power against what the campaign stage expects">📏 Power budget</button><button class="nb" onclick="openHooks()" title="Adventure ideas suggested by each item">🪝 Story hooks</button><button class="nb" onclick="openSPlan()" title="Plan the materials and omen the forge offers next session">🗓 Forge plan</button><button class="nb" onclick="openFtech()" title="Banned methods: huge power, a permanent price for the smith (switched off until you turn them on)">⛧ Forbidden techniques</button><button class="nb" onclick="openFragMap()" title="Places where fragments of legendary techniques can be found">🗺 Fragment sites</button><button class="nb" onclick="openFame()" title="How famous each item is, and how NPCs react to it">📣 Item reputations</button><button class="nb" onclick="openHidden()" title="Secret powers of Legendary items, and when they unlock">🗝 Hidden powers</button><button class="nb" onclick="openSkins()" title="Change how the whole forge looks">🎨 Forge skins</button><button class="nb" onclick="openLookFx()" title="Turn the visual effects on or off">✨ Look and effects</button><button class="nb" onclick="openCombos()" title="Combos found so far">⚗ Material combos</button><button class="nb" onclick="openIBounty()" title="Post an item you want made">🎯 Item bounties</button><button class="nb" onclick="openIDuel()" title="Two items duel on the TV">⚔ Item duel</button><button class="nb" onclick="openForgeLv()" title="The forge grows with use">🏰 Forge level</button><button class="nb" onclick="openFcond()" title="A rule that changes each session">🌦 Forge conditions</button><button class="nb" onclick="openSigm()" title="Each player&#39;s once-per-forging move">🌟 Signature moves</button><button class="nb" onclick="openPChal()" title="Everyone forges against the clock">⏱ Party challenge</button><button class="nb" onclick="openCurCom()" title="A dark bargain">🕯 Cursed commission</button><button class="nb" onclick="openFSize()" title="Light, Standard or Deep">📏 Forge size</button><button class="nb" onclick="openPartBag()" title="Item parts players have collected">🎒 Item parts</button><button class="nb" onclick="openAlloyPick()" title="Mix a second material into this forging">⚗ Alloy</button><button class="nb" onclick="openWorld()" title="Town, travelling items, customers, choices, legacy vault">🌍 Living world</button><button class="nb" onclick="openFCamp()" title="A ready-made campaign about running a forge">📖 Forge campaign</button><button class="nb" onclick="openPlanes()" title="Forge on another plane">🌀 Planar forges</button><button class="nb" onclick="openMine()" title="A roguelike delve for materials, on the TV">⛏ Mine delve</button><button class="nb" onclick="openBooks()" title="Forging books and what each player has read">📚 Forging books</button><button class="nb" onclick="openTeam()" title="Everyone forges one item, each with a role">👥 Team forging</button><button class="nb" onclick="openPacks()" title="Share homebrew with another DM by code">📦 Share homebrew</button><button class="nb" onclick="openVoice()" title="Run the forge by voice (off until you switch it on)">🎙 Voice commands</button><button class="nb" onclick="openEndSess()" title="Wrap up the night: backup, recap, next session">🏁 End session</button><button class="nb" onclick="openSimple()" title="A gentle forge for new tables, in levels">🔰 Simple Mode</button><button class="nb" onclick="openRuleCards()" title="Short rule cards to show on the TV">🃏 Rule cards</button><button class="nb" onclick="openTidy()" title="Hide the menu buttons you never use">🧹 Tidy the menus</button><button class="nb" onclick="openStore()" title="How much browser storage the forge uses">💾 Storage</button><button class="nb" onclick="openSearchAll()" title="Search tools, materials, monsters, parts, books and rules">🔎 Search everything</button><button class="nb" onclick="openRealWx()" title="Let the real weather where you play affect the anvil">🌦 Real weather</button><button class="nb" onclick="u2TimerSet(!REN.u2timer);toast(REN.u2timer?'⏱ Step timer on: choose and roll within 30 s for +1':'⏱ Step timer off')" title="Optional: +1 when a step is rolled within 30 seconds">⏱ Step timer</button><button class="nb" onclick="openMuseum()" title="Every item the table has forged, with plaques; show it on the TV">🏛 Museum</button><button class="nb" onclick="openProfiles()" title="Each smith's items, natural 20s, title and favourite essence">🧑‍🏭 Smith profiles</button><button class="nb" onclick="openRepairs()" title="Repair requests from phones and worn items">🔨 Repairs</button><button class="nb" onclick="u4Intro()" title="Play the opening cinematic on the TV, with the players' names">🎬 TV intro</button><button class="nb" onclick="u4LooksSet(REN.u4looks===0)" title="Rain, snow, storms, fog and season looks over the TV forge">🌨 TV weather looks</button><button class="nb" onclick="openScript()" title="Decide the result of each step for a story moment; the dice still show">🎬 Scripted forging</button><button class="nb" onclick="u5NpcStart()" title="An NPC smith forges at the next anvil, live on the TV">🧔 NPC smith on TV</button><button class="nb" onclick="openFactions()" title="How factions feel about the party's items">🏛 Factions</button><button class="nb" onclick="openDemand()" title="World events that make some items wanted">📣 World events</button><button class="nb" onclick="openApStories()" title="Story beats with choices for apprentices">🎓 Apprentice stories</button><button class="nb" onclick="openTablet()" title="A large second-screen view for a tablet beside you">📱 DM tablet</button><button class="nb" onclick="openOaths()" title="Smiths swear vows for a bonus">🕯 Oaths</button><button class="nb" onclick="openSecrets()" title="Secrets learned by unmaking items">🔓 Learned secrets</button><button class="nb" onclick="u7UnkSet(!v1UnkOn())" title="Sometimes the material is unknown and must be identified">❓ Unknown materials</button><button class="nb" onclick="v3Wide()" title="On a phone, switch between the phone layout and the full desktop layout">📱 Phone / desktop layout</button><button class="nb" onclick="openBot()" title="Players ask the forge from your Discord server: /forge status, party, item, gazette, roll">🤖 Discord bot</button><button class="nb" onclick="openLink()" title="Link your forge with another DM's: show items, send items, talk">🔗 Linked tables</button><button class="nb" onclick="openLeague()" title="A monthly leaderboard of forges">🏆 Forge league</button><button class="nb" onclick="v5SugSet()" title="Turn the suggestions under each step on or off">💡 Suggestions on/off</button><button class="nb" onclick="v5Tour()" title="A short tour of what your edition has">🧭 Tour of my edition</button><button class="nb" onclick="gfLang()" data-notr title="English / Español">🌐 English / Español</button><button class="nb" onclick="openLtech()" title="The forge's deepest secrets: +3 at the Awakening, a higher rarity limit and a great power, for a price">✦ Legendary techniques</button><button class="nb" onclick="openFinish()" title="New items need game days before their powers wake">⏳ Finishing times</button><button class="nb" onclick="openBrewDM()" title="Brew potions, oils and arrows">🧪 Brew</button><button class="nb" onclick="openPractice()" title="Try every crafting minigame">◎ Practice Yard</button><button class="nb" onclick="openMtech()" title="Secret techniques found in the world, one per forging">📜 Master techniques</button><button class="nb" onclick="openBp()" title="Rare recipes that guarantee part of a forging">📐 Blueprints</button><button class="nb" onclick="openNv()" title="Players vote between three names for the finished item">🗳 Table names it</button><button class="nb" onclick="openSandbox()" title="Forge in secret; nothing is saved">🧪 Sandbox</button><button class="nb" onclick="openReforge()" title="Fold the pieces of a shattered item into this forging">💔 Reforge from pieces</button><button class="nb" onclick="openDuet()" title="Two players strike in turn on their phones for Forge Points">🔨 Hammer duet</button><button class="nb" onclick="openAncM()" title="Lost methods that surface by chance at a later step">⏳ Ancient methods</button><button class="nb" onclick="openRelics()" title="Rare tools that change one forge rule while equipped">🏺 Forge relics</button><button class="nb" onclick="openRecipes()" title="Lost recipes torn into five fragments">📜 Recipe hunts</button><button class="nb" onclick="openMega()" title="A party artifact forged over several sessions">🏛 The great work</button><button class="nb" onclick="openFacs()" title="Runecraft, Beastbound and Clockwork">⚒ Forge traditions</button><button class="nb" onclick="openSpirits()" title="Bargain with an essence spirit: +2 now, a favour owed">👁 Essence spirits</button><button class="nb" onclick="openPairs()" title="Forge the next item as the pair of an old one">🔗 Paired items</button></div><div class="mcol"><div class="mh6">Smiths</div><button class="nb" onclick="openFsk()" title="Each player's Forging skill, which grows with use; DCs rise by stage">⚒ Forging skill</button><button class="nb" onclick="openSmiths()" title="Every smith you know: personalities, gifts, friends and rivals">🧑‍🏭 Smith roster</button><button class="nb" onclick="openRivalSmiths()" title="Rival smiths: their record, grudge and work out in the world">⚒ Rival smiths</button><button class="nb" onclick="openAppr()" title="Each player's apprentice">🎓 Apprentices</button><button class="nb" onclick="openHire()" title="NPC smiths forge for the party while it adventures">🧑‍🏭 Hired smiths</button><button class="nb" onclick="openProfs()" title="Players level up as Weaponsmith, Fletcher, Armorer or Enchanter">⚒ Crafting professions</button><button class="nb" onclick="openSmithy()" title="Each player's own anvil, jig, table, bellows and tool rack">🏠 Personal smithies</button><button class="nb" onclick="openGenSmith()" title="A new NPC smith in one click: personality, prices and a secret">🧑‍🔧 Smith generator</button><button class="nb" onclick="openDuel()" title="Forge duels between players or against NPC smiths">⚔ Duel</button><button class="nb" onclick="openVillain()" title="An enemy smith who arms your villains">🜏 Villain forge</button><button class="nb" onclick="openSig()" title="Techniques players have made their own">✍ Signature techniques</button><button class="nb" onclick="openSpec()" title="Weaponwright, Runesmith, Alchemist-smith or Artificer">🎓 Specializations</button></div><div class="mcol"><div class="mh6">Forge rules</div><button class="nb" id="suBtn" onclick="openSetups()" title="Named setups: which materials and techniques this forge has">⚙ Setups</button><button class="nb" onclick="openHomebrew()" title="Add your own materials, techniques and supplies">✎ Homebrew</button><button class="nb" onclick="openRlock()" title="The rarest materials and gamble methods need city standing">🔒 Reputation locks</button><button class="nb" onclick="openBal()" title="Gear bonus cap and the highest tier per campaign stage">⚖ Balance</button><button class="nb" onclick="openDis()" title="Rare catastrophes the whole table must stop">🚨 Disasters</button><button class="nb" onclick="openGhost()" title="Ghosts of great smiths haunt the forges where they worked">👻 Ghost smiths</button><button class="nb" onclick="openAlloy()" title="Fuse two materials into a new alloy">⚗ Alloy lab</button><button class="nb" onclick="openBalReport()" title="Success rates, item tiers, power warnings, skills and difficulty">📊 Balance report</button><button class="nb" id="rawRarB" onclick="rawRarToggle()" title="Keep finished items within the 2024 DMG rarity guidance for the party level">📖 D&amp;D rarity limits</button></div></div></div><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🎒 Items ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">Finished items</div><button class="nb" onclick="openVault()" title="Trophies, expedition finds, harvested parts, mythic materials and gems">🏆 Vault <span id="vaultN" style="font-family:ui-monospace,monospace;color:#fde68a"></span></button><button class="nb" onclick="openStatsPage()" title="Materials, rarities, players' luck">📊 Stats</button><button class="nb" onclick="openBooklet()" title="Every item as a printable book or PDF">📖 Item booklet</button><button class="nb" onclick="openTale()" title="Each forging told as a short tale to read aloud">📜 Forging tale</button><button class="nb" onclick="openBalance()" title="Is one player's gear far ahead of the rest?">⚖ Gear balance</button><button class="nb" onclick="openHall()" title="Retired legendary items">🏛 Hall of Legends</button><button class="nb" onclick="openLegendQ()" title="Legends your players told about their items">📜 Legends</button><button class="nb" onclick="openMmom()" title="Items at their highest level change the world">🌟 Mythic moments</button></div><div class="mcol"><div class="mh6">Item life</div><button class="nb" onclick="openLq()" title="Three-step quests that wake an item's final form">🏆 Legendary quests</button><button class="nb" onclick="openWear()" title="Notches, repairs and downtime improvements">🔨 Wear and downtime</button><button class="nb" onclick="openRumors()" title="What the world says about famous items">🗣 Rumors</button><button class="nb" onclick="openThieves()" title="Thieves and collectors after famous items (DM only)">🦹 Thieves</button><button class="nb" onclick="openComp()" title="Build construct companions with their own stat blocks">⚙ Companions</button><button class="nb" onclick="openTrans()" title="Turn one essence on a finished item into another">⚗ Transmutation</button><button class="nb" onclick="openRunes()" title="Inscribe three runes on an item">ᚱ Runes</button><button class="nb" onclick="openAsc()" title="Three trials that lift an item past its highest level">🌠 Ascension trials</button><button class="nb" onclick="openCleanse()" title="The whole table rolls to lift a curse">✨ Cleansing ritual</button><button class="nb" onclick="openScrap()" title="Melt three items into one strange new one">🗑 The scrap pile</button><button class="nb" onclick="openCipher()" title="Learn the old runes to wake hidden powers">🔣 Rune cipher</button><button class="nb" onclick="openFamily()" title="Where an item came from and what came from it">🌳 Family tree</button><div class="mh6">Between items</div><button class="nb" onclick="openRivals()" title="Items of opposed essences across the party">⚔ Item rivalries</button><button class="nb" onclick="openCollection()" title="Every special material ever found, set by set (with set rewards)">📚 Discovery book</button><button class="nb" onclick="openSynergy()" title="Fusions and circles between different players' items">🔗 Party synergies</button><button class="nb" onclick="openAttune()" title="Who is attuned to what">💍 Attunement</button></div><div class="mcol"><div class="mh6">Give and trade</div><button class="nb" onclick="openHandout()" title="Hand out any special material: legendary trophies, expedition and mythic finds, monster parts, patron tokens">🎁 Hand out</button><button class="nb" onclick="openWishes()" title="Items your players asked for">📝 Requests <span id="wishN" style="color:#fde68a;font-family:ui-monospace,monospace"></span></button><button class="nb" onclick="openLoot()" title="Roll treasure built from forge materials">🎲 Loot</button><button class="nb" onclick="openVillains()" title="Forge strong items for your villains">😈 Villains</button><button class="nb" onclick="openPlayerAuc()" title="Auctions between players, for forge coin">🏛 Player auctions</button><button class="nb" onclick="openAuction()" title="Sell unwanted items to NPC buyers">🏛 Auction</button><button class="nb" onclick="openCms()" title="Requests from people of the world">📜 Commissions</button><button class="nb" onclick="openMonMkt()" title="Sell monster parts; daily gathering">🦴 Monster parts</button><button class="nb" onclick="openVcom()" title="A villain secretly orders an item">🕵 Secret commission</button></div></div></div><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🎲 Table ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">Before the night</div><button class="nb" onclick="openTonight()" title="Everything that needs your attention tonight (Alt+T)">🌙 Tonight</button><button class="nb" onclick="openQStart()" title="Set up the whole night in one go (Alt+Q)">🎬 Quick start</button><button class="nb" onclick="openPrep()" title="Everything to check before game night">📋 Session prep</button><button class="nb" onclick="openAutoPrep()" title="Prepare market, bounties, treasure and events in one go">🗒 Auto-prep</button><button class="nb" onclick="openSessionW()" title="Start or end a game night">🎬 Session</button><button class="nb" onclick="openDmScreen()" title="Every player's items at a glance">🖥 DM screen</button><button class="nb" onclick="openNxs()" title="Countdown to the next session on the TV and phones">⏳ Next session</button><button class="nb" onclick="openDreams()" title="Prophetic dreams on phones at the start of each session">🌙 Dream visions</button><button class="nb" onclick="openDirector()" title="Line up moments and fire them with one tap">🎬 Director mode</button><button class="nb" onclick="openForecast()" title="Next session&#39;s forge conditions, known in advance">🔭 Forge forecast</button><button class="nb" onclick="openSpot()" title="One item each session gets a reason to matter">🔦 Item spotlight</button><button class="nb" onclick="openTune()" title="Adjust encounters to the party&#39;s gear">⚔ Encounter tuner</button><button class="nb" onclick="openArc()" title="Plan the campaign in acts">🗺 Campaign arc planner</button><button class="nb" onclick="openSessionZero()" title="Questions, lines and veils before the first forging">🧭 Session zero</button><button class="nb" onclick="openImport()" title="Paste a D&amp;D Beyond magic item into the Armory">📥 Import a D&amp;D Beyond item</button></div><div class="mcol"><div class="mh6">During play</div><button class="nb" onclick="openQuick()" title="Call any check from any player">🎲 Quick roll</button><button class="nb" onclick="document.getElementById('restO').classList.add('vi')" title="Refresh item charges on players' pages">🌙 Rest</button><button class="nb" onclick="openTmr()" title="Count down roll calls on the TV and nudge the player">⏱ Turn timer</button><button class="nb" onclick="openChg()" title="Charges each player has left">🔋 Charges</button><button class="nb" onclick="openApprovals()" title="Every player request in one list">✅ Approvals</button><button class="nb" onclick="openLvote()" title="Players vote who gets each unclaimed item">🗳 Loot vote</button><button class="nb" onclick="openDraft()" title="Players take turns picking materials from a shared pool">📜 Material draft</button><button class="nb" onclick="cmDaily()" title="Post a random contract to every phone">📜 Contract of the day</button><button class="nb" onclick="openRivl()" title="Two players compete through the session">⚔ Friendly rivalry</button><button class="nb" onclick="openPace()" title="Warns when a forging runs long">⏱ Pacing</button><button class="nb" onclick="openTown()" title="Townsfolk react to the party&#39;s newest items">🗣 Town reactions</button><button class="nb" onclick="openPBounties()" title="Jobs players post for each other">📌 Player bounties</button><button class="nb" onclick="openSpectate()" title="A watch-only link for friends away from the table">👀 Spectator link</button></div><div class="mcol"><div class="mh6">Encounters</div><button class="nb" onclick="openEncB()" title="Monsters that counter the party's gear">⚔ Encounter builder</button><button class="nb" onclick="openHoard()" title="Gold, materials, trophies and forged items for a challenge rating">💰 Hoard</button><button class="nb" onclick="openEncLoot()" title="Pick a beaten monster, roll all its loot in one tap">💰 Encounter loot</button><button class="nb" onclick="openCityEv()" title="This city's d20 table of forge events">🏙 City events</button><button class="nb" onclick="openPrices()" title="Printable price list for the DM screen">🧾 Price list</button><button class="nb" onclick="openSurge()" title="A player item wakes in the fight">⚡ Items wake in combat</button><div class="mh6">Sharing</div><button class="nb" onclick="openParties()" title="Run several groups from one forge, each with its own players, items, table code and Discord">👥 Parties</button><button class="nb" onclick="openCodm()" title="Let a second DM follow and help from their own device">👥 Co-DM</button><button class="nb" onclick="openDiscord()" title="Post items and session logs to a Discord channel">📣 Discord</button><button class="nb" onclick="openGazette()" title="A weekly newspaper for phones and the TV">📰 Anvil Gazette</button><button class="nb" onclick="openTvwx()" title="Weather and time of day on the TV">🌦 TV weather</button><button class="nb" onclick="openTcards()" title="Material and technique cards to print">🖨 Printable forge cards</button><button class="nb" onclick="openWiki()" title="One page with all your forge history">📚 Campaign wiki</button><button class="nb" onclick="openTicker()" title="A scrolling news banner on the TV">📜 Live ticker</button><button class="nb" onclick="openExport(null)" title="Every item, for D&amp;D Beyond, Foundry VTT or Roll20">📤 Export all items</button></div><div class="mcol"><div class="mh6">After the night</div><button class="nb" onclick="openRecap()" title="What happened this session">Recap</button><button class="nb" onclick="openRcpShow()" title="A slideshow of tonight for the TV or Discord">📽 Session recap</button><button class="nb" onclick="openHl()" title="Each player's best moment tonight, on the TV and phones">📽 Highlights</button><button class="nb" onclick="openAwards()" title="End-of-session awards voted on phones">🏅 Awards</button><button class="nb" onclick="openHof()" title="The ten greatest items, as a wall on the TV">🏆 Hall of Fame</button><button class="nb" onclick="openMp()" title="A judged contest, once a season">🏆 Masterpiece contest</button><button class="nb" onclick="openTimeline()" title="Every session as a strip of events">🗓 Timeline</button><button class="nb" onclick="openCampTl()" title="Everything that happened, in order: items, deeds, retirements">⏳ Campaign timeline</button><button class="nb" onclick="openSPass()" title="A 3-month forging season with levels and rewards">🎟 Season pass</button><button class="nb" onclick="openFinale()" title="A TV awards ceremony with phone votes">🎬 Season finale</button></div><div class="mcol"><div class="mh6">The party</div><button class="nb" onclick="openPTitles()" title="Titles the whole party earns">🏅 Party titles</button><button class="nb" onclick="openJournals()" title="Each player's forging biography">📔 Journals</button><button class="nb" onclick="openSTree()" title="Players spend skill points on three branches">🌳 Skill tree</button><button class="nb" onclick="openChal()" title="This week's patron challenges">🗓 Patron challenges</button><button class="nb" onclick="openGoals()" title="Players' dream items and their progress">🌠 Dream items</button><button class="nb" onclick="openHold()" title="The party base: rooms, workers, upkeep">🏰 Stronghold</button><button class="nb" onclick="openInsure()" title="Keep items safe from thieves, or insure them">🔐 Vault and insurance</button><button class="nb" onclick="openDtr()" title="A patron demands an item within 3 sessions">⚡ Divine trials</button><button class="nb" onclick="openStories()" title="A three-chapter story for each player">📖 Personal stories</button><button class="nb" onclick="openCards()" title="Collect every item as a card">🃏 Item cards</button><button class="nb" onclick="openForget()" title="Remove everything this forge keeps about one player">🗑 Forget a player</button></div></div></div><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🌍 World ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">Where you are</div><button class="nb" id="cityBtn" onclick="openCity()" title="Where the forge works, and its reputation there">🏙 City</button><button class="nb" onclick="openPlanner()" title="Plan a route between two towns">🧭 Route planner</button><button class="nb" id="calBtn" onclick="openCal()" title="Calendar, moons and planes">📅 Calendar</button><button class="nb" id="seaBtn" onclick="openSeason()" title="Season and weather">🌱🌤</button><button class="nb" onclick="openForgedMap()" title="Where each item was forged">🗺 Where forged</button><div class="mh6">Markets</div><button class="nb" onclick="openMM()" title="Buy and sell expedition materials">⚖ Market</button><button class="nb" onclick="openRivalShops()" title="Rival smiths sell materials where they are">🏪 Rival shops</button><button class="nb" onclick="openTrends()" title="Prices follow what everyone buys and sells">📈 Market trends</button><button class="nb" onclick="openNight()" title="Dark bargains with a price">🌑 Night market</button><button class="nb" onclick="openShopGen()" title="A smith shop for this city, in one click">🏪 Smith shop</button><button class="nb" onclick="openCaravan()" title="Players fund caravans that return with goods, or get raided">🐪 Trade caravans</button></div><div class="mcol"><div class="mh6">Adventure</div><button class="nb" onclick="openLandmarks()" title="Places printed on the map, to explore">⛰ Landmarks</button><button class="nb" onclick="openBounties()" title="Post bounties at landmarks">🎯 Bounties</button><button class="nb" onclick="openBty()" title="NPCs post bounties for monster parts">📜 Bounty board</button><button class="nb" onclick="openExpeditions()" title="Send the party after rare materials">🧭 Expeditions</button><button class="nb" onclick="openHarvest()" title="Harvest parts from defeated monsters">🦴 Harvest</button><button class="nb" onclick="openGuild()" title="Smithing guilds with ranks, dues and news">🏛 Guilds</button><button class="nb" onclick="openGWar()" title="Guilds race each month for the city's favor">🏴 Guild wars</button><button class="nb" onclick="openRival()" title="A rival adventuring party competing for materials and bounties">⚔ Rival party</button><button class="nb" onclick="openFest()" title="A city festival with stalls, a guest smith and a contest">🎪 Forge festival</button><button class="nb" onclick="openHeist()" title="A three-stage heist on a dragon hoard">🐉 Dragon heist</button><button class="nb" onclick="openLost()" title="Ancient forges that teach unique techniques">🏛 Lost forges</button></div></div></div><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🐉 Eberron ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">Khorvaire</div><button class="nb" onclick="openMarks()" title="Dragonmark techniques">🐉 Dragonmarks</button><button class="nb" onclick="openHouses()" title="The thirteen dragonmarked houses">🏛 Houses</button><button class="nb" onclick="openShards()" title="Eberron, Khyber and Siberys dragonshards">💠 Dragonshards</button><button class="nb" onclick="openZones()" title="Manifest zones">🌀 Manifest zones</button><button class="nb" onclick="openSymb()" title="Living Daelkyr grafts that bond to items">🦠 Symbionts</button><button class="nb" onclick="openProph()" title="Lines of the Draconic Prophecy revealed by legendary items">🐲 Prophecy</button><button class="nb" onclick="openMoons()" title="Full moons strengthen their essences">🌕 The twelve moons</button><button class="nb" onclick="openDShards()" title="Grade a dragonshard before it goes in">💎 Grade a dragonshard</button></div><div class="mcol"><div class="mh6">History</div><button class="nb" onclick="openAncient()" title="Ancient techniques and materials">🏺 Ancient</button><button class="nb" onclick="openArchive()" title="Famous broken weapons of the Last War">⚔ Last War archive</button><button class="nb" onclick="openWfSheets()" title="Warforged components by bearer">⚙ Warforged sheets</button></div></div></div><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">⚙ Settings ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">This table</div><button class="nb" onclick="openSettings()" title="Every on/off switch in one place">⚙ All settings</button><div class="mset"><label title="Momentum: a success streak gives +1 to checks at 2 and raises the next success a tier at 3. Off: every roll stands alone. Saved per party.">Momentum <input type="checkbox" id="momChk" onchange="momSet(this.checked)" checked></label><label style="font-size:.72rem;color:var(--muted)">Campaign
+      <select id="tierSel" onchange="setTier(this.value)"></select>
+    </label><label style="font-size:.72rem;color:var(--muted)" title="Make every check easier or harder for your table">Checks
+      <select id="chkSel" onchange="setChecks(this.value)"><option value="gentle">Gentle (−2)</option><option value="standard">Standard</option><option value="tough">Tough (+2)</option></select>
+    </label></div><button class="nb" id="modeBtn" onclick="toggleMode()" title="Simple mode hides the advanced systems">◑ Full</button><button class="nb" onclick="openSetup()" title="Campaign stage, checks, cap and players in one go">🧭 First-time setup</button><button class="nb" onclick="openDmTools()" title="Edit renown, coin and purses (needs your DM code)">⚿ DM tools</button></div><div class="mcol"><div class="mh6">Saving</div><button class="nb" onclick="openCloud()" title="Save your forge to the cloud">☁ Cloud save</button><button class="nb" onclick="openUndoDm()" title="Go back to before any of the last 15 changes">↶ Undo DM actions</button><button class="nb" onclick="saveCheckRun(1);openHealth()" title="Look for damaged parts of the save and repair them">🩺 Check the save</button><div class="mh6">Tools</div><button class="nb" onclick="dmpcToggle()" title="Open a stand-in test player beside the forge, so you can try the player side on this screen">🧪 DM PC</button><button class="nb" onclick="openFind()" title="Search every tool (Ctrl+K)">🔎 Find a tool</button><button class="nb" onclick="openHide()" title="Hide the tools you never use">👁 Show or hide tools</button><button class="nb" onclick="openHealth()" title="Connection, saves, Discord, storage and problems (Alt+H)">🩺 Health check</button><button class="nb" onclick="openKeys()" title="Keyboard shortcuts (?)">⌨ Shortcuts</button><button class="nb" onclick="openReportDm()" title="Send a problem report to whoever runs the forge">🐞 Report a problem</button></div><div class="mcol"><div class="mh6">Comfort</div><button class="nb" id="dispBtn" onclick="openDisplay()" title="Text size, color-blind mode, guided tour">Aa Display</button><button class="nb" onclick="openSound()" title="Volume, ambience and the Awakening fanfare">🔊 Sound</button><button class="nb" onclick="openFavs()" title="Pin buttons to the top bar">⭐ Favorites</button><button class="nb" onclick="REN.spk=REN.spk===0?1:0;saveRen();netPush(true);toast(REN.spk===0?\x27The TV will not read reveals aloud\x27:\x27The TV reads each new item aloud\x27)" title="Turn the TV reading new items aloud on or off">🔊 TV reads reveals</button><button class="nb" onclick="REN.mood=moodOn()?0:1;saveRen();moodApply();netPush(true);toast(moodOn()?\x27Mood lighting on\x27:\x27Mood lighting off\x27)" title="The screens glow with the main essence of the item being forged">🌈 Mood lighting</button><button class="nb" onclick="openAmb()" title="Live forge sounds and an animated anvil on the TV">🎵 Soundscape and forge cam</button></div></div></div><div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">📖 Help ▾</button><div class="mdrop mm"><div class="mcol"><div class="mh6">Learn</div><button class="nb" onclick="openGuide()" title="How everything works">❓ Guide</button><button class="nb" onclick="openTut()" title="A short tutorial campaign for a new DM">📘 Learn the forge</button><button class="nb" onclick="openCodex()">Codex</button><button class="nb" onclick="openSetupWiz(0)" title="Name your table, pick the campaign stage and difficulty, set up menus and invite players">🧭 Setup wizard</button><button class="nb" onclick="openDemo()" title="Try a campaign already in progress, safely inside the sandbox">🧪 Demo campaign</button><button class="nb" onclick="openWhatsNew()" title="What changed in the latest versions">✨ What's new</button><button class="nb" onclick="openGuideSheet()" title="A printable guide that explains the forge to your players">📄 Player handout</button></div></div></div></div>
+    <button class="nb" id="findBtn" onclick="openFind()" title="Find a tool: search every tool by name (Ctrl+K)" aria-label="Find a tool">🔎</button>
+  </div>
+</nav>
+<button id="lpJump" onclick="lpJump()" title="Jump between the table and the forge panel">⇅ Panel</button>
+<main id="main"><h1 class="sr-only">Grand Forge: DM page</h1>
+  <div class="lp">
+    <div id="bkN" style="display:none;padding:10px 12px 0"></div>
+    <div id="benchB"></div>
+    <div class="track" id="track"></div>
+    <div class="lps">
+      <div class="cd">
+        <div class="meters">
+          <div class="mt"><div class="l" id="fpL">Forge Points</div><div class="v" id="fpV">0</div><div class="s" id="fpS"></div></div>
+          <div class="mt"><div class="l">Instability</div><div class="v" id="inV">0</div><div class="s" id="inS">Serene</div><div class="bar"><i id="inB"></i></div><div id="scarS"></div></div>
+        </div>
+        <div class="mrow" id="heatRow"></div>
+        <div class="mrow">
+          <div class="mt"><div><div class="l">Reagents</div><div class="s">+1 each if unspent</div></div><div class="pips" id="pips"></div></div>
+          <div class="mt" title="Consecutive successes. 2: +1 to checks. 3: next success climbs a tier."><div><div class="l">Momentum</div><div class="s" id="momS">Cold</div></div><div class="mom" id="mom"></div></div>
+        </div>
+        <div class="sky" id="sky"></div>
+      </div>
+      <div class="cd solo" id="soloC" style="display:none"></div>
+      <div class="cd" id="starC" style="display:none;border-color:rgba(167,139,250,.45)"></div>
+      <div class="cd rv" id="rivC" style="display:none"></div>
+      <div class="cd net" id="netC"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
+      <div class="cd" id="essC"><div class="ch">Essence Resonance <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">I / II / III at 3 / 5 / 7</span></div><div id="essP"></div></div>
+      <div class="cd" id="act"></div>
+      <div class="cd" id="bondC"><div class="ch">Bonds <span id="bondN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="bondP"></div></div>
+      <div class="cd" id="logC"><div class="ch">Forge Log</div><div class="lc" id="log"></div></div>
+    </div>
+  </div>
+  <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div><div id="dmArt" class="dmart"></div></div>
+</main>
+
+<div class="ov" id="xrO"><div class="xr" id="xrB"></div></div>
+<div class="ov" id="lgdO"><div class="mo" style="max-width:900px"><div class="mh"><h3>🌘 Legendary forge events</h3><button class="mx" onclick="closeO('lgdO')">Close</button></div><div class="mb" id="lgdB"></div></div></div>
+<div class="ov" id="suO"><div class="mo" style="max-width:980px"><div class="mh"><h3>⚙ Forge setups</h3><button class="mx" onclick="closeO('suO')">Close</button></div><div class="mb" id="suB"></div></div></div>
+<div class="ov" id="aucO"><div class="mo" style="max-width:860px"><div class="mh"><h3>🏛 The auction house</h3><button class="mx" onclick="closeO('aucO')">Close</button></div><div class="mb" id="aucB"></div></div></div>
+<div class="ov" id="expO"><div class="mo" style="max-width:900px"><div class="mh"><h3>🧭 Material expeditions</h3><button class="mx" onclick="closeO('expO')">Close</button></div><div class="mb" id="expB"></div></div></div>
+<div class="ov" id="hbO"><div class="mo" style="max-width:900px"><div class="mh"><h3>✎ Homebrew</h3><button class="mx" onclick="closeO('hbO')">Close</button></div><div class="mb" id="hbB"></div></div></div>
+<div class="ov" id="dispO"><div class="mo" style="max-width:520px"><div class="mh"><h3>Aa Display</h3><button class="mx" onclick="closeO('dispO')">Close</button></div><div class="mb" id="dispB"></div></div></div>
+<div class="ov" id="gemO"><div class="mo" style="max-width:720px"><div class="mh"><h3>💎 Gem sockets</h3><button class="mx" onclick="closeO('gemO')">Close</button></div><div class="mb" id="gemB"></div></div></div>
+<div class="ov" id="hvO"><div class="mo" style="max-width:760px"><div class="mh"><h3>🦴 Monster harvest</h3><button class="mx" onclick="closeO('hvO')">Close</button></div><div class="mb" id="hvB"></div></div></div>
+<div class="ov" id="seaO"><div class="mo" style="max-width:760px"><div class="mh"><h3>🌦 Season and weather</h3><button class="mx" onclick="closeO('seaO')">Close</button></div><div class="mb" id="seaB"></div></div></div>
+<div class="ov" id="gdO"><div class="mo" style="max-width:760px"><div class="mh"><h3>❓ Guide</h3><button class="mx" onclick="closeO('gdO')">Close</button></div><div class="mb" id="gdB"></div></div></div>
+<div class="ov" id="sesO"><div class="mo" style="max-width:640px"><div class="mh"><h3>🎬 Session</h3><button class="mx" onclick="closeO('sesO')">Close</button></div><div class="mb" id="sesB"></div></div></div>
+<div class="ov" id="stoO"><div class="mo" style="max-width:680px"><div class="mh"><h3>📜 Item story</h3><button class="mx" onclick="closeO('stoO')">Close</button></div><div class="mb" id="stoB"></div></div></div>
+<div class="ov" id="cloudO"><div class="mo" style="max-width:620px"><div class="mh"><h3>☁ Cloud save</h3><button class="mx" onclick="closeO('cloudO')">Close</button></div><div class="mb" id="cloudB"></div></div></div>
+<div class="ov" id="wishO"><div class="mo" style="max-width:900px"><div class="mh"><h3>📝 Item requests</h3><button class="mx" onclick="closeO('wishO')">Close</button></div><div class="mb" id="wishB"></div></div></div>
+<div class="ov" id="feedO"><div class="mo" style="max-width:900px"><div class="mh"><h3>⬆ Feed an item</h3><button class="mx" onclick="closeO('feedO')">Close</button></div><div class="mb" id="feedB"></div></div></div>
+<div class="ov" id="chalO"><div class="mo" style="max-width:980px"><div class="mh"><h3>🗓 Patron challenges</h3><button class="mx" onclick="closeO('chalO')">Close</button></div><div class="mb" id="chalB"></div></div></div>
+<div class="ov" id="rplO"><div class="mo" style="max-width:720px"><div class="mh"><h3>▶ Forging replay</h3><button class="mx" onclick="closeO('rplO')">Close</button></div><div class="mb" id="rplB"></div></div></div>
+<div class="ov" id="cmpO"><div class="mo" style="max-width:980px"><div class="mh"><h3>⚖ Compare items</h3><button class="mx" onclick="closeO('cmpO')">Close</button></div><div class="mb" id="cmpB"></div></div></div>
+<div class="ov" id="wizO"><div class="mo" style="max-width:560px"><div class="mh"><h3>🧭 Set up your forge</h3><button class="mx" onclick="closeO('wizO')">Close</button></div><div class="mb" id="wizB"></div></div></div>
+<div class="ov" id="sndxO"><div class="mo" style="max-width:560px"><div class="mh"><h3>🔊 Sound</h3><button class="mx" onclick="closeO('sndxO')">Close</button></div><div class="mb" id="sndxB"></div></div></div>
+<div class="ov" id="spO"><div class="mo" style="max-width:560px"><div class="mh"><h3>🔥 The Forge Spirit</h3><button class="mx" onclick="closeO('spO')">Close</button></div><div class="mb" id="spB"></div></div></div>
+<div id="dmpcP"><div class="ph"><b>🧪 DM PC · test player</b><button class="b sm" onclick="document.body.classList.toggle('dmpcW')" title="Make the panel wider or narrower">↔</button><button class="b sm" onclick="dmpcReset()" title="Clear the test player's items, finds and purse">⟲ Reset</button><button class="b sm" onclick="dmpcToggle(false)">✕ Close</button></div><div class="hint" style="padding:4px 10px;font-size:.75rem;color:#94a3b8">A stand-in player on this screen. Call rolls to it, give it finds, let it choose materials. Its things are kept apart from real players'.</div><iframe id="dmpcF" title="DM PC"></iframe></div>
+<div class="ov" id="stormO"><div class="mo" style="max-width:520px"><div class="mh"><h3>⛈ Essence storm</h3></div><div class="mb" id="stormB"></div></div></div>
+<div class="ov" id="linO"><div class="mo" style="max-width:820px"><div class="mh"><h3>🌳 Item lineage</h3><button class="mx" onclick="closeO('linO')">Close</button></div><div class="mb" id="linB"></div></div></div>
+<div class="ov" id="brdO"><div class="mo" style="max-width:980px"><div class="mh"><h3>🧪 Brew and fletch</h3><button class="mx" onclick="closeO('brdO')">Close</button></div><div class="mb" id="brdB"></div></div></div>
+<div class="ov" id="cityO"><div class="mo" style="max-width:980px"><div class="mh"><h3>🏙 Cities and reputation</h3><button class="mx" onclick="closeO('cityO')">Close</button></div><div class="mb" id="cityB"></div></div></div>
+<div class="ov" id="mmO"><div class="mo" style="max-width:1050px"><div class="mh"><h3>⚖ Material market</h3><button class="mx" onclick="closeO('mmO')">Close</button></div><div class="mb" id="mmB"></div></div></div>
+<div class="ov" id="restO"><div class="mo" style="max-width:460px"><div class="mh"><h3>🌙 Rest</h3><button class="mx" onclick="closeO('restO')">Close</button></div><div class="mb"><p class="hint" style="margin-top:0">Refresh the charges on every player's items.</p><div class="row" style="gap:8px"><button class="b" onclick="doRest('short')">☕ Short rest</button><button class="b pr" onclick="doRest('long')">🌙 Long rest</button></div></div></div></div>
+<div class="ov" id="hoO"><div class="mo" style="max-width:1100px"><div class="mh"><h3>🎁 Hand out a material</h3><button class="mx" onclick="closeO('hoO')">Close</button></div><div class="mb" id="hoB"></div></div></div>
+<div class="ov" id="vaultO"><div class="mo" style="max-width:960px"><div class="mh"><h3>🏆 The Trophy Vault</h3><button class="mx" onclick="closeO('vaultO')">Close</button></div><div class="mb" id="vaultB"></div></div></div>
+<div class="ov" id="duO"><div class="mo" style="max-width:900px"><div class="mh"><h3>⚔ Forge duels</h3><button class="mx" onclick="closeO('duO')">Close</button></div><div class="mb" id="duB"></div></div></div>
+<div class="ov" id="cmO"><div class="mo" style="max-width:860px"><div class="mh"><h3>📜 Commission board</h3><button class="mx" onclick="closeO('cmO')">Close</button></div><div class="mb" id="cmB"></div></div></div>
+<div class="ov" id="pyO"><div class="mo" style="max-width:860px"><div class="mh"><h3>◎ The Practice Yard</h3><button class="mx" onclick="closeO('pyO')">Close</button></div><div class="mb" id="pyB"></div></div></div>
+<div class="ov" id="altO"><div class="mo" style="max-width:820px"><div class="mh"><h3>✧ The Star Altar</h3><button class="mx" onclick="closeO('altO')">Close</button></div><div class="mb" id="altB"></div></div></div>
+<div class="ov" id="dmtO"><div class="mo" style="max-width:720px"><div class="mh"><h3>DM tools</h3><button class="mx" onclick="closeO('dmtO')">Close</button></div><div class="mb" id="dmtB"></div></div></div>
+<div class="ov" id="wsO"><div class="mo" style="max-width:900px"><div class="mh"><h3>The Workshop</h3><button class="mx" onclick="closeO('wsO')">Close</button></div><div class="mb" id="wsB"></div></div></div>
+<div class="ov" id="rcO"><div class="mo" style="max-width:760px"><div class="mh"><h3>Session recap</h3><button class="mx" onclick="closeO('rcO')">Close</button></div><div class="mb" id="rcB"></div></div></div>
+<div class="ov" id="cardO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Item card</h3><button class="mx" onclick="closeO('cardO')">Close</button></div><div class="mb" id="cardB" style="text-align:center"></div></div></div>
+<div class="ov" id="renO"><div class="mo" style="max-width:860px"><div class="mh"><h3>Smith Renown</h3><button class="mx" onclick="closeO('renO')">Close</button></div><div class="mb" id="renBody"></div></div></div>
+<div class="ov" id="invO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Link your players</h3><button class="mx" onclick="closeO('invO')">Close</button></div><div class="mb" id="invB"></div></div></div>
+<div class="ov" id="askO"><div class="mo" style="max-width:440px"><div class="mb"><p id="askT" style="margin:0 0 14px;line-height:1.5"></p><div class="row"><button class="b" onclick="closeO('askO')">Cancel</button><button class="b pr" id="askY">Confirm</button></div></div></div></div>
+<div class="ov" id="cpO"><div class="mo" style="max-width:640px"><div class="mh"><h3 id="cpH">Copy</h3><button class="mx" onclick="closeO('cpO')">Close</button></div><div class="mb"><textarea id="cpT" style="width:100%;height:300px;background:#000;color:#e4e4e7;border:1px solid #33333a;border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px"></textarea><p class="hint">Select all and copy.</p></div></div></div>
+<div class="ov" id="resO"><div class="mo" id="resM" style="max-width:1060px"></div></div>
+<div class="ov" id="cdxO"><div class="mo" style="max-width:1100px"><div class="mh"><h3>The Forgemaster's Codex</h3><button class="mx" onclick="closeO('cdxO')">Close</button></div><div class="mb cx" id="cdxB"></div></div></div>
+<div class="ov" id="armO"><div class="mo" style="max-width:820px"><div class="mh"><h3>The Armory</h3><button class="nb" onclick="openLineage()">🌳 Lineage</button><button class="nb" onclick="exportArmory()">Copy JSON</button><button class="mx" onclick="closeO('armO')">Close</button></div><div class="mb" id="armB"></div></div></div>
+<div id="dice"><div class="dd"><svg viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#1c0a10" stroke="#f43f5e" stroke-width="3"/><polygon points="50,18 79,66 21,66" fill="none" stroke="#f43f5e" stroke-opacity=".5" stroke-width="2"/><path d="M50 3 L50 18 M93 27 L79 66 M7 27 L21 66 M50 97 L79 66 M50 97 L21 66 M93 73 L79 66 M7 73 L21 66 M7 27 L50 18 L93 27" stroke="#f43f5e" stroke-opacity=".35" stroke-width="1.5" fill="none"/></svg><div class="dn" id="diceN">20</div></div></div>
+<div class="ov" id="mgO"><div class="rhy mg"><div class="rt" id="mgT"></div><div class="rs" id="mgS"></div><div class="mga" id="mgA"></div><div class="rres" id="mgR"></div><button class="b gh" onclick="mgStop()">Skip this minigame</button></div></div>
+<div id="splash"><div class="sp" id="spT"></div><div class="ss" id="spS"></div></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+// Emergency reset: open the page with ?reset to clear only the forging in progress (Armory, renown, purses and finds stay).
+(function(){try{var q=location.search+location.hash;if(!/[?&#]reset\b/.test(q))return;
+  if(confirm('Reset the forging in progress?\n\nThis clears only the item being forged right now (and any extra benches). Your Armory, renown, purses, finds and settings stay.')){localStorage.removeItem('grandforge.forging');localStorage.removeItem('grandforge.forging.v1');}
+  history.replaceState(null,'',location.pathname)}catch(e){}})();
+// If the forge has not drawn after a few seconds, offer the reset.
+window.addEventListener('load',function(){setTimeout(function(){try{var A=document.getElementById('act');if(A&&A.innerHTML.trim().length>40)return;var d=document.getElementById('rescue');if(d)d.style.display='block'}catch(e){}},4000)});
+</script>
+<script src="dm/9df899700cfe0e9e.js"></script>
+<script src="dm/18ae399f81182bc9.js"></script>
+<script>
+// If anything on this page crashes, say so on screen instead of leaving it blank or frozen.
+(function(){var shown=0;function show(m){if(shown++>2)return;try{var d=document.getElementById('gfErr');if(!d){d=document.createElement('div');d.id='gfErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#7f1d1d;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:8px;box-shadow:0 4px 20px #000a';(document.body||document.documentElement).appendChild(d)}d.innerHTML='<b>Something went wrong on this page.</b> Press Ctrl+F5 to reload. If it keeps happening, send this to whoever runs the forge: <code style="user-select:all;background:#0005;padding:1px 4px;border-radius:4px">'+String(m).replace(/[<&]/g,'')+'</code> <button onclick="this.parentNode.remove()" style="float:right;background:#fff2;color:#fff;border:0;border-radius:4px;padding:2px 8px;cursor:pointer">Close</button>'+(window.SITE&&SITE.api&&SITE.api.report?' <button id="gfRep" style="float:right;margin-right:6px;background:#fbbf24;color:#000;border:0;border-radius:4px;padding:2px 8px;cursor:pointer">Send report</button>':'');var rb=document.getElementById('gfRep');if(rb)rb.onclick=function(){rb.disabled=true;rb.textContent='Sending…';SITE.report(m,'').then(function(r){rb.textContent=r&&r.ok?'Sent, thank you':'Could not send'})};window.__gfLastErr=String(m)}catch(e){}}
+window.addEventListener('error',function(e){if(!e||e.target&&e.target!==window)return;show((e.message||'Error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'))});
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&/peer|network|fetch|Failed to fetch|Lost connection/i.test(String(r.message||r)))return;})})();
+</script>
+<script>/* Grand Forge: things that need the forge's own website (the Cloudflare Worker).
+ * Shared by the DM page and the player page (inlined by tools/build.js).
+ * Everything here switches itself off on other hosts (the Claude page, a file,
+ * a plain web server), so the pages work everywhere exactly as before.
+ *
+ *   SITE.ready      promise: the server's /api/health answer, or null
+ *   SITE.relayUrl   the table's own encrypted relay (MQTT over WebSocket)
+ *   SITE.cloudDb    encrypted cloud storage for a cloud code
+ *   update banner   "A new version of the forge is ready" (version.json)
+ *   app install     web app manifest + offline service worker
+ */
+var SITE = (function () {
+  var S = { build: "fc0d6859cc1c", api: null };
+  var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
+  var base = location.pathname.replace(/[^\/]*$/, '');
+  S.web = web;
+  S.ready = !web ? Promise.resolve(null) : fetch(base + 'api/health', { cache: 'no-store', credentials: 'omit' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { S.api = j && j.forge ? j : null; return S.api; })
+    .catch(function () { return null; });
+
+  /* ---- Error reports (filed privately by the site; off unless set up) ---- */
+  S.report = function (msg, note) {
+    if (!S.api || !S.api.report) return Promise.resolve({ ok: false, off: true });
+    var page = /Player/i.test(location.pathname) ? (/[?&]tv\b/.test(location.search) ? 'TV' : 'Player') : 'DM';
+    return fetch(base + 'api/report', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ m: String(msg).slice(0, 600), note: String(note || '').slice(0, 400), page: page, v: S.build, ed: window.EDITION || '', ua: navigator.userAgent.slice(0, 160) }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).catch(function () { return { ok: false }; });
+  };
+  /* ---- License keys (sellable edition; off unless the site sets a store) ---- */
+  S.license = function (key) {
+    return fetch(base + 'api/license', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: String(key || '') }) })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, retry: true, why: 'The site could not be reached.' }; });
+  };
+
+  /* ---- Own relay -------------------------------------------------- */
+  S.relayUrl = function (topic) {
+    if (!S.api || !S.api.relay) return '';
+    var room = String(topic).split('/').pop();
+    if (!/^[0-9a-f]{32}$/.test(room)) return '';
+    return (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + base + 'mqtt/' + room;
+  };
+
+  /* ---- Update banner ---------------------------------------------- */
+  var shown = false;
+  function banner() {
+    if (shown || !document.body) return; shown = true;
+    var d = document.createElement('div');
+    d.id = 'siteUpd';
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#1c1917;color:#fde68a;border:1px solid #b45309;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px #000a;display:flex;gap:10px;align-items:center;font:14px/1.3 system-ui,sans-serif;max-width:94vw';
+    d.innerHTML = '<span>✨ A new version of the forge is ready.</span>';
+    var b = document.createElement('button');
+    b.textContent = 'Reload';
+    b.style.cssText = 'background:#b45309;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer';
+    b.onclick = function () {
+      b.textContent = 'Updating…'; b.disabled = true;
+      var done = function () { location.reload(); };
+      var clear = ('caches' in window) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}) : Promise.resolve();
+      var upd = (navigator.serviceWorker && navigator.serviceWorker.getRegistration) ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : Promise.resolve();
+      Promise.all([clear, upd]).then(done, done); setTimeout(done, 3000);
+    };
+    var x = document.createElement('button');
+    x.textContent = 'Later';
+    x.style.cssText = 'background:none;color:#a8a29e;border:0;cursor:pointer';
+    x.onclick = function () { d.remove(); };
+    d.appendChild(b); d.appendChild(x);
+    document.body.appendChild(d);
+  }
+  function checkVersion() {
+    if (!web || shown || S.build.indexOf('__') === 0) return;
+    fetch(base + 'version.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && typeof j.v === 'string' && j.v && j.v !== S.build) banner(); })
+      .catch(function () {});
+  }
+  S.checkVersion = checkVersion;
+  if (web) {
+    setTimeout(checkVersion, 20000);
+    setInterval(checkVersion, 5 * 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkVersion(); });
+  }
+
+  /* ---- App install (manifest + service worker) -------------------- */
+  S.installApp = function (manifest) {
+    if (!web) return;
+    try {
+      var l = document.createElement('link'); l.rel = 'manifest'; l.href = base + manifest; document.head.appendChild(l);
+      var t = document.createElement('meta'); t.name = 'theme-color'; t.content = '#1c1917'; document.head.appendChild(t);
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = base + 'icons/app-192.png'; document.head.appendChild(a);
+    } catch (e) {}
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      addEventListener('load', function () { navigator.serviceWorker.register(base + 'sw.js', { scope: base, updateViaCache: 'none' }).catch(function () {}); });
+    }
+  };
+
+  /* ---- Cloud saves ------------------------------------------------- */
+  // A cloud code like FORGE-7KQ2-M9XP-4TCW-H3RV (about 100 random bits). The
+  // browser turns it into a hidden space id, a scrambling key and a name key;
+  // the server only ever stores scrambled pieces under scrambled names.
+  var CODE_A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  S.newCloudCode = function () {
+    var r = crypto.getRandomValues(new Uint8Array(20)), s = '';
+    for (var i = 0; i < 20; i++) { s += CODE_A[r[i] % CODE_A.length]; if (i % 4 === 3 && i < 19) s += '-'; }
+    return 'FORGE-' + s;
+  };
+  S.cleanCode = function (c) {
+    var t = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (t.indexOf('FORGE') === 0) t = t.slice(5);
+    if (t.length !== 20 || /[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/.test(t)) return '';
+    return 'FORGE-' + t.replace(/(.{4})(?!$)/g, '$1-');
+  };
+  S.cloudCode = function () { try { return S.cleanCode(localStorage.getItem('grandforge.cloudCode')); } catch (e) { return ''; } };
+  S.setCloudCode = function (c) { try { if (c) localStorage.setItem('grandforge.cloudCode', c); else localStorage.removeItem('grandforge.cloudCode'); } catch (e) {} };
+
+  var keysFor = {};
+  function cloudKeys(code) {
+    if (keysFor[code]) return keysFor[code];
+    return keysFor[code] = (async function () {
+      var te = new TextEncoder();
+      var raw = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+      var p = function (salt) { return { name: 'PBKDF2', salt: te.encode(salt), iterations: 150000, hash: 'SHA-256' }; };
+      var bits = new Uint8Array(await crypto.subtle.deriveBits(p('grandforge-cloud-space-v1'), raw, 256));
+      var key = await crypto.subtle.deriveKey(p('grandforge-cloud-key-v1'), raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      var nameKey = await crypto.subtle.deriveKey(p('grandforge-cloud-name-v1'), raw, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']);
+      return { space: Array.from(bits).map(function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''), key: key, nameKey: nameKey };
+    })();
+  }
+  async function docName(K, name) {
+    var sig = new Uint8Array(await crypto.subtle.sign('HMAC', K.nameKey, new TextEncoder().encode(name)));
+    return Array.from(sig.subarray(0, 20)).map(function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+  }
+  function err(code) { var e = new Error(code); e.code = code; return e; }
+  // The same small interface as Claude's database: collection(path).doc(id).set(obj) / .get().
+  S.cloudDb = function (code) {
+    var url = function (K, n) { return base + 'api/cloud/' + K.space + '/' + n; };
+    return {
+      collection: function (path) {
+        return {
+          doc: function (id) {
+            return {
+              set: async function (obj) {
+                var K = await cloudKeys(code), n = await docName(K, path + '|' + id);
+                var iv = crypto.getRandomValues(new Uint8Array(12));
+                var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, K.key, new TextEncoder().encode(JSON.stringify(obj))));
+                var body = new Uint8Array(12 + ct.length); body.set(iv); body.set(ct, 12);
+                var r = await fetch(url(K, n), { method: 'PUT', body: body, credentials: 'omit', headers: { 'Content-Type': 'application/octet-stream' } });
+                if (!r.ok) throw err(r.status === 507 ? 'space_full' : r.status === 413 ? 'too_big' : 'http_' + r.status);
+              },
+              get: async function () {
+                var K = await cloudKeys(code), n = await docName(K, path + '|' + id);
+                var r = await fetch(url(K, n), { cache: 'no-store', credentials: 'omit' });
+                if (r.status === 404) return { exists: false, data: function () { return null; } };
+                if (!r.ok) throw err('http_' + r.status);
+                var b = new Uint8Array(await r.arrayBuffer()), obj;
+                try { obj = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, K.key, b.subarray(12)))); }
+                catch (e) { throw err('wrong_code'); }
+                return { exists: true, data: function () { return obj; } };
+              }
+            };
+          }
+        };
+      }
+    };
+  };
+  /* ---- Item share links (the whole item lives in the link) -------- */
+  var SHARE_KEYS = ['name','ti','tier','forge','work','lv','wt','mt','rar','c','tx','id','pw','gr','ech','curse','say','who'];
+  S.b64u = function (b) { var s = ''; for (var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  S.ub64u = function (t) { var s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+  S.zip = function (t, un) { var cs = un ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'); return new Response(new Blob([t]).stream().pipeThrough(cs)).arrayBuffer().then(function (a) { return new Uint8Array(a); }); };
+  S.shareUrl = function (it) {
+    var o = {}; SHARE_KEYS.forEach(function (k) { if (it[k] != null && it[k] !== '') o[k] = it[k]; });
+    var site = web ? location.origin + base : 'https://grandforge.grandforge-dndforge.workers.dev/';
+    return S.zip(JSON.stringify(o)).then(function (z) { return site + 'Player.html#see=z' + S.b64u(z); });
+  };
+  S.share = function (it, toast) {
+    return S.shareUrl(it).then(function (u) {
+      if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) return navigator.share({ title: it.name, url: u }).catch(function () {});
+      return navigator.clipboard.writeText(u).then(function () { toast('🔗 Link copied: anyone can open it to see this item'); });
+    }).catch(function () { toast('Could not make a link', true); });
+  };
+  // ---- Item voices: read a line aloud with the browser's own speech (no server) ----
+  // Each essence gives a voice its own pitch and pace; the item's name picks one of the installed voices.
+  var VOICE_ESS = { flame: [0.95, 1.12], shadow: [0.55, 0.82], radiant: [1.3, 1.0], storm: [1.05, 1.25], tide: [0.9, 0.9], stone: [0.5, 0.78],
+    iron: [0.7, 0.9], life: [1.15, 1.0], doom: [0.45, 0.75], luck: [1.25, 1.18], dream: [1.2, 0.85], void: [0.4, 0.7], time: [0.75, 0.8],
+    spirit: [1.1, 0.88], crown: [0.8, 0.92], chaos: [1.4, 1.3], truth: [0.95, 0.9], rot: [0.6, 0.85], frost: [1.0, 0.95], song: [1.35, 1.05] };
+  function hs(t) { var h = 7; t = String(t || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
+  S.voiceOn = function () { try { return localStorage.getItem('grandforge.voice') !== 'off'; } catch (e) { return true; } };
+  S.voiceSet = function (v) { try { localStorage.setItem('grandforge.voice', v ? 'on' : 'off'); } catch (e) {} if (!v) try { speechSynthesis.cancel(); } catch (e) {} };
+  S.speak = function (text, ess, who, force) {
+    if (!force && !S.voiceOn()) return false;
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    try {
+      var t = String(text || '').replace(/[*_>#`]/g, '').trim(); if (!t) return false;
+      var u = new SpeechSynthesisUtterance(t.slice(0, 300)), P = VOICE_ESS[ess] || [0.6 + (hs(ess) % 80) / 100, 0.8 + (hs(ess + 'r') % 40) / 100];
+      var V = (speechSynthesis.getVoices() || []).filter(function (v) { return /^en/i.test(v.lang); });
+      if (V.length) u.voice = V[hs(who || t) % V.length];
+      u.pitch = P[0]; u.rate = P[1]; u.volume = 1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  };
+  // Enchantments for item slots (both pages use this one list; a player's request names one by its place in it)
+  S.ENCH = [
+ {id:'keen',n:'Keen',i:'🗡',c:6,e:'Critical hits on a 19 or 20.',f:['weapon']},
+ {id:'return',n:'Returning',i:'↩',c:4,e:'When thrown, it flies back to your hand.',f:['weapon','ranged']},
+ {id:'warn',n:'Warning',i:'⚠',c:5,e:'You cannot be surprised while you carry it, and you add +1 to initiative.'},
+ {id:'light',n:'Glowing',i:'💡',c:2,e:'On a word it sheds bright light for 20 ft and dim light for 20 more.'},
+ {id:'bane',n:'Bane-touched',i:'☠',c:5,e:'Pick a creature type when the slot is filled: +1d6 damage against it.',f:['weapon','ranged']},
+ {id:'swift',n:'Swift',i:'💨',c:4,e:'+5 ft speed, and Disengage as a bonus action once per short rest.'},
+ {id:'ward',n:'Warding',i:'🛡',c:5,e:'Once per short rest, +2 AC against one attack (reaction).',f:['armor','arcane']},
+ {id:'sure',n:'Sure-footed',i:'🦶',c:3,e:'Advantage on saves against being knocked prone or pushed.',f:['armor']},
+ {id:'cold',n:'Weather-proof',i:'🧥',c:2,e:'You ignore extreme heat and cold.',f:['armor']},
+ {id:'echo',n:'Echoing',i:'🔁',c:6,e:'Once per long rest, a cantrip you cast through it happens twice.',f:['arcane']},
+ {id:'mind',n:'Clear-minded',i:'🧠',c:4,e:'Advantage on Concentration saves.',f:['arcane','armor']},
+ {id:'bind',n:'Bound',i:'🔗',c:3,e:'You can call it to your hand as a bonus action from 30 ft.'},
+ {id:'hidden',n:'Hidden',i:'👁',c:3,e:'It looks like a plain, worthless item until you speak its name.'},
+ {id:'mend',n:'Self-mending',i:'🩹',c:2,e:'It repairs itself at dawn and cannot rust or rot.'},
+ {id:'heal',n:'Life-drinking',i:'🩸',c:7,e:'Once per turn, when you drop a creature to 0 hit points with it, regain 1d6 hit points.',f:['weapon','ranged']},
+ {id:'lucky',n:'Lucky',i:'🍀',c:7,e:'Once per long rest, reroll one d20 you just rolled.'}];
+  S.installApp(/grandforge/i.test(location.pathname) ? 'manifest-dm.webmanifest' : 'manifest-player.webmanifest');
+  return S;
+})();
+</script>
+<script src="dm/950d3484ca6e3530.js"></script>
+<script src="dm/7ca34d28e1574f88.js"></script>
+</body>
+</html>
