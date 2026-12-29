@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>
-/* Grand Forge storage layer: big saves are compressed with lz-string (MIT License, Copyright (c) 2013 pieroxy, https://github.com/pieroxy/lz-string), and a second copy is kept in IndexedDB. */
+/* DRAKENSTEEL storage layer: big saves are compressed with lz-string (MIT License, Copyright (c) 2013 pieroxy, https://github.com/pieroxy/lz-string), and a second copy is kept in IndexedDB. */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
 (function(){try{var P=Storage.prototype,g0=P.getItem,s0=P.setItem,TAG='\u0001Z',MIN=4096;
  function mine(st,k){return st===window.localStorage&&typeof k==='string'&&k.indexOf('grandforge')===0}
@@ -35,7 +35,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DnD Forge: Player</title>
+<title>DRAKENSTEEL: Player</title>
 <style>
 :root{--bg:#09090b;--panel:#121215;--card:#1a1a1f;--card2:#24242a;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#93939c;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#2e2e35;--gold:#fbbf24;--ora:#f97316;--glow:#e11d48}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -512,11 +512,11 @@ body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:
 </head>
 <body class="player">
 <script>if(/[?&]dmpc\b/.test(location.search)){(function(){var P=Storage.prototype,g=P.getItem,st=P.setItem,r=P.removeItem,k=function(x){x=String(x);return x.indexOf("grandforge.")===0?"grandforge.dmpc."+x.slice(11):x};P.getItem=function(x){return g.call(this,k(x))};P.setItem=function(x,v){return st.call(this,k(x),v)};P.removeItem=function(x){return r.call(this,k(x))}})()}</script>
-<script>if(/[?&#]tv\b/.test(location.search+location.hash)){document.body.classList.add("tv");addEventListener("DOMContentLoaded",function(){var t=document.querySelector(".ptag");if(t)t.textContent="Table display"})}</script>
+<script>window.GF_TV=/[?&#]tv\b/.test(location.search+location.hash)||/\/tv(-[a-z]{2})?\/?$/.test(location.pathname);if(GF_TV){document.body.classList.add("tv");addEventListener("DOMContentLoaded",function(){var t=document.querySelector(".ptag");if(t)t.textContent="Table display"})}</script>
 <div id="plv">
-  <header class="pnav"><div class="brand">THE GRAND <span>FORGE</span></div><span class="ptag">Player</span><span class="pconn"><i class="dot" id="pDot"></i><span id="pConn">Not connected</span></span>
+  <header class="pnav"><div class="brand">DRAKEN<span>STEEL</span></div><span class="ptag">Player</span><span class="pconn"><i class="dot" id="pDot"></i><span id="pConn">Not connected</span></span>
     <button class="nb" id="sndB" onclick="toggleSound()" style="margin-left:auto"></button><label class="pname" style="margin-left:0">Character <input type="text" id="pName" maxlength="32" placeholder="Your character's name" autocomplete="off"></label></header>
-  <div class="pwrap" role="main"><h1 class="sr-only">Grand Forge: player page</h1>
+  <div class="pwrap" role="main"><h1 class="sr-only">DRAKENSTEEL: player page</h1>
     <div>
       <div id="pOff"></div>
       <div class="pcard call" id="pDuoC" style="display:none;border-color:#f9a8d4"></div>
@@ -570,7 +570,7 @@ body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:
 window.addEventListener('error',function(e){if(!e||e.target&&e.target!==window)return;show((e.message||'Error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'))});
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&/peer|network|fetch|Failed to fetch|Lost connection/i.test(String(r.message||r)))return;})})();
 </script>
-<script>/* Grand Forge: things that need the forge's own website (the Cloudflare Worker).
+<script>/* DRAKENSTEEL: things that need the forge's own website (the Cloudflare Worker).
  * Shared by the DM page and the player page (inlined by tools/build.js).
  * Everything here switches itself off on other hosts (the Claude page, a file,
  * a plain web server), so the pages work everywhere exactly as before.
@@ -582,7 +582,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "1af1f990472c", api: null };
+  var S = { build: "8d15848a7431", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -594,7 +594,7 @@ var SITE = (function () {
   /* ---- Error reports (filed privately by the site; off unless set up) ---- */
   S.report = function (msg, note) {
     if (!S.api || !S.api.report) return Promise.resolve({ ok: false, off: true });
-    var page = /Player/i.test(location.pathname) ? (/[?&]tv\b/.test(location.search) ? 'TV' : 'Player') : 'DM';
+    var page = /Player|\/(play|tv)(-[a-z]{2})?\/?$/i.test(location.pathname) ? (window.GF_TV ? 'TV' : 'Player') : 'DM';
     return fetch(base + 'api/report', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ m: String(msg).slice(0, 600), note: String(note || '').slice(0, 400), page: page, v: S.build, ed: window.EDITION || '', ua: navigator.userAgent.slice(0, 160) }) })
       .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).catch(function () { return { ok: false }; });
@@ -611,6 +611,71 @@ var SITE = (function () {
       .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
     return licInfoP;
   };
+
+  /* ---- Moving house: the old workers.dev address forwards to drakensteel.com ----
+   * Saves live in each browser per address, so a browser with a forge at the old address is asked
+   * once to carry it over (all its grandforge.* keys, sent page to page with postMessage). */
+  var OLD_HOST = 'grandforge.grandforge-dndforge.workers.dev', NEW_ORIGIN = 'https://drakensteel.com';
+  S.newPath = function (path, search) {
+    var m = /\/(GrandForge|Player|forge|play|tv)(?:[.-]([a-z]{2}))?(?:\.html)?\/?$/i.exec(path || '/'), sp = new URLSearchParams(search || '');
+    if (!m) return '/' + (search || '');
+    var n = /^(g|f)/i.test(m[1]) ? 'forge' : /^tv$/i.test(m[1]) ? 'tv' : 'play';
+    if (n === 'play' && sp.has('tv')) { n = 'tv'; sp.delete('tv'); }
+    var q = sp.toString().replace(/=(?=&|$)/g, '');
+    return '/' + n + (m[2] ? '-' + m[2].toLowerCase() : '') + (q ? '?' + q : '');
+  };
+  function ownKeys() { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('grandforge') === 0 && k !== 'grandforge.mirrorSeeded' && k !== 'grandforge.moved') o[k] = localStorage[k]; } return o; }
+  S.moveTarget = function () { return NEW_ORIGIN + S.newPath(location.pathname, location.search) + location.hash; };
+  if (location.hostname === OLD_HOST) (function () {
+    var keys; try { keys = ownKeys(); } catch (e) { keys = {}; }
+    var go = function () { location.replace(S.moveTarget()); };
+    if (!Object.keys(keys).length || localStorage.getItem('grandforge.moved')) { go(); return; }
+    function card() {
+      var d = document.createElement('div'); d.id = 'gfMove';
+      d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(10,8,7,.94);display:flex;align-items:center;justify-content:center;padding:16px;font:16px system-ui,sans-serif;color:#f5e9d6';
+      d.innerHTML = '<div style="max-width:480px;background:#1c1714;border:1px solid #b45309;border-radius:14px;padding:22px;box-shadow:0 10px 40px #000">' +
+        '<div style="font:700 26px Georgia,serif;letter-spacing:.08em;color:#f59e0b">DRAKENSTEEL</div><div style="opacity:.75;margin-bottom:12px">Born of Dragonfire</div>' +
+        '<p style="margin:0 0 10px">The forge has a new home: <b>drakensteel.com</b>. This address will stop working.</p>' +
+        '<p style="margin:0 0 16px">Your forge is saved in this browser at the old address (' + Object.keys(keys).length + ' saved parts). Move it once and it is all there at the new address. Nothing is deleted here.</p>' +
+        '<button id="gfMoveGo" style="font:inherit;font-weight:700;background:#b45309;color:#fff;border:0;border-radius:9px;padding:11px 16px;cursor:pointer;width:100%">🐉 Move my forge to drakensteel.com</button>' +
+        '<div id="gfMoveMsg" style="margin-top:10px;min-height:1.3em;opacity:.85"></div>' +
+        '<button id="gfMoveSkip" style="font:inherit;background:none;color:#d6c3a5;border:0;text-decoration:underline;cursor:pointer;margin-top:6px;padding:4px 0">Not now: keep using the old address</button></div>';
+      document.body.appendChild(d);
+      var msg = document.getElementById('gfMoveMsg');
+      document.getElementById('gfMoveSkip').onclick = function () { d.remove(); };
+      document.getElementById('gfMoveGo').onclick = function () {
+        var w = window.open(NEW_ORIGIN + S.newPath(location.pathname, location.search) + '#gfmove', 'gfmove');
+        if (!w) { msg.textContent = 'Your browser blocked the new tab. Allow pop-ups for this page and press the button again.'; return; }
+        msg.textContent = 'Opening drakensteel.com…';
+        var sent = false;
+        window.addEventListener('message', function (e) {
+          if (e.origin !== NEW_ORIGIN || !e.data || !e.data.gfmove) return;
+          if (e.data.gfmove === 'ready' && !sent) { sent = true; msg.textContent = 'Copying your forge…'; w.postMessage({ gfmove: 'data', keys: ownKeys() }, NEW_ORIGIN); }
+          else if (e.data.gfmove === 'done') { try { localStorage.setItem('grandforge.moved', String(Date.now())); } catch (x) {} msg.textContent = '✓ Moved (' + e.data.n + ' parts). This tab now goes to the new address.'; setTimeout(function () { location.replace(S.moveTarget()); }, 1500); }
+          else if (e.data.gfmove === 'kept') { sent = false; msg.textContent = 'The new address already has a forge, and you chose to keep it. Nothing was copied.'; }
+          else if (e.data.gfmove === 'fail') { sent = false; msg.textContent = 'Could not copy: ' + (e.data.why || 'unknown problem') + '. Use 💾 Backup to download a file instead.'; }
+        });
+      };
+    }
+    if (document.body) card(); else document.addEventListener('DOMContentLoaded', card);
+  })();
+  /* the new address, opened by the old one: take the forge it sends */
+  if (location.origin === NEW_ORIGIN && /(^|#)gfmove$/.test(location.hash) && window.opener) (function () {
+    history.replaceState(null, '', location.pathname + location.search);
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://' + OLD_HOST || !e.data || e.data.gfmove !== 'data') return;
+      var src = e.source, keys = e.data.keys || {}, n = 0;
+      try {
+        var mine = Object.keys(ownKeys()).filter(function (k) { return !/^grandforge\.(lang|license|wnSeen|vol|sound|display)$/.test(k); });
+        if (mine.length && !confirm('This browser already has a forge at drakensteel.com. Replace it with the one from the old address?')) { src.postMessage({ gfmove: 'kept' }, e.origin); return; }
+        Object.keys(keys).forEach(function (k) { if (k.indexOf('grandforge') === 0 && typeof keys[k] === 'string') { localStorage[k] = keys[k]; n++; } });
+        localStorage.removeItem('grandforge.mirrorSeeded');
+        src.postMessage({ gfmove: 'done', n: n }, e.origin);
+        setTimeout(function () { location.reload(); }, 400);
+      } catch (x) { src.postMessage({ gfmove: 'fail', why: String(x && x.name === 'QuotaExceededError' ? 'this browser is out of space' : x) }, e.origin); }
+    });
+    window.opener.postMessage({ gfmove: 'ready' }, 'https://' + OLD_HOST);
+  })();
 
   /* ---- Own relay -------------------------------------------------- */
   S.relayUrl = function (topic) {
@@ -749,8 +814,9 @@ var SITE = (function () {
   S.zip = function (t, un) { var cs = un ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'); return new Response(new Blob([t]).stream().pipeThrough(cs)).arrayBuffer().then(function (a) { return new Uint8Array(a); }); };
   S.shareUrl = function (it) {
     var o = {}; SHARE_KEYS.forEach(function (k) { if (it[k] != null && it[k] !== '') o[k] = it[k]; });
-    var site = web ? location.origin + base : 'https://grandforge.grandforge-dndforge.workers.dev/';
-    return S.zip(JSON.stringify(o)).then(function (z) { return site + 'Player.html#see=z' + S.b64u(z); });
+    var site = web ? location.origin + base : 'https://drakensteel.com/';
+    var pg = !web || /\/(forge|play|tv)(-[a-z]{2})?\/?$/.test(location.pathname) ? 'play' : 'Player.html';
+    return S.zip(JSON.stringify(o)).then(function (z) { return site + pg + '#see=z' + S.b64u(z); });
   };
   S.share = function (it, toast) {
     return S.shareUrl(it).then(function (u) {
@@ -800,8 +866,8 @@ var SITE = (function () {
   return S;
 })();
 </script>
-<script src="p/950d3484ca6e3530.js"></script>
-<script src="p/91660f73d90dcffd.js"></script>
+<script src="p/ce36185de2b05e11.js"></script>
+<script src="p/4bbc9bfa84b10bb3.js"></script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>
 </body>
