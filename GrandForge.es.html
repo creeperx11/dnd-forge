@@ -534,6 +534,7 @@ body.simple .mcol:not(:has(>.nb:not(.adv))){display:none}
 .myl{margin:4px 0 8px;padding-left:18px;font-size:.82rem;line-height:1.45}.myl li{margin:2px 0}
 </style>
 <style>/* Narrower screens: tighter top bar so it stays on one line */@media (max-width:1760px){.navr{gap:5px}.navr .ngrp{gap:4px}.navr .nb{padding:5px 7px;font-size:11.6px;letter-spacing:-.01em}}@media (max-width:1500px){.navr .nb{padding:4px 6px;font-size:11px}}</style>
+<style>#u2Bar{justify-content:flex-start}#u2Bar>*{flex:0 0 auto;width:auto;max-width:100%}#u2Bar .b,#u2Bar button{width:auto}</style>
 </head>
 <body>
 <div id="rescue" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;background:#1c1917;border:2px solid #f87171;border-radius:12px;padding:14px 18px;max-width:460px;color:#fde68a;font:15px system-ui,sans-serif;box-shadow:0 10px 40px #000">⚠ <b>The forge did not finish loading.</b><div style="color:#d6d3d1;margin:6px 0 10px;font-size:13px">Reset clears only the forging in progress. Your Armory, renown, purses, finds and settings stay.</div><a href="?reset" style="display:inline-block;background:#f59e0b;color:#000;font-weight:800;padding:8px 14px;border-radius:8px;text-decoration:none">⟲ Reset the forging in progress</a> <a href="javascript:location.reload()" style="color:#a8a29e;margin-left:10px">Reload</a></div>
@@ -664,7 +665,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "b76522764511", api: null };
+  var S = { build: "c68c42090927", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -949,7 +950,7 @@ var SITE = (function () {
 })();
 </script>
 <script src="dm/ce36185de2b05e11.js"></script>
-<script src="dm/3586838f9c13af99.js"></script>
+<script src="dm/5a0ff7ce4ade1103.js"></script>
 <script>/* Opened from the site's pricing: forge#upgrade shows the upgrade card. */addEventListener('load',function(){if(location.hash==='#upgrade')setTimeout(function(){try{u6Up(2);history.replaceState(null,'',location.pathname+location.search)}catch(e){}},1200)});</script>
 <script>/* Free edition is DM only: no player phones and no table display. Basic and up connect as usual. */
 (function(){
