@@ -671,7 +671,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "bc8aa19528f4", api: null };
+  var S = { build: "09d51f33125d", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -956,22 +956,12 @@ var SITE = (function () {
 })();
 </script>
 <script src="dm/99a06df234047109.js"></script>
-<script src="dm/51062decd3b3307d.js"></script>
+<script src="dm/277c7943693099cf.js"></script>
 <script>/* Opened from the site's pricing: forge#upgrade shows the upgrade card. */addEventListener('load',function(){if(location.hash==='#upgrade')setTimeout(function(){try{u6Up(2);history.replaceState(null,'',location.pathname+location.search)}catch(e){}},1200)});</script>
-<script>/* Free edition is DM only: no player phones and no table display. Basic and up connect as usual. */
+<script>/* Free players can join on their phones and the table display works, like Basic. */</script>
+<script>/* Stock per step: the demo 5 materials and 3 methods, Free 20 and 10, Basic 40 and 15, Full every material and every method. */
 (function(){
- function free(){return typeof U6T==='number'&&U6T<1}
- function drop(){try{if(NET.room&&NET.room.leave)NET.room.leave()}catch(e){}NET.room=null;NET.on=false;NET.peers=[];try{renderNet()}catch(e){}}
- var sp=startP2P;startP2P=function(){if(free()){drop();return}return sp.apply(this,arguments)};
- var ar=askRoll;askRoll=function(){if(free()){try{u6Up(1)}catch(e){}return}return ar.apply(this,arguments)};
- var rn=renderNet;renderNet=function(){var r=rn.apply(this,arguments);try{if(free()&&VIEW==='dm'){var C=document.getElementById('netP');if(C)C.innerHTML='<p class="hint" style="margin:0 0 8px">🔒 The Free plan is for the DM alone: you roll every check yourself. Players on their phones and the table display come with Basic.</p><button class="nb" onclick="u6Up(1)">See Basic</button>';var n=document.getElementById('netN');if(n)n.textContent='DM only'}}catch(e){}return r};
- if(typeof openInvite==='function'){var oi=openInvite;openInvite=function(){if(free()){try{u6Up(1)}catch(e){}return}return oi.apply(this,arguments)}}
- var us=u6Set;u6Set=function(t){var was=U6T,r=us.apply(this,arguments);try{if(free())drop();else if(was<1&&U6T>=1&&!NET.on&&NET.mode!=='claude')startP2P()}catch(e){}return r};
- if(free())drop();
-})();</script>
-<script>/* Smaller stock for the demo, Free and Basic: the demo and Free show 5 materials and 3 methods per step, Basic 10 and 5. Full shows everything. */
-(function(){
- function cap(st){if(typeof EDITION==='undefined'||EDITION!=='core')return 0;var t=window.GF_DEMO?0:U6T;if(t>=2)return 0;var m=st.kind==='material';return t===1?(m?10:5):(m?5:3)}
+ function cap(st){if(typeof EDITION==='undefined'||EDITION!=='core')return 0;var m=st.kind==='material';if(window.GF_DEMO)return m?5:3;var t=U6T;if(t>=2)return 0;return t===1?(m?40:15):(m?20:10)}
  var ro=rowOff;
  rowOff=function(fk,st,row){if(ro(fk,st,row))return true;if(!row||row.trophy||row.legend||row.lost||!st||!st.rows)return false;var n=cap(st);if(!n)return false;var k=0;for(var i=0;i<st.rows.length;i++){var r=st.rows[i];if(r.trophy||r.legend||r.lost)continue;if(r===row)return k>=n;k++}return false};
 })();</script>
